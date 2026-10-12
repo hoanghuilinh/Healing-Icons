@@ -2,12 +2,14 @@
 // - GITHUB_TOKEN set (production): reads/writes the GitHub repo via commits.
 //   Vercel redeploys on every commit, which rebuilds the website data.
 // - Otherwise (local dev): reads/writes the /icons folder on disk.
-import { mkdir, readdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { TagMap } from "./tags";
 
 export type IconFile = { style: string; category: string; name: string };
 
 const ICONS_PATH = "icons";
+export const TAGS_FILE = "tags.json";
 // Local mode only: turbopackIgnore keeps the build from tracing (and bundling) the whole icons folder.
 const localDir = () => path.resolve(/* turbopackIgnore: true */ process.cwd(), "../..", ICONS_PATH);
 export const filePath = (f: IconFile) => `${f.style}/${f.category}/${f.name}.svg`;
@@ -68,6 +70,28 @@ async function localList(): Promise<IconFile[]> {
     }
   }
   return out;
+}
+
+/** Reads icons/tags.json (path "tags.json" for commitChanges). */
+export async function readTags(): Promise<TagMap> {
+  if (storageMode() === "local") {
+    const raw = await readFile(path.join(localDir(), TAGS_FILE), "utf8").catch(() => null);
+    return raw ? JSON.parse(raw) : {};
+  }
+  const res = await fetch(
+    `https://api.github.com/repos/${gh.repo}/contents/${ICONS_PATH}/${TAGS_FILE}?ref=${gh.branch}`,
+    {
+      cache: "no-store",
+      headers: {
+        Authorization: `Bearer ${gh.token}`,
+        Accept: "application/vnd.github.raw+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+    },
+  );
+  if (res.status === 404) return {};
+  if (!res.ok) throw new Error(`GitHub API ${res.status}: ${await res.text()}`);
+  return res.json();
 }
 
 export async function listIcons(): Promise<IconFile[]> {

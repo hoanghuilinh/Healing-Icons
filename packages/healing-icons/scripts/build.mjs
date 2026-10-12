@@ -4,8 +4,10 @@
 //   dist/<style>/<Component>.js  one React component per file (tree-shakable)
 //   dist/<style>/index.js(.d.ts) entry per style: import { HeartIcon } from "healing-icons/fill"
 //   dist/index.js(.d.ts)         default style (outline)
-//   icons.json                   metadata: name, component, category, styles
-//   data/<style>.json            [name, category, svg][] for the website (not published)
+//   icons.json                   metadata: name, component, category, styles, tags
+//   data/<style>.json            [name, category, svg, tags][] for the website (not published)
+//
+// Search tags live in icons/tags.json: { "<name>": ["tag", ...] }, shared by all styles.
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -175,8 +177,22 @@ export type Icon = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGEle
 export declare const createIcon: (displayName: string, attrs: object, nodes: unknown[]) => Icon;
 `;
 
+async function loadTags() {
+  const file = path.join(iconsDir, 'tags.json');
+  const raw = await readFile(file, 'utf8').catch(() => null);
+  if (raw === null) return {};
+  const tags = JSON.parse(raw);
+  for (const [name, list] of Object.entries(tags)) {
+    if (!Array.isArray(list) || list.some((t) => typeof t !== 'string')) {
+      throw new Error(`icons/tags.json: "${name}" must be an array of strings`);
+    }
+  }
+  return tags;
+}
+
 async function build() {
   const started = Date.now();
+  const tags = await loadTags();
   const styles = await subdirs(iconsDir);
   styles.sort((a, b) => (STYLE_ORDER.indexOf(a) + 1 || 99) - (STYLE_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
   if (!styles.length) {
@@ -209,7 +225,7 @@ async function build() {
         try {
           const built = processIcon(await readFile(path.join(dir, file), 'utf8'), rel, `${style}-${name}`);
           byStyle[style].set(name, { ...built, category });
-          const m = meta.get(name) ?? { name, component: componentName(name), category, styles: [] };
+          const m = meta.get(name) ?? { name, component: componentName(name), category, styles: [], tags: tags[name] ?? [] };
           if (m.category === UNCATEGORIZED) m.category = category;
           m.styles.push(style);
           meta.set(name, m);
@@ -265,7 +281,7 @@ async function build() {
     );
     await writeFile(
       path.join(pkgDir, 'data', `${style}.json`),
-      JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg])),
+      JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg, tags[name] ?? []])),
     );
   }
 
@@ -282,6 +298,11 @@ async function build() {
     path.join(pkgDir, 'data', 'meta.json'),
     JSON.stringify({ styles, defaultStyle, categories: [...new Set(metaList.map((m) => m.category))].sort() }),
   );
+
+  const stale = Object.keys(tags).filter((n) => !meta.has(n));
+  if (stale.length) console.warn(`⚠ icons/tags.json has tags for missing icons: ${stale.join(', ')}`);
+  const untagged = metaList.filter((m) => !m.tags.length).length;
+  if (untagged) console.warn(`⚠ ${untagged} icon(s) have no tags`);
 
   const counts = styles.map((s) => `${s}: ${byStyle[s].size}`).join(', ');
   console.log(`✔ Built ${metaList.length} icons (${counts}) in ${((Date.now() - started) / 1000).toFixed(1)}s`);

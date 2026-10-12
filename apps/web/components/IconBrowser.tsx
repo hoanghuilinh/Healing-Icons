@@ -1,7 +1,8 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { searchTerms, titleCase, useIconData, type IconRow } from "@/lib/useIconData";
+import { rankIcons } from "@/lib/search";
+import { titleCase, useIconData, type IconRow } from "@/lib/useIconData";
 
 const PKG = "healing-icons";
 const PAGE = 240;
@@ -57,10 +58,8 @@ export function IconBrowser({ total, styles, categories }: Props) {
 
   const filtered = useMemo(() => {
     if (!rows) return [];
-    const terms = searchTerms(deferredQuery);
-    return rows.filter(
-      ([name, cat]) => (!category || cat === category) && terms.every((t) => name.includes(t) || cat.includes(t)),
-    );
+    const inCategory = category ? rows.filter((r) => r[1] === category) : rows;
+    return rankIcons(inCategory, deferredQuery, ([name, cat, , tags]) => ({ name, category: cat, tags }));
   }, [rows, category, deferredQuery]);
 
   // Render in pages; reset to the first page whenever the filters change.
@@ -113,7 +112,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${total.toLocaleString("en")} icons…`}
+              placeholder={`Search ${total.toLocaleString("en")} icons by name or tag…`}
               className="h-11 w-full rounded-xl border border-line bg-surface px-4 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
             />
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -215,6 +214,11 @@ export function IconBrowser({ total, styles, categories }: Props) {
           styles={styles}
           color={color}
           onStyle={setStyle}
+          onTag={(t) => {
+            setQuery(t);
+            setCategory("");
+            setSelected(null);
+          }}
           onClose={() => setSelected(null)}
         />
       )}
@@ -242,6 +246,7 @@ function IconDialog({
   styles,
   color,
   onStyle,
+  onTag,
   onClose,
 }: {
   row: IconRow;
@@ -249,9 +254,10 @@ function IconDialog({
   styles: string[];
   color: string;
   onStyle: (s: string) => void;
+  onTag: (tag: string) => void;
   onClose: () => void;
 }) {
-  const [name, category, svg] = row;
+  const [name, category, svg, tags] = row;
   const component = componentName(name);
   const entry = `${PKG}/${style}`;
   const { copied, copy } = useCopy();
@@ -293,6 +299,20 @@ function IconDialog({
           style={color ? { color } : undefined}
           dangerouslySetInnerHTML={{ __html: withSize(svg, 96) }}
         />
+        {tags.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-1.5" aria-label="Tags">
+            {tags.map((t) => (
+              <button
+                key={t}
+                onClick={() => onTag(t)}
+                className="rounded-full bg-background px-2.5 py-0.5 text-xs text-muted hover:text-accent"
+                title={`Search "${t}"`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
         <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs">
           {`import { ${component} } from "${entry}";\n\n<${component} size={24} />`}
         </pre>

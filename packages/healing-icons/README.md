@@ -41,7 +41,7 @@ Props: all SVG props, plus `size` (default `24`), `color`, `secondaryColor`, `ti
 import heartUrl from "healing-icons/svg/outline/heart.svg";
 ```
 
-`healing-icons/icons.json` lists every icon with its category and available styles.
+`healing-icons/icons.json` lists every icon with its category, available styles and search tags.
 
 ## License
 

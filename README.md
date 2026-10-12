@@ -37,6 +37,11 @@ Khi chạy local (không có `GITHUB_TOKEN`), admin ghi thẳng vào folder `ico
 - Publish bằng Trusted Publishing (không cần token): npmjs.com → healing-icons → Settings → Trusted Publisher → GitHub Actions, repo `hoanghuilinh/Healing-Icons`, workflow `release.yml`.
 - Phát hành bản mới: GitHub → Actions → **Release** → Run workflow.
 
+## Tag tìm kiếm
+- Lưu ở `icons/tags.json`: `{ "<tên icon>": ["tag", ...] }`, dùng chung cho mọi style.
+- Sửa trên admin: bấm vào tên icon để sửa tag, hoặc nhập tag khi đăng tải. Xóa icon thì tag cũng bị xóa.
+- Trang thư viện tìm theo tên, tag và danh mục; khớp tên được xếp trước.
+
 ## Quy tắc icon
 - Tên file, style, danh mục: chỉ `a-z`, `0-9`, `-`, tiếng Anh. Một tên chỉ xuất hiện 1 lần trong mỗi style.
 - Bắt buộc có `viewBox`. Không chứa script/sự kiện.

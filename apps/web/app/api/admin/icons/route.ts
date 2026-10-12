@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
-import { commitChanges, filePath, listIcons, storageMode } from "@/lib/storage";
+import { commitChanges, filePath, listIcons, readTags, storageMode, TAGS_FILE } from "@/lib/storage";
 import { ICON_NAME_RE, validateSvg } from "@/lib/svg";
+import { formatTagFile, parseTags } from "@/lib/tags";
 
 const unauthorized = () => NextResponse.json({ error: "Chưa đăng nhập" }, { status: 401 });
 const bad = (error: string, extra?: object) => NextResponse.json({ error, ...extra }, { status: 400 });
@@ -11,32 +12,38 @@ const summary = (names: string[]) => (names.length <= 5 ? names.join(", ") : `${
 export async function GET() {
   if (!(await isAdmin())) return unauthorized();
   try {
-    return NextResponse.json({ mode: storageMode(), files: await listIcons() });
+    const [files, tags] = await Promise.all([listIcons(), readTags()]);
+    return NextResponse.json({ mode: storageMode(), files, tags });
   } catch (e) {
     return fail(e);
   }
 }
 
-// Body: { style, category, icons: { name, svg }[], overwrite?: boolean }
+// Body: { style, category, icons: { name, svg, tags?: string }[], overwrite?: boolean }
 export async function POST(request: Request) {
   if (!(await isAdmin())) return unauthorized();
   const body = await request.json().catch(() => null);
   const { style, category } = body ?? {};
-  const items: { name: string; svg: string }[] = Array.isArray(body?.icons) ? body.icons : [];
+  const items: { name: string; svg: string; tags?: string }[] = Array.isArray(body?.icons) ? body.icons : [];
   if (typeof style !== "string" || !ICON_NAME_RE.test(style)) return bad("Style không hợp lệ");
   if (typeof category !== "string" || !ICON_NAME_RE.test(category)) return bad("Danh mục phải là kebab-case tiếng Anh");
   if (!items.length) return bad("Không có icon nào");
 
   const errors: string[] = [];
   const files: Record<string, string> = {};
-  for (const { name, svg } of items) {
+  const newTags: Record<string, string[]> = {};
+  for (const { name, svg, tags } of items) {
     if (typeof name !== "string" || !ICON_NAME_RE.test(name)) errors.push(`"${name}": tên phải là kebab-case tiếng Anh`);
     else if (typeof svg !== "string") errors.push(`${name}: thiếu nội dung SVG`);
     else if (files[name]) errors.push(`${name}: bị trùng tên trong lần tải lên`);
     else {
       const err = validateSvg(svg);
       if (err) errors.push(`${name}: ${err}`);
-      else files[name] = svg;
+      else {
+        files[name] = svg;
+        const parsed = typeof tags === "string" ? parseTags(tags) : [];
+        if (parsed.length) newTags[name] = parsed;
+      }
     }
   }
   if (errors.length) return bad(errors.join("\n"));
@@ -52,6 +59,10 @@ export async function POST(request: Request) {
     const add = Object.fromEntries(
       Object.entries(files).map(([name, svg]) => [filePath({ style, category, name }), svg]),
     );
+    // Tags entered on upload replace the icon's tags (shared by all styles); empty input keeps existing ones.
+    if (Object.keys(newTags).length) {
+      add[TAGS_FILE] = formatTagFile({ ...(await readTags()), ...newTags });
+    }
     // Overwriting an icon that lives in another category moves it.
     const remove = dup.map((n) => existing.get(n)!).filter((f) => f.category !== category).map(filePath);
     const names = Object.keys(files);
@@ -70,10 +81,24 @@ export async function DELETE(request: Request) {
   const styles: string[] | null = Array.isArray(body?.styles) ? body.styles : null;
   if (!names.length || names.some((n) => !ICON_NAME_RE.test(n))) return bad("Danh sách icon không hợp lệ");
   try {
+    const all = await listIcons();
     const wanted = new Set(names);
-    const targets = (await listIcons()).filter((f) => wanted.has(f.name) && (!styles || styles.includes(f.style)));
+    const targets = all.filter((f) => wanted.has(f.name) && (!styles || styles.includes(f.style)));
     const deleted = [...new Set(targets.map((f) => f.name))];
-    if (targets.length) await commitChanges(`icons: remove ${summary(deleted)}`, {}, targets.map(filePath));
+    if (!targets.length) return NextResponse.json({ ok: true, deleted, files: 0 });
+
+    // Drop tags of icons that no longer exist in any style.
+    const removedPaths = new Set(targets.map(filePath));
+    const gone = deleted.filter((n) => !all.some((f) => f.name === n && !removedPaths.has(filePath(f))));
+    const add: Record<string, string> = {};
+    if (gone.length) {
+      const tags = await readTags();
+      if (gone.some((n) => tags[n])) {
+        gone.forEach((n) => delete tags[n]);
+        add[TAGS_FILE] = formatTagFile(tags);
+      }
+    }
+    await commitChanges(`icons: remove ${summary(deleted)}`, add, [...removedPaths]);
     return NextResponse.json({ ok: true, deleted, files: targets.length });
   } catch (e) {
     return fail(e);

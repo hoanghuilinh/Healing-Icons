@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ICON_NAME_RE, toIconName, validateSvg } from "@/lib/svg";
-import { searchTerms, titleCase, useIconData } from "@/lib/useIconData";
+import { rankIcons } from "@/lib/search";
+import type { TagMap } from "@/lib/tags";
+import { titleCase, useIconData } from "@/lib/useIconData";
 
 type IconFile = { style: string; category: string; name: string };
-type Group = { name: string; category: string; styles: string[] };
-type Pending = { id: string; fileName: string; name: string; svg: string; error: string | null };
+type Group = { name: string; category: string; styles: string[]; tags: string[] };
+type Pending = { id: string; fileName: string; name: string; svg: string; tags: string; error: string | null };
 type Notice = { kind: "ok" | "error"; text: string } | null;
-type LoadResult = { ok: true; mode: "local" | "github"; files: IconFile[] } | { ok: false; status?: number; error: string };
+type LoadResult =
+  | { ok: true; mode: "local" | "github"; files: IconFile[]; tags: TagMap }
+  | { ok: false; status?: number; error: string };
 
 const STYLE_ORDER = ["outline", "outline-duo", "fill", "glyph-duo"];
 const PAGE = 240;
@@ -28,7 +32,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
 
 async function fetchFiles(): Promise<LoadResult> {
   try {
-    const data = await call<{ mode: "local" | "github"; files: IconFile[] }>("GET", "/api/admin/icons");
+    const data = await call<{ mode: "local" | "github"; files: IconFile[]; tags: TagMap }>("GET", "/api/admin/icons");
     return { ok: true, ...data };
   } catch (e) {
     return { ok: false, status: (e as { status?: number }).status, error: (e as Error).message };
@@ -39,12 +43,14 @@ export default function AdminPage() {
   const [state, setState] = useState<"loading" | "login" | "ready">("loading");
   const [mode, setMode] = useState<"local" | "github">("local");
   const [files, setFiles] = useState<IconFile[]>([]);
+  const [tags, setTags] = useState<TagMap>({});
   const [notice, setNotice] = useState<Notice>(null);
 
   const apply = useCallback((r: LoadResult) => {
     if (r.ok) {
       setMode(r.mode);
       setFiles(r.files);
+      setTags(r.tags);
       setState("ready");
     } else if (r.status === 401) setState("login");
     else {
@@ -62,7 +68,7 @@ export default function AdminPage() {
   const { groups, styles, categories } = useMemo(() => {
     const map = new Map<string, Group>();
     for (const f of files) {
-      const g = map.get(f.name) ?? { name: f.name, category: f.category, styles: [] };
+      const g = map.get(f.name) ?? { name: f.name, category: f.category, styles: [], tags: tags[f.name] ?? [] };
       g.styles.push(f.style);
       map.set(f.name, g);
     }
@@ -73,7 +79,7 @@ export default function AdminPage() {
       styles: [...new Set(files.map((f) => f.style))].sort(byOrder),
       categories: [...new Set(files.map((f) => f.category))].sort(),
     };
-  }, [files]);
+  }, [files, tags]);
 
   if (state === "loading") return <p className="p-10 text-center text-muted">Đang tải…</p>;
   if (state === "login") return <Login onDone={load} />;
@@ -140,6 +146,7 @@ export default function AdminPage() {
         styles={styles}
         categories={categories}
         onDeleted={(n) => afterChange(`Đã xóa ${n} icon.`)}
+        onTagsSaved={(name) => afterChange(`Đã lưu tag cho "${name}".`)}
         onError={onError}
       />
     </div>
@@ -227,7 +234,7 @@ function Uploader({
     const items = await Promise.all(
       svgs.map(async (f) => {
         const svg = await f.text();
-        return { id: crypto.randomUUID(), fileName: f.name, name: toIconName(f.name), svg, error: validateSvg(svg) };
+        return { id: crypto.randomUUID(), fileName: f.name, name: toIconName(f.name), svg, tags: "", error: validateSvg(svg) };
       }),
     );
     setPending((p) => [...p, ...items]);
@@ -256,7 +263,7 @@ function Uploader({
       await call("POST", "/api/admin/icons", {
         style,
         category,
-        icons: pending.map(({ name, svg }) => ({ name, svg })),
+        icons: pending.map(({ name, svg, tags }) => ({ name, svg, tags })),
         overwrite,
       });
       onUploaded(pending.length);
@@ -360,6 +367,15 @@ function Uploader({
                       className="h-9 w-full max-w-xs rounded-lg border border-line bg-background px-2 font-mono text-sm outline-none focus:border-accent"
                       aria-label={`Tên icon cho ${p.fileName}`}
                     />
+                    <input
+                      value={p.tags}
+                      onChange={(e) =>
+                        setPending((list) => list.map((x) => (x.id === p.id ? { ...x, tags: e.target.value } : x)))
+                      }
+                      placeholder="Tag, cách nhau bởi dấu phẩy (vd: heart, love, like)"
+                      className="mt-1.5 h-9 w-full rounded-lg border border-line bg-background px-2 text-sm outline-none focus:border-accent"
+                      aria-label={`Tag cho ${p.fileName}`}
+                    />
                     <p className={`mt-0.5 truncate text-xs ${err ? "text-danger" : "text-muted"}`}>
                       {err ?? (existingNames.has(p.name) ? `Đã có trong ${titleCase(style)}, cần bật ghi đè` : p.fileName)}
                     </p>
@@ -404,14 +420,17 @@ function IconManager({
   styles,
   categories,
   onDeleted,
+  onTagsSaved,
   onError,
 }: {
   groups: Group[];
   styles: string[];
   categories: string[];
   onDeleted: (count: number) => void;
+  onTagsSaved: (name: string) => void;
   onError: (text: string) => void;
 }) {
+  const [editing, setEditing] = useState<Group | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [previewStyle, setPreviewStyle] = useState(styles[0] ?? "outline");
@@ -421,8 +440,8 @@ function IconManager({
   const previews = useMemo(() => new Map((rows ?? []).map(([name, , svg]) => [name, svg])), [rows]);
 
   const filtered = useMemo(() => {
-    const terms = searchTerms(query);
-    return groups.filter((g) => (!category || g.category === category) && terms.every((t) => g.name.includes(t)));
+    const inCategory = category ? groups.filter((g) => g.category === category) : groups;
+    return rankIcons(inCategory, query, (g) => g);
   }, [groups, query, category]);
 
   const filterKey = `${query}|${category}`;
@@ -497,7 +516,7 @@ function IconManager({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm icon…"
+          placeholder="Tìm theo tên hoặc tag…"
           className={`${fieldClass} w-full sm:w-56`}
         />
       </div>
@@ -563,10 +582,16 @@ function IconManager({
                       </span>
                     )}
                   </span>
-                  <span className="w-full truncate text-center text-xs" title={g.name}>
+                  <button
+                    onClick={() => setEditing(g)}
+                    className="w-full truncate text-center text-xs hover:text-accent"
+                    title={`${g.name}\nTag: ${g.tags.join(", ") || "(chưa có)"}\nBấm để sửa tag`}
+                  >
                     {g.name}
+                  </button>
+                  <span className="w-full truncate text-center text-[10px] text-muted">
+                    {titleCase(g.category)} · {g.tags.length ? `${g.tags.length} tag` : <span className="text-danger">0 tag</span>}
                   </span>
-                  <span className="w-full truncate text-center text-[10px] text-muted">{titleCase(g.category)}</span>
                   <span className="flex gap-0.5" title={g.styles.map(titleCase).join(", ")}>
                     {styles.map((s) => (
                       <span
@@ -582,6 +607,100 @@ function IconManager({
           {visibleCount < filtered.length && <div ref={sentinel} className="h-10" />}
         </>
       )}
+
+      {editing && (
+        <TagEditor
+          group={editing}
+          svg={previews.get(editing.name)}
+          onClose={() => setEditing(null)}
+          onSaved={(name) => {
+            setEditing(null);
+            onTagsSaved(name);
+          }}
+          onError={onError}
+        />
+      )}
     </section>
+  );
+}
+
+function TagEditor({
+  group,
+  svg,
+  onClose,
+  onSaved,
+  onError,
+}: {
+  group: Group;
+  svg: string | undefined;
+  onClose: () => void;
+  onSaved: (name: string) => void;
+  onError: (text: string) => void;
+}) {
+  const [value, setValue] = useState(group.tags.join(", "));
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      await call("PUT", "/api/admin/tags", { name: group.name, tags: value });
+      onSaved(group.name);
+    } catch (e) {
+      onError((e as Error).message);
+      onClose();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-label={`Sửa tag ${group.name}`}
+        className="w-full max-w-lg rounded-t-2xl bg-surface p-6 shadow-xl sm:rounded-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-line bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {svg && <img src={svgUrl(svg)} alt="" className="h-7 w-7" />}
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate font-semibold">{group.name}</h2>
+            <p className="text-sm text-muted">
+              {titleCase(group.category)} · {group.styles.map(titleCase).join(", ")}
+            </p>
+          </div>
+        </div>
+        <label className="mt-5 block text-sm text-muted" htmlFor="tags">
+          Tag (tiếng Anh, cách nhau bởi dấu phẩy, dùng chung cho mọi style)
+        </label>
+        <textarea
+          id="tags"
+          autoFocus
+          rows={4}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save();
+            if (e.key === "Escape") onClose();
+          }}
+          className="mt-1 w-full rounded-xl border border-line bg-background p-3 text-sm outline-none focus:border-accent"
+        />
+        <div className="mt-4 flex justify-end gap-2">
+          <button onClick={onClose} className="h-10 rounded-xl border border-line px-4 text-sm">
+            Hủy
+          </button>
+          <button
+            onClick={save}
+            disabled={busy}
+            className="h-10 rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-50"
+          >
+            {busy ? "Đang lưu…" : "Lưu tag"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
