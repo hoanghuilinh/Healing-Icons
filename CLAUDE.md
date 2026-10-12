@@ -29,6 +29,6 @@
 ## Đang làm dở
 - Website: https://healing-icons.vercel.app (admin: /admin). npm: healing-icons.
 - Đã xong: tag tìm kiếm (web + admin + icons.json trong gói), Trusted Publishing cho npm (không còn npm token), 2FA tài khoản npm.
-- 12/10/2026: Release v0.3.0 (có tag) chạy thành công trên GitHub Actions, nhưng npm có thể mất >10 phút mới hiện bản mới. Kiểm tra: `npm view healing-icons versions`. Nếu chưa có 0.3.0, xem npm → Staged Packages.
+- healing-icons@0.3.0 (có tag) đã lên npm qua Trusted Publishing. npm thường mất 10–20 phút mới hiện bản mới sau khi Release.
 - Sau khi 0.3.0 lên: npm → healing-icons → Settings → Publishing access → chọn "disallow bypass 2fa tokens (recommended)".
 - Ý tưởng tiếp theo: hỗ trợ Vue, tải nhiều icon thành zip, tên miền riêng.
