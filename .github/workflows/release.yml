@@ -31,7 +31,10 @@ jobs:
       - name: Bump version
         id: version
         working-directory: packages/healing-icons
-        run: echo "version=$(npm version ${{ inputs.bump }} --no-git-tag-version)" >> "$GITHUB_OUTPUT"
+        # npm version prints several lines inside a workspace, so read the result from package.json
+        run: |
+          npm version ${{ inputs.bump }} --no-git-tag-version > /dev/null
+          echo "version=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Publish
         working-directory: packages/healing-icons
         run: npm publish --access public
