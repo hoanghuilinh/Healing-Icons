@@ -14,6 +14,9 @@
 - `packages/healing-icons/scripts/build.mjs` sinh `dist/`, `svg/`, `icons.json` (không commit các file này).
 - Web đọc dữ liệu icon từ `healing-icons/icons.json`, nên phải build package trước.
 
+## Hạn token
+- GITHUB_TOKEN (Vercel, dùng cho admin) hết hạn 10/01/2027: tạo token mới (fine-grained, repo Healing-Icons, Contents: Read and write) rồi cập nhật trên Vercel.
+
 ## Quy trình
 - Bắt đầu phiên: `git pull`.
 - Kết thúc phiên: commit + `git push`, cập nhật mục "Đang làm dở" bên dưới.
