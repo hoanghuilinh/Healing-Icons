@@ -36,3 +36,6 @@ export function useIconData(style: string) {
 }
 
 export const titleCase = (s: string) => s.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+/** "Arrow  left." -> ["arrow", "left"]: punctuation and spaces are ignored. */
+export const searchTerms = (query: string) => query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);

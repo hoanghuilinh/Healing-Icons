@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { titleCase, useIconData, type IconRow } from "@/lib/useIconData";
+import { searchTerms, titleCase, useIconData, type IconRow } from "@/lib/useIconData";
 
 const PKG = "healing-icons";
 const PAGE = 240;
@@ -57,7 +57,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
 
   const filtered = useMemo(() => {
     if (!rows) return [];
-    const terms = deferredQuery.toLowerCase().trim().split(/[\s-]+/).filter(Boolean);
+    const terms = searchTerms(deferredQuery);
     return rows.filter(
       ([name, cat]) => (!category || cat === category) && terms.every((t) => name.includes(t) || cat.includes(t)),
     );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ICON_NAME_RE, toIconName, validateSvg } from "@/lib/svg";
-import { titleCase, useIconData } from "@/lib/useIconData";
+import { searchTerms, titleCase, useIconData } from "@/lib/useIconData";
 
 type IconFile = { style: string; category: string; name: string };
 type Group = { name: string; category: string; styles: string[] };
@@ -421,8 +421,8 @@ function IconManager({
   const previews = useMemo(() => new Map((rows ?? []).map(([name, , svg]) => [name, svg])), [rows]);
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase().trim();
-    return groups.filter((g) => (!category || g.category === category) && (!q || g.name.includes(q)));
+    const terms = searchTerms(query);
+    return groups.filter((g) => (!category || g.category === category) && terms.every((t) => g.name.includes(t)));
   }, [groups, query, category]);
 
   const filterKey = `${query}|${category}`;
