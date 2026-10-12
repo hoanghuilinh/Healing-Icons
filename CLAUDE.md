@@ -23,4 +23,5 @@
 
 ## Đang làm dở
 - Đã deploy Vercel (https://healing-icons.vercel.app) và publish npm healing-icons@0.2.0.
-- Release workflow dùng npm Trusted Publishing; cần cấu hình Trusted Publisher trên npm rồi xóa secret NPM_TOKEN.
+- Release workflow dùng npm Trusted Publishing (đã cấu hình, không còn npm token nào). Lần Release tới là lần đầu chạy bằng Trusted Publishing.
+- Nên bật 2FA cho tài khoản npm.
