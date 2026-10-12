@@ -1,6 +1,7 @@
 # Publish healing-icons to npm.
 # Run manually: GitHub > Actions > Release > Run workflow, pick the version bump.
-# Requires repo secret NPM_TOKEN (npm "Automation" / granular token with publish rights).
+# Auth: npm Trusted Publishing (OIDC). On npmjs.com > healing-icons > Settings > Trusted Publisher,
+# GitHub Actions: hoanghuilinh / Healing-Icons, workflow "release.yml". No npm token needed.
 name: Release
 
 on:
@@ -20,8 +21,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -38,8 +39,6 @@ jobs:
       - name: Publish
         working-directory: packages/healing-icons
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Commit version and tag
         run: |
           git config user.name "github-actions[bot]"

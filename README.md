@@ -33,7 +33,9 @@ Khi chạy local (không có `GITHUB_TOKEN`), admin ghi thẳng vào folder `ico
 - Environment Variables: `ADMIN_PASSWORD`, `GITHUB_TOKEN` (fine-grained token, repo này, quyền *Contents: Read and write*), `GITHUB_REPO=hoanghuilinh/Healing-Icons`.
 
 ### npm
-- Tạo tài khoản npm, tạo token (Granular, quyền publish) → thêm vào GitHub repo secret `NPM_TOKEN`.
+- Gói đã có trên npm: https://www.npmjs.com/package/healing-icons
+- Publish bằng Trusted Publishing (không cần token): npmjs.com → healing-icons → Settings → Trusted Publisher → GitHub Actions, repo `hoanghuilinh/Healing-Icons`, workflow `release.yml`.
+- Phát hành bản mới: GitHub → Actions → **Release** → Run workflow.
 
 ## Quy tắc icon
 - Tên file, style, danh mục: chỉ `a-z`, `0-9`, `-`, tiếng Anh. Một tên chỉ xuất hiện 1 lần trong mỗi style.

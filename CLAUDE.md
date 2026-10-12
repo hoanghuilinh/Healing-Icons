@@ -22,4 +22,5 @@
 - Kết thúc phiên: commit + `git push`, cập nhật mục "Đang làm dở" bên dưới.
 
 ## Đang làm dở
-- Chưa deploy Vercel, chưa publish npm (cần NPM_TOKEN).
+- Đã deploy Vercel (https://healing-icons.vercel.app) và publish npm healing-icons@0.2.0.
+- Release workflow dùng npm Trusted Publishing; cần cấu hình Trusted Publisher trên npm rồi xóa secret NPM_TOKEN.
