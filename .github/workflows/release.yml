@@ -34,7 +34,7 @@ jobs:
         run: echo "version=$(npm version ${{ inputs.bump }} --no-git-tag-version)" >> "$GITHUB_OUTPUT"
       - name: Publish
         working-directory: packages/healing-icons
-        run: npm publish --access public --provenance
+        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Commit version and tag
