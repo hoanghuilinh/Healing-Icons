@@ -1,0 +1,47 @@
+# Publish healing-icons to npm.
+# Run manually: GitHub > Actions > Release > Run workflow, pick the version bump.
+# Requires repo secret NPM_TOKEN (npm "Automation" / granular token with publish rights).
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: minor
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run build:icons
+      - name: Bump version
+        id: version
+        working-directory: packages/healing-icons
+        run: echo "version=$(npm version ${{ inputs.bump }} --no-git-tag-version)" >> "$GITHUB_OUTPUT"
+      - name: Publish
+        working-directory: packages/healing-icons
+        run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Commit version and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add packages/healing-icons/package.json package-lock.json
+          git commit -m "release: healing-icons ${{ steps.version.outputs.version }}"
+          git tag "${{ steps.version.outputs.version }}"
+          git push --follow-tags

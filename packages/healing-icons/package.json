@@ -1,0 +1,67 @@
+{
+  "name": "healing-icons",
+  "version": "0.1.0",
+  "description": "Healing Icons: SVG icon library with React components",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoanghuilinh/Healing-Icons.git",
+    "directory": "packages/healing-icons"
+  },
+  "files": [
+    "dist",
+    "svg",
+    "icons.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./outline": {
+      "types": "./dist/outline/index.d.ts",
+      "default": "./dist/outline/index.js"
+    },
+    "./outline-duo": {
+      "types": "./dist/outline-duo/index.d.ts",
+      "default": "./dist/outline-duo/index.js"
+    },
+    "./fill": {
+      "types": "./dist/fill/index.d.ts",
+      "default": "./dist/fill/index.js"
+    },
+    "./glyph-duo": {
+      "types": "./dist/glyph-duo/index.d.ts",
+      "default": "./dist/glyph-duo/index.js"
+    },
+    "./svg/*": "./svg/*",
+    "./icons.json": "./icons.json",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "keywords": [
+    "icons",
+    "svg",
+    "react",
+    "healing-icons"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "svgo": "^4.0.0",
+    "svgson": "^5.3.1"
+  }
+}

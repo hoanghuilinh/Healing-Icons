@@ -1,0 +1,42 @@
+# healing-icons
+
+3,500+ SVG icons in 4 styles, with ready-to-use React components.
+
+## Install
+
+```bash
+npm install healing-icons
+```
+
+## React
+
+```jsx
+import { HeartIcon } from "healing-icons";               // outline (default)
+import { HeartIcon as HeartFill } from "healing-icons/fill";
+
+<HeartIcon />                                   // 24px, inherits text color
+<HeartIcon size={32} color="tomato" />
+<HeartFill title="Favorite" />                  // accessible label (otherwise aria-hidden)
+```
+
+Styles: `healing-icons/outline`, `healing-icons/outline-duo`, `healing-icons/fill`, `healing-icons/glyph-duo`.
+
+Duo icons have a secondary layer you can color separately:
+
+```jsx
+import { AirplayIcon } from "healing-icons/glyph-duo";
+
+<AirplayIcon color="#0f766e" secondaryColor="#5eead4" />
+```
+
+Every icon is exported as `<PascalName>Icon` (`arrow-left` → `ArrowLeftIcon`; names starting with a digit become `Icon<Name>`). Each icon is its own module, so bundlers only include the icons you import.
+
+Props: all SVG props, plus `size` (default `24`), `color`, `secondaryColor`, `title`.
+
+## Plain SVG
+
+```js
+import heartUrl from "healing-icons/svg/outline/heart.svg";
+```
+
+`healing-icons/icons.json` lists every icon with its category and available styles.

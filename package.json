@@ -1,0 +1,13 @@
+{
+  "name": "healing-icons-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:icons": "npm run build -w healing-icons",
+    "build": "npm run build:icons && npm run build -w web",
+    "dev": "npm run build:icons && npm run dev -w web"
+  }
+}
