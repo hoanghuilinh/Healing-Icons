@@ -61,7 +61,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-line py-8 text-sm text-muted">Healing Icons</footer>
+      <footer className="border-t border-line py-8 text-sm text-muted">Healing Icons · MIT License</footer>
     </div>
   );
 }

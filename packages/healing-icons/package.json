@@ -2,7 +2,7 @@
   "name": "healing-icons",
   "version": "0.1.0",
   "description": "Healing Icons: SVG icon library with React components",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "repository": {

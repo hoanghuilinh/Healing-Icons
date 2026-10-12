@@ -40,3 +40,7 @@ import heartUrl from "healing-icons/svg/outline/heart.svg";
 ```
 
 `healing-icons/icons.json` lists every icon with its category and available styles.
+
+## License
+
+MIT

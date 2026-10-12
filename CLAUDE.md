@@ -20,5 +20,4 @@
 
 ## Đang làm dở
 - Folder gốc `Healing Icon/` (bản copy ban đầu) đã chép sang `icons/`, có thể xóa thủ công.
-- Cần xác nhận bản quyền bộ icon trước khi public (định dạng giống bộ Nucleo: viewBox 18, data-color="color-2", id "nc-...").
 - Chưa deploy Vercel, chưa publish npm (cần NPM_TOKEN).
