@@ -19,5 +19,4 @@
 - Kết thúc phiên: commit + `git push`, cập nhật mục "Đang làm dở" bên dưới.
 
 ## Đang làm dở
-- Folder gốc `Healing Icon/` (bản copy ban đầu) đã chép sang `icons/`, có thể xóa thủ công.
 - Chưa deploy Vercel, chưa publish npm (cần NPM_TOKEN).
