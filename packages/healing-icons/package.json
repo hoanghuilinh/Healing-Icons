@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Healing Icons: SVG icon library with React components",
   "license": "MIT",
+  "homepage": "https://healing-icons.vercel.app",
   "type": "module",
   "sideEffects": false,
   "repository": {

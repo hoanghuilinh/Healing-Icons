@@ -1,5 +1,7 @@
 # Healing Icons
 
+Website: https://healing-icons.vercel.app (admin: /admin)
+
 Thư viện icon gồm 3 phần:
 
 | Phần | Vị trí | Mô tả |

@@ -2,6 +2,8 @@
 
 3,500+ SVG icons in 4 styles, with ready-to-use React components.
 
+Browse and search all icons: https://healing-icons.vercel.app
+
 ## Install
 
 ```bash
