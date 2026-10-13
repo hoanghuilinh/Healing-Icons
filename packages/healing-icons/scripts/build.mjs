@@ -10,6 +10,9 @@
 //     dist/<style>/index.js(.d.ts) entry per style: import { HeartIcon } from "@healing-icons/react/fill"
 //     dist/index.js(.d.ts)         default style (outline)
 //     dist/dynamic*.js             <DynamicIcon name="…">
+//   @healing-icons/elements (../elements)
+//     dist/<style>/<name>.js       icon data; importing it registers the icon for <healing-icon>
+//     dist/index.js, lazy.js       the custom element (lazy.js loads unknown icons on demand, for CDNs)
 //
 // Search tags live in icons/tags.json: { "<name>": ["tag", ...] }, shared by all styles.
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
@@ -259,7 +262,8 @@ async function build() {
     },
   ];
 
-  for (const dir of ['dist', 'svg', 'data', ...frameworks.map((fw) => `${fw.pkg}/dist`)]) {
+  const elementsDist = path.join(pkgDir, '../elements/dist');
+  for (const dir of ['dist', 'svg', 'data', '../elements/dist', ...frameworks.map((fw) => `${fw.pkg}/dist`)]) {
     await rm(path.join(pkgDir, dir), { recursive: true, force: true });
   }
   await mkdir(path.join(pkgDir, 'data'), { recursive: true });
@@ -272,6 +276,16 @@ async function build() {
     await mkdir(svgDir, { recursive: true });
     await Promise.all(icons.map(([name, icon]) => writeFile(path.join(svgDir, `${name}.svg`), icon.svg + '\n')));
     for (const fw of frameworks) await writeComponents(path.join(pkgDir, fw.pkg, 'dist', style), icons, fw);
+    // @healing-icons/elements: one data module per icon, named like the SVG; importing it registers the icon.
+    await mkdir(path.join(elementsDist, style), { recursive: true });
+    await Promise.all(
+      icons.map(([name, icon]) =>
+        writeFile(
+          path.join(elementsDist, style, `${name}.js`),
+          `import { register } from '../registry.js';\n\nconst icon = [${json(icon.vueAttrs)}, ${json(icon.vueNodes)}];\nregister(${JSON.stringify(style)}, ${JSON.stringify(name)}, icon);\nexport default icon;\n`,
+        ),
+      ),
+    );
     await writeFile(
       path.join(pkgDir, 'data', `${style}.json`),
       JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg, tags[name] ?? []])),
@@ -336,6 +350,16 @@ async function build() {
     // The changelog is shared by all three packages.
     await writeFile(path.join(pkgDir, fw.pkg, 'CHANGELOG.md'), await readFile(path.join(pkgDir, 'CHANGELOG.md')));
   }
+
+  await writeFile(path.join(elementsDist, 'names.d.ts'), namesDts);
+  for (const file of ['registry.js', 'element.js', 'index.js', 'index.d.ts', 'lazy.js', 'lazy.d.ts']) {
+    await writeFile(path.join(elementsDist, file), await readSrc(`elements/${file}`));
+  }
+  await writeFile(
+    path.join(elementsDist, 'icon-module.d.ts'),
+    `import type { IconData } from './index.js';\n\ndeclare const icon: IconData;\nexport default icon;\n`,
+  );
+  await writeFile(path.join(pkgDir, '../elements/CHANGELOG.md'), await readFile(path.join(pkgDir, 'CHANGELOG.md')));
 
   await writeFile(path.join(pkgDir, 'icons.json'), JSON.stringify(metaList) + '\n');
   await writeFile(

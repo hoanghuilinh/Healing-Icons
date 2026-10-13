@@ -7,6 +7,8 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 - **New package `@healing-icons/svelte`**: Svelte 5 components with the same props, single-icon imports
   (`@healing-icons/svelte/fill/HeartIcon`), `IconName` and `DynamicIcon`.
+- **New package `@healing-icons/elements`**: a `<healing-icon name="heart" variant="fill">` web component for any
+  framework or plain HTML. Import the icons you use, or load `dist/lazy.js` from a CDN to fetch icons on demand.
 
 ## 0.6.0 - 2026-10-13
 
