@@ -11,6 +11,6 @@
     "dev": "npm run build:icons && npm run dev -w web",
     "lint": "npm run lint -w web",
     "typecheck": "tsc --noEmit -p apps/web",
-    "test": "npm test -w healing-icons"
+    "test": "npm test -w healing-icons && npm test -w web"
   }
 }
