@@ -74,7 +74,7 @@ async function IconPageContent({ params }: { params: PageProps<"/icons/[name]">[
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="anim-fade-in pt-6 text-sm text-muted">
+      <nav aria-label="Breadcrumb" className="pt-6 text-sm text-muted">
         <Link href="/" className="hover:text-foreground">
           All icons
         </Link>
@@ -87,7 +87,8 @@ async function IconPageContent({ params }: { params: PageProps<"/icons/[name]">[
       </nav>
 
       <div className="grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="anim-rise-in min-w-0">
+        {/* No fade-in on the main content: elements that start at opacity 0 are not LCP candidates. */}
+        <section className="min-w-0">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{name}</h1>
           <p className="mt-2 text-muted">
             {categoryLabel(icon.category)} · <span className="font-mono">{componentName(name)}</span> ·{" "}
