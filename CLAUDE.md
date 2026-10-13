@@ -18,6 +18,7 @@
 - Tag tìm kiếm ở `icons/tags.json` (dùng chung mọi style); admin sửa được.
 - Local: cần `apps/web/.env.local` với `ADMIN_PASSWORD=...` (không commit). Không có GITHUB_TOKEN thì admin ghi thẳng vào `icons/`.
 - Admin trên website commit thẳng lên GitHub, nên luôn `git pull` trước khi làm.
+- Vercel (gói Hobby) chặn deploy nếu tác giả commit không phải chủ dự án. Mỗi máy phải đặt cho repo này: `git config user.email hoanghuilinh123@gmail.com` (máy công ty mặc định dùng email công ty → "Deployment was blocked"). Vercel cũng bỏ qua commit không đụng tới `apps/web` ("Skipped - Not affected").
 
 ## Hạn token
 - GITHUB_TOKEN (Vercel, dùng cho admin) hết hạn 10/01/2027: tạo token mới (fine-grained, repo Healing-Icons, Contents: Read and write) rồi cập nhật trên Vercel.
