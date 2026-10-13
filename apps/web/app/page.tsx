@@ -47,13 +47,15 @@ export default function Home() {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <header className="anim-fade-in flex items-center justify-between py-5">
           <Link href="/" className="group flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+            {/* Original 512px PNG, unoptimized so it isn't recompressed (the browser downsamples it crisply). */}
             <Image
-              src="/logo.svg"
+              src="/logo.png"
               alt=""
-              width={40}
-              height={40}
+              width={36}
+              height={36}
               priority
-              className="-my-1 transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[72deg]"
+              unoptimized
+              className="transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[72deg]"
             />
             Healing Icons
           </Link>
