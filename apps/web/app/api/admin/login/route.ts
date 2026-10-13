@@ -7,6 +7,8 @@ export async function POST(request: Request) {
   }
   const { password } = await request.json().catch(() => ({ password: "" }));
   if (typeof password !== "string" || !checkPassword(password)) {
+    // Slow down password guessing (serverless instances share no memory, so no per-IP counter).
+    await new Promise((r) => setTimeout(r, 1000));
     return NextResponse.json({ error: "Sai mật khẩu" }, { status: 401 });
   }
   const res = NextResponse.json({ ok: true });
