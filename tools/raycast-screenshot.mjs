@@ -1,5 +1,5 @@
 // Puts a Raycast window screenshot on a 2000×1250 background, the size the Raycast Store expects.
-//   node apps/raycast-extension/metadata-src/frame.mjs <input.png> <out-name> <cropX> <cropY> <cropW> <cropH>
+//   node tools/raycast-screenshot.mjs <input.png> <out-name> <cropX> <cropY> <cropW> <cropH>
 // The crop keeps only the Raycast window (no desktop behind it).
 import { rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 
 const [input, name, x, y, w, h] = process.argv.slice(2);
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(dir, '../../..');
+const root = path.resolve(dir, '..');
 const { chromium } = createRequire(path.join(root, 'apps/web/package.json'))('@playwright/test');
 
 const scale = Math.min(1700 / w, 1060 / h);
