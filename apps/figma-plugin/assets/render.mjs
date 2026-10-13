@@ -10,18 +10,15 @@ const root = path.resolve(dir, '../../..');
 // Playwright is installed for the website's e2e tests.
 const { chromium } = createRequire(path.join(root, 'apps/web/package.json'))('@playwright/test');
 
-const NAMES = [
-  'heart', 'star', 'house', 'bell', 'gear', 'user', 'calendar', 'chart-bar', 'compass', 'globe',
-  'camera', 'music', 'cloud', 'moon', 'sun', 'bolt', 'rocket', 'sparkle', 'lock', 'shield',
-  'wallet', 'credit-card', 'bag', 'map-pin', 'envelope', 'message', 'inbox', 'folder', 'file', 'image',
-  'link', 'paperclip', 'pen', 'trash', 'magnifier', 'wifi', 'battery', 'circle-check', 'triangle-warning', 'airplay',
-];
+// One column per icon, one row per style.
+const NAMES = ['heart', 'star', 'bell', 'house', 'camera', 'calendar', 'lock', 'envelope'];
 const STYLES = ['outline', 'outline-duo', 'fill', 'glyph-duo'];
-const svg = (name, i) => readFileSync(path.join(root, `packages/healing-icons/svg/${STYLES[i % 4]}/${name}.svg`), 'utf8');
+const svg = (style, name) => readFileSync(path.join(root, `packages/healing-icons/svg/${style}/${name}.svg`), 'utf8');
+const ROWS = STYLES.map((style) => ({ style, icons: NAMES.map((name) => svg(style, name)) }));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
-await page.addInitScript((icons) => (window.ICONS = icons), NAMES.map(svg));
+await page.addInitScript((rows) => (window.ROWS = rows), ROWS);
 await page.goto(pathToFileURL(path.join(dir, 'cover.html')).href);
 await page.waitForLoadState('networkidle');
 await page.screenshot({ path: path.join(dir, 'cover.png') });
