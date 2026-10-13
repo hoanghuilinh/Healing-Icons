@@ -169,6 +169,7 @@ async function buildVariants(styles, rowsByStyle, progress) {
     'Each icon is a component set with a "Style" variant: insert one, then switch the style in the properties panel.',
     'Pages hold one category each; search the Assets panel by name or tag.',
   ]);
+  orderPages(groups.map(([category]) => categoryLabel(category)));
   await removeEmptyDefaultPage();
   await figma.setCurrentPageAsync(cover);
   return icons.length;
@@ -203,9 +204,18 @@ async function buildPages(styles, rowsByStyle, progress) {
   const cover = await coverPage({ count: Math.max(...styles.map((s) => rowsByStyle[s].length)), styles }, [
     'One page per style. Components are named "<Category>/<name>", so the Assets panel shows them in folders.',
   ]);
+  orderPages(styles);
   await removeEmptyDefaultPage();
   await figma.setCurrentPageAsync(cover);
   return total;
+}
+
+/** Puts the pages with these names right after the cover page, in this order. */
+function orderPages(names) {
+  names.forEach((name, i) => {
+    const page = figma.root.children.find((p) => p.name === name);
+    if (page) figma.root.insertChild(i + 1, page);
+  });
 }
 
 async function removeEmptyDefaultPage() {
