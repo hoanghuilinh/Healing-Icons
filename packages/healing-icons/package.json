@@ -1,7 +1,7 @@
 {
   "name": "healing-icons",
   "version": "0.3.0",
-  "description": "Healing Icons: SVG icon library with React components",
+  "description": "Healing Icons: SVG icon library with React and Vue components",
   "license": "MIT",
   "homepage": "https://healing-icons.vercel.app",
   "type": "module",
@@ -37,6 +37,26 @@
       "types": "./dist/glyph-duo/index.d.ts",
       "default": "./dist/glyph-duo/index.js"
     },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "default": "./dist/vue/index.js"
+    },
+    "./vue/outline": {
+      "types": "./dist/vue/outline/index.d.ts",
+      "default": "./dist/vue/outline/index.js"
+    },
+    "./vue/outline-duo": {
+      "types": "./dist/vue/outline-duo/index.d.ts",
+      "default": "./dist/vue/outline-duo/index.js"
+    },
+    "./vue/fill": {
+      "types": "./dist/vue/fill/index.d.ts",
+      "default": "./dist/vue/fill/index.js"
+    },
+    "./vue/glyph-duo": {
+      "types": "./dist/vue/glyph-duo/index.d.ts",
+      "default": "./dist/vue/glyph-duo/index.js"
+    },
     "./svg/*": "./svg/*",
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"
@@ -47,6 +67,7 @@
     "icons",
     "svg",
     "react",
+    "vue",
     "healing-icons"
   ],
   "scripts": {
@@ -54,10 +75,14 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "vue": ">=3.3"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "vue": {
       "optional": true
     }
   },
