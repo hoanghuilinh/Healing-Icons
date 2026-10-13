@@ -3,7 +3,8 @@ import { IconBrowser } from "@/components/IconBrowser";
 import { IconMarquee } from "@/components/IconMarquee";
 import { InstallCommand } from "@/components/InstallCommand";
 import { PageShell } from "@/components/SiteChrome";
-import { getT, type Lang } from "@/lib/i18n";
+import Link from "next/link";
+import { docsPath, getT, type Lang } from "@/lib/i18n";
 import { categories, icons, styles } from "@/lib/icons";
 
 const REACT_EXAMPLE = `import { HeartIcon } from "@healing-icons/react";        // outline
@@ -101,6 +102,12 @@ export function HomePage({ lang }: { lang: Lang }) {
             </div>
           ))}
         </div>
+        <p className="mt-6 text-muted">
+          {t("usageMore")}{" "}
+          <Link href={docsPath(lang)} className="font-medium text-accent underline-offset-2 hover:underline">
+            {t("readDocs")} →
+          </Link>
+        </p>
       </section>
     </PageShell>
   );

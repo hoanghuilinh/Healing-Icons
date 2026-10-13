@@ -4,26 +4,25 @@ import { useState } from "react";
 import { CopyCommand } from "@/components/CopyCommand";
 import { useT } from "@/components/I18nProvider";
 import { Segmented } from "@/components/ui";
-import { PACKAGES } from "@/lib/packages";
+import { FRAMEWORKS, installCommand, type Framework } from "@/lib/packages";
 
 /** Framework switch + copyable install command for the hero. */
 export function InstallCommand() {
   const { t } = useT();
-  const [framework, setFramework] = useState<keyof typeof PACKAGES>("react");
+  const [framework, setFramework] = useState<Framework>("react");
   return (
-    <div className="flex flex-col items-start gap-2.5">
-      <Segmented
-        size="sm"
-        label={t("installPackage")}
-        value={framework}
-        onChange={setFramework}
-        options={[
-          { value: "react", label: "React" },
-          { value: "vue", label: "Vue" },
-          { value: "svg", label: "SVG" },
-        ]}
-      />
-      <CopyCommand command={`npm install ${PACKAGES[framework]}`} />
+    <div className="flex max-w-full flex-col items-start gap-2.5">
+      {/* Scrolls sideways on narrow screens instead of squeezing the labels. */}
+      <div className="-mx-1 max-w-full overflow-x-auto px-1 py-0.5">
+        <Segmented
+          size="sm"
+          label={t("installPackage")}
+          value={framework}
+          onChange={setFramework}
+          options={FRAMEWORKS.map((f) => ({ value: f.id, label: f.label }))}
+        />
+      </div>
+      <CopyCommand command={installCommand(framework)} />
     </div>
   );
 }

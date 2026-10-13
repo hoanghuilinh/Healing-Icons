@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { inline } from "@/components/InlineMarkdown";
 import { PageShell } from "@/components/SiteChrome";
 import { getIcon } from "@/lib/icon-data";
 import { getT, type Lang } from "@/lib/i18n";
@@ -30,30 +30,13 @@ function releases(): Release[] {
 
 const history = (): HistoryEntry[] => JSON.parse(readFileSync(HISTORY, "utf8"));
 
-/** Minimal inline markdown: **bold** and `code`. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) =>
-    part.startsWith("**") ? (
-      <strong key={i} className="font-semibold text-foreground">
-        {inline(part.slice(2, -2))}
-      </strong>
-    ) : part.startsWith("`") ? (
-      <code key={i} className="rounded bg-background px-1 py-0.5 font-mono text-[0.85em]">
-        {part.slice(1, -1)}
-      </code>
-    ) : (
-      part
-    ),
-  );
-}
-
 export function WhatsNewPage({ lang }: { lang: Lang }) {
   const t = getT(lang);
   const byVersion = new Map(history().map((h) => [h.version, h]));
   const dateFmt = new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en", { dateStyle: "long", timeZone: "UTC" });
 
   return (
-    <PageShell lang={lang}>
+    <PageShell lang={lang} alternate={lang === "vi" ? "/whats-new" : "/vi/whats-new"}>
       <section className="max-w-3xl py-10">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("whatsNew")}</h1>
         <p className="mt-3 text-lg text-muted">{t("whatsNewSub")}</p>

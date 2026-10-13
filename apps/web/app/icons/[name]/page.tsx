@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/icons/[name]">): 
   const icon = getIcon(name);
   if (!icon) return {};
   const available = styles.filter((s) => icon.svgs[s]).map(titleCase);
-  const description = `Free ${name} icon in ${available.join(", ")}. Copy SVG, download PNG, or use it as a React or Vue component (${componentName(name)}).${
+  const description = `Free ${name} icon in ${available.join(", ")}. Copy SVG, download PNG, or use it in React, Vue, Svelte, Angular or React Native (${componentName(name)}).${
     icon.tags.length ? ` Tags: ${icon.tags.slice(0, 8).join(", ")}.` : ""
   }`;
   return {

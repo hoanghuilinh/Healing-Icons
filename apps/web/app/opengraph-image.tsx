@@ -5,7 +5,7 @@ import { BellIcon, CameraIcon, CloudIcon, LeafIcon, MoonIcon, MusicIcon, SunIcon
 import { HeartIcon, StarIcon } from "@healing-icons/react/fill";
 import { icons, styles } from "@/lib/icons";
 
-export const alt = "Healing Icons: SVG icon library for React and Vue";
+export const alt = "Healing Icons: SVG icon library for React, Vue, Svelte, Angular and more";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default async function Image() {
             <span style={{ color: EMERALD[700] }}>{icons.length.toLocaleString("en")}</span>
             <span style={{ marginLeft: 22 }}>{`icons in ${styles.length} styles`}</span>
           </div>
-          <div style={{ marginTop: 16, fontSize: 34, color: "#5f6b66" }}>SVG · React · Vue · MIT</div>
+          <div style={{ marginTop: 16, fontSize: 34, color: "#5f6b66" }}>SVG · React · Vue · Svelte · Angular · MIT</div>
         </div>
         <div style={{ display: "flex", gap: 20 }}>
           {SAMPLE.map((Icon, i) => {

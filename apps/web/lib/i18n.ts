@@ -4,10 +4,12 @@
 export type Lang = "en" | "vi";
 export const LANGS: Lang[] = ["en", "vi"];
 export const homePath = (lang: Lang) => (lang === "vi" ? "/vi" : "/");
+export const docsPath = (lang: Lang) => (lang === "vi" ? "/vi/docs" : "/docs");
 
 const en = {
   // header / footer / theme
   usage: "Usage",
+  docs: "Docs",
   allIconsLink: "All icons",
   footer: "Healing Icons · MIT License",
   switchLang: "Tiếng Việt",
@@ -16,9 +18,9 @@ const en = {
   themeLight: "Light theme",
   themeDark: "Dark theme",
   // hero
-  heroBadge: "React, Vue & SVG packages",
+  heroBadge: "React, Vue, Svelte, Angular & more",
   heroTitle: "icons in {styles} styles.",
-  heroSub: "Search, copy SVG, or install them as React or Vue components. Free and MIT licensed.",
+  heroSub: "Search, copy SVG, or install them for React, Vue, Svelte, Angular, React Native or as a web component. Free and MIT licensed.",
   copy: "Copy",
   copied: "Copied",
   installCopied: "Install command copied",
@@ -28,6 +30,8 @@ const en = {
   usageImport: "Import components from",
   usageOr: "or",
   usageSvgFiles: "plain SVG files are in",
+  usageMore: "Svelte, Angular, React Native, web component, CDN and sprites:",
+  readDocs: "read the docs",
   installPackage: "Package",
   plainSvg: "Plain SVG",
   // browser
@@ -98,6 +102,7 @@ const en = {
   cmdFocusSearch: "Focus search",
   cmdCopyInstall: "Copy install command",
   cmdUsage: "Go to usage examples",
+  cmdDocs: "Open the documentation",
   // icon details
   notAvailableIn: "Not available in {style}",
   addFav: "Add to favorites",
@@ -136,12 +141,25 @@ const en = {
   newIcons: "{n} new icons",
   removedIcons: "{n} removed",
   initialRelease: "First release: {n} icons",
+  // docs
+  docsTitle: "Documentation",
+  docsSub: "Use the {n} icons in {styles} styles with your framework, from a CDN, or as plain SVG.",
+  onThisPage: "On this page",
+  docsProp: "Prop",
+  docsDefault: "Default",
+  docsDescription: "Description",
+  codeCopied: "Code copied",
+  // sprite download
+  downloadSprite: "Sprite",
+  downloadSpriteLabel: "Download an SVG sprite of the selected icons",
+  downloadedSprite: "Downloaded a sprite with {n} icons",
 };
 
 export type Messages = typeof en;
 
 const vi: Messages = {
   usage: "Cách dùng",
+  docs: "Tài liệu",
   allIconsLink: "Tất cả icon",
   footer: "Healing Icons · Giấy phép MIT",
   switchLang: "English",
@@ -149,9 +167,9 @@ const vi: Messages = {
   themeSystem: "Giao diện theo hệ thống",
   themeLight: "Giao diện sáng",
   themeDark: "Giao diện tối",
-  heroBadge: "Gói React, Vue & SVG",
+  heroBadge: "React, Vue, Svelte, Angular và hơn thế",
   heroTitle: "icon, {styles} kiểu.",
-  heroSub: "Tìm kiếm, copy SVG hoặc cài làm component React, Vue. Miễn phí, giấy phép MIT.",
+  heroSub: "Tìm kiếm, copy SVG hoặc cài cho React, Vue, Svelte, Angular, React Native hay dùng như web component. Miễn phí, giấy phép MIT.",
   copy: "Copy",
   copied: "Đã copy",
   installCopied: "Đã copy lệnh cài đặt",
@@ -160,6 +178,8 @@ const vi: Messages = {
   usageImport: "Import component từ",
   usageOr: "hoặc",
   usageSvgFiles: "file SVG thuần nằm ở",
+  usageMore: "Svelte, Angular, React Native, web component, CDN và sprite:",
+  readDocs: "xem tài liệu",
   installPackage: "Gói",
   plainSvg: "SVG thuần",
   categories: "Danh mục",
@@ -228,6 +248,7 @@ const vi: Messages = {
   cmdFocusSearch: "Đến ô tìm kiếm",
   cmdCopyInstall: "Copy lệnh cài đặt",
   cmdUsage: "Xem ví dụ cách dùng",
+  cmdDocs: "Mở tài liệu",
   notAvailableIn: "Không có ở kiểu {style}",
   addFav: "Thêm vào yêu thích",
   removeFav: "Bỏ khỏi yêu thích",
@@ -263,6 +284,16 @@ const vi: Messages = {
   newIcons: "{n} icon mới",
   removedIcons: "bỏ {n} icon",
   initialRelease: "Bản đầu tiên: {n} icon",
+  docsTitle: "Tài liệu",
+  docsSub: "Dùng {n} icon, {styles} kiểu với framework của bạn, qua CDN, hoặc dưới dạng SVG thuần.",
+  onThisPage: "Trong trang này",
+  docsProp: "Thuộc tính",
+  docsDefault: "Mặc định",
+  docsDescription: "Mô tả",
+  codeCopied: "Đã copy code",
+  downloadSprite: "Sprite",
+  downloadSpriteLabel: "Tải sprite SVG của các icon đã chọn",
+  downloadedSprite: "Đã tải sprite gồm {n} icon",
 };
 
 const MESSAGES: Record<Lang, Messages> = { en, vi };
