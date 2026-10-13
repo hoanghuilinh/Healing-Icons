@@ -5,8 +5,8 @@
 //     icons.json                   metadata: name, component, category, styles, tags
 //     dist/index.js, names.d.ts    style list + IconName / IconStyle types
 //     data/<style>.json            [name, category, svg, tags][] for the website (not published)
-//   @healing-icons/react (../react), @healing-icons/vue (../vue), @healing-icons/svelte (../svelte)
-//     dist/<style>/<Component>.js  one component per file (tree-shakable; .svelte for Svelte)
+//   @healing-icons/react, /vue, /svelte, /angular (../react, ../vue, ../svelte, ../angular)
+//     dist/<style>/<Component>.js  one component per file (tree-shakable; .svelte for Svelte, icon data for Angular)
 //     dist/<style>/index.js(.d.ts) entry per style: import { HeartIcon } from "@healing-icons/react/fill"
 //     dist/index.js(.d.ts)         default style (outline)
 //     dist/dynamic*.js             <DynamicIcon name="…">
@@ -260,6 +260,17 @@ async function build() {
       runtime: ['Icon.svelte', 'DynamicIcon.svelte', 'types.d.ts', 'dynamic.js', 'dynamic.d.ts'],
       module: (_, i) => svelteModule(i.vueAttrs, i.vueNodes),
     },
+    {
+      // Icons are plain data for <healing-icon [icon]>; healing-icon.js is compiled by scripts/compile-angular.mjs.
+      pkg: '../angular',
+      src: 'angular',
+      ext: 'js',
+      types: 'types',
+      runtime: ['healing-icon.js', 'healing-icon.d.ts', 'types.d.ts', 'dynamic.js', 'dynamic.d.ts'],
+      module: (_, i) => `export default [${json(i.vueAttrs)}, ${json(i.vueNodes)}];\n`,
+      index: [`export { HealingIcon } from './healing-icon.js';`],
+      indexTypes: [`export { HealingIcon, type IconData } from './healing-icon.js';`],
+    },
   ];
 
   const elementsDist = path.join(pkgDir, '../elements/dist');
@@ -340,10 +351,11 @@ async function build() {
       path.join(root, 'icon-module.d.ts'),
       `import type { Icon } from './${fw.types}.js';\n\ndeclare const icon: Icon;\nexport default icon;\n`,
     );
-    await writeFile(path.join(root, 'index.js'), `export * from './${defaultStyle}/index.js';\n`);
+    await writeFile(path.join(root, 'index.js'), [`export * from './${defaultStyle}/index.js';`, ...(fw.index ?? []), ''].join('\n'));
     await writeFile(
       path.join(root, 'index.d.ts'),
       `export * from './${defaultStyle}/index.js';\n` +
+        (fw.indexTypes ?? []).map((line) => line + '\n').join('') +
         `export type { Icon, IconProps } from './${fw.types}.js';\n` +
         `export type { IconName, IconStyle } from './names.js';\n`,
     );

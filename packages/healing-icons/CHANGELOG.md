@@ -9,6 +9,8 @@ the Release workflow turns that section into the new version and the GitHub Rele
   (`@healing-icons/svelte/fill/HeartIcon`), `IconName` and `DynamicIcon`.
 - **New package `@healing-icons/elements`**: a `<healing-icon name="heart" variant="fill">` web component for any
   framework or plain HTML. Import the icons you use, or load `dist/lazy.js` from a CDN to fetch icons on demand.
+- **New package `@healing-icons/angular`**: standalone `<healing-icon [icon]="HeartIcon">` component (Angular 17+,
+  server rendering supported), tree-shakable icon data per style, and `<healing-dynamic-icon name="…">`.
 
 ## 0.6.0 - 2026-10-13
 

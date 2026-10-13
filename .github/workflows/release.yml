@@ -16,7 +16,7 @@ on:
 
 env:
   # Component packages, published before the core package and kept on its version.
-  COMPONENT_PACKAGES: react vue svelte elements
+  COMPONENT_PACKAGES: react vue svelte elements angular
 
 permissions:
   contents: write
