@@ -97,3 +97,16 @@ test("icon page renders and links back @mobile", async ({ page }) => {
   await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "All icons" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("works offline after the first visit (service worker)", async ({ page, context }) => {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready; // installed and active
+  });
+  await page.reload(); // now controlled by the worker: data and assets get cached
+  await expect(grid(page).locator("a").first()).toBeVisible();
+  await context.setOffline(true);
+  await page.reload();
+  await expect(grid(page).locator("a").first()).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search icons" }).fill("heart");
+  await expect(grid(page).locator("a").first()).toHaveAttribute("title", "heart");
+});

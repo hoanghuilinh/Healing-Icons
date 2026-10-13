@@ -168,7 +168,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
     const c = p.get("category");
     /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL */
     if (s && styles.includes(s)) setStyle(s);
-    if (c && categories.some((x) => x.name === c)) setCategory(c);
+    if (c && (c === ":favorites" || c === ":recent" || categories.some((x) => x.name === c))) setCategory(c);
     const set = p.get("set");
     if (set) {
       setSharedSet(set.split(",").filter((n) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)).slice(0, 500));
