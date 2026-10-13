@@ -11,10 +11,15 @@ export function loadStyle(style: string) {
   if (!cache.has(style)) {
     cache.set(
       style,
-      fetch(`/data/${style}.json`).then((r) => {
-        if (!r.ok) throw new Error(`Không tải được dữ liệu ${style}`);
-        return r.json();
-      }),
+      fetch(`/data/${style}.json`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`Không tải được dữ liệu ${style}`);
+          return r.json();
+        })
+        .catch((e) => {
+          cache.delete(style); // let the next call retry
+          throw e;
+        }),
     );
   }
   return cache.get(style)!;

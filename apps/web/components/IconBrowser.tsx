@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { rankIcons } from "@/lib/search";
-import { titleCase, useIconData, type IconRow } from "@/lib/useIconData";
+import { loadStyle, titleCase, useIconData, type IconRow } from "@/lib/useIconData";
 import { createZip } from "@/lib/zip";
 
 const PKG = "healing-icons";
@@ -94,9 +94,18 @@ export function IconBrowser({ total, styles, categories }: Props) {
       return next;
     });
 
+  // Styles to put in the ZIP; null = just the style being viewed.
+  const [zipStyles, setZipStyles] = useState<string[] | null>(null);
+  const chosenStyles = zipStyles ?? [style];
+  const toggleZipStyle = (s: string) =>
+    setZipStyles(chosenStyles.includes(s) ? chosenStyles.filter((x) => x !== s) : [...chosenStyles, s]);
+  const [zipState, setZipState] = useState<"idle" | "busy" | "error">("idle");
+
   const stopSelecting = () => {
     setSelecting(false);
     setPicked(new Set());
+    setZipStyles(null);
+    setZipState("idle");
   };
 
   const allFilteredPicked = filtered.length > 0 && filtered.every(([name]) => picked.has(name));
@@ -111,14 +120,26 @@ export function IconBrowser({ total, styles, categories }: Props) {
       return next;
     });
 
-  // Zips the picked icons in the current style (icons missing from this style are skipped).
-  const downloadZip = () => {
-    if (!rows) return;
-    const folder = `${PKG}-${style}`;
-    const files = rows
-      .filter(([name]) => picked.has(name))
-      .map(([name, , svg]) => ({ path: `${folder}/${name}.svg`, content: svg }));
-    if (files.length) saveBlob(`${folder}.zip`, createZip(files));
+  // Zips the picked icons in the chosen styles (icons missing from a style are skipped).
+  // One style: healing-icons-<style>/<name>.svg; several: healing-icons/<style>/<name>.svg.
+  const downloadZip = async () => {
+    const zipped = styles.filter((s) => chosenStyles.includes(s));
+    if (!zipped.length) return;
+    setZipState("busy");
+    try {
+      const data = await Promise.all(zipped.map(loadStyle));
+      const single = zipped.length === 1;
+      const files = zipped.flatMap((s, i) => {
+        const folder = single ? `${PKG}-${s}` : `${PKG}/${s}`;
+        return data[i]
+          .filter(([name]) => picked.has(name))
+          .map(([name, , svg]) => ({ path: `${folder}/${name}.svg`, content: svg }));
+      });
+      if (files.length) saveBlob(single ? `${PKG}-${zipped[0]}.zip` : `${PKG}.zip`, createZip(files));
+      setZipState("idle");
+    } catch {
+      setZipState("error");
+    }
   };
 
   // Shareable URLs: ?q=&style=&category=&icon=. The page is prerendered, so the URL is read after mount.
@@ -306,7 +327,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
             {visibleCount < filtered.length && <div ref={sentinel} className="h-10" />}
           </>
         )}
-        {selecting && <div className="h-24" />}
+        {selecting && <div className="h-32" />}
       </div>
 
       {selecting && (
@@ -327,11 +348,34 @@ export function IconBrowser({ total, styles, categories }: Props) {
             )}
             <button
               onClick={downloadZip}
-              disabled={picked.size === 0}
+              disabled={picked.size === 0 || chosenStyles.length === 0 || zipState === "busy"}
               className="ml-auto h-9 rounded-lg bg-accent px-4 text-sm font-medium text-white disabled:opacity-40"
             >
-              Download ZIP
+              {zipState === "busy" ? "Preparing…" : "Download ZIP"}
             </button>
+            <div className="flex w-full flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Styles in ZIP">
+              <span className="mr-1 text-muted">Styles:</span>
+              {styles.map((s) => {
+                const on = chosenStyles.includes(s);
+                return (
+                  <button
+                    key={s}
+                    onClick={() => toggleZipStyle(s)}
+                    aria-pressed={on}
+                    className={`rounded-md border px-2 py-0.5 ${on ? "border-accent bg-accent/10 text-accent" : "border-line text-muted hover:text-foreground"}`}
+                  >
+                    {on && "✓ "}
+                    {titleCase(s)}
+                  </button>
+                );
+              })}
+              {chosenStyles.length < styles.length && (
+                <button onClick={() => setZipStyles([...styles])} className="ml-1 text-muted underline hover:text-foreground">
+                  All
+                </button>
+              )}
+              {zipState === "error" && <span className="text-danger">Couldn&apos;t load icon data. Try again.</span>}
+            </div>
           </div>
         </div>
       )}
