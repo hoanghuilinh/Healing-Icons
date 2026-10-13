@@ -55,7 +55,7 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={`relative z-[1] rounded-md whitespace-nowrap transition-colors duration-200 ${pad} ${
-              active ? "text-white" : "text-muted hover:text-foreground"
+              active ? "text-on-accent" : "text-muted hover:text-foreground"
             } ${!pill && active ? "bg-accent" : ""}`}
           >
             {o.label}
@@ -108,7 +108,13 @@ export function Toaster() {
             t.leaving ? "anim-fade-out" : "anim-bar-in"
           }`}
         >
-          {t.error ? <CloseIcon className="h-4 w-4 text-danger" /> : <CheckIcon className="h-4 w-4 text-accent" />}
+          {t.error ? (
+            <CloseIcon className="h-4 w-4 text-danger" />
+          ) : (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[#022c22]">
+              <CheckIcon className="h-3 w-3" />
+            </span>
+          )}
           {t.text}
         </div>
       ))}

@@ -190,7 +190,7 @@ function Login({ onDone }: { onDone: () => void }) {
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
         <button
           disabled={busy || !password}
-          className="mt-5 h-11 w-full rounded-xl bg-accent font-medium text-white disabled:opacity-50"
+          className="mt-5 h-11 w-full rounded-xl bg-accent font-medium text-on-accent disabled:opacity-50"
         >
           {busy ? "Đang đăng nhập…" : "Đăng nhập"}
         </button>
@@ -403,7 +403,7 @@ function Uploader({
               <button
                 onClick={upload}
                 disabled={busy || hasProblem || !category || !!categoryError || (duplicates.length > 0 && !overwrite)}
-                className="h-10 rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-50"
+                className="h-10 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50"
               >
                 {busy ? "Đang đăng tải…" : `Đăng tải ${pending.length} icon vào ${titleCase(style)}`}
               </button>
@@ -695,7 +695,7 @@ function TagEditor({
           <button
             onClick={save}
             disabled={busy}
-            className="h-10 rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-50"
+            className="h-10 rounded-xl bg-accent px-4 text-sm font-medium text-on-accent disabled:opacity-50"
           >
             {busy ? "Đang lưu…" : "Lưu tag"}
           </button>

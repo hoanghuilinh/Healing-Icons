@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LeafIcon } from "healing-icons/fill";
+import Image from "next/image";
 import pkg from "healing-icons/package.json";
 import { IconBrowser } from "@/components/IconBrowser";
 import { IconMarquee } from "@/components/IconMarquee";
@@ -41,12 +41,18 @@ const EXAMPLES = [
 
 export default function Home() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+    <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
+      <div aria-hidden className="hero-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]" />
       <header className="anim-fade-in flex items-center justify-between py-5">
         <Link href="/" className="group flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent text-white shadow-sm transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
-            <LeafIcon size={18} />
-          </span>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="drop-shadow-sm transition-transform duration-500 ease-[var(--ease-spring)] group-hover:rotate-[72deg]"
+          />
           Healing Icons
         </Link>
         <nav className="flex gap-5 text-sm text-muted">
@@ -67,13 +73,17 @@ export default function Home() {
           href="#usage"
           className="anim-rise-in inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted shadow-sm transition-colors hover:border-accent hover:text-accent"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" />v{pkg.version} · now with Vue 3
+          <span className="relative flex h-1.5 w-1.5">
+            <span className="absolute inset-0 animate-ping rounded-full bg-brand opacity-60" />
+            <span className="relative h-1.5 w-1.5 rounded-full bg-brand" />
+          </span>
+          v{pkg.version} · now with Vue 3
         </a>
         <h1
           className="anim-rise-in mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl"
           style={{ animationDelay: "60ms" }}
         >
-          <span className="text-accent">{icons.length.toLocaleString("en")}</span> icons in {styles.length} styles.
+          <span className="text-brand-gradient">{icons.length.toLocaleString("en")}</span> icons in {styles.length} styles.
         </h1>
         <p className="anim-rise-in mt-4 max-w-xl text-lg text-muted" style={{ animationDelay: "120ms" }}>
           Search, copy SVG, or install them as React or Vue components. Free and MIT licensed.

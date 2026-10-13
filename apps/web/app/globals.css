@@ -1,23 +1,35 @@
 @import "tailwindcss";
 
+/* Brand: Emerald. 50 #ECFDF5 · 100 #D1FAE5 · 200 #A7F3D0 · 300 #6EE7B7 · 400 #34D399 · 500 #10B981
+   600 #059669 · 700 #047857 · 800 #065F46 · 900 #064E3B · 950 #022C22 */
 :root {
-  --background: #f7f7f5;
+  --background: #f6f8f7;
   --surface: #ffffff;
-  --foreground: #1a1a1a;
-  --muted: #6b6b6b;
-  --line: #e4e4e0;
-  --accent: #2f7d6d;
+  --foreground: #14201b;
+  --muted: #5f6b66;
+  --line: #e1e7e4;
+  --accent: #047857; /* 700: white text passes AA (5.48) */
+  --accent-strong: #065f46; /* 800 */
+  --accent-soft: #ecfdf5; /* 50 */
+  --on-accent: #ffffff;
+  --brand: #10b981; /* 500, decorative only */
+  --brand-deep: #047857;
   --danger: #c2410c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #111312;
-    --surface: #1a1d1c;
-    --foreground: #ececec;
-    --muted: #9a9a9a;
-    --line: #2c302e;
-    --accent: #5cc2aa;
+    --background: #0d1311;
+    --surface: #151d1a;
+    --foreground: #e8efec;
+    --muted: #93a39c;
+    --line: #26312d;
+    --accent: #34d399; /* 400 */
+    --accent-strong: #6ee7b7; /* 300 */
+    --accent-soft: #022c22; /* 950 */
+    --on-accent: #022c22; /* 950 on 400 */
+    --brand: #34d399;
+    --brand-deep: #10b981;
     --danger: #fb923c;
   }
 }
@@ -29,6 +41,10 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-brand: var(--brand);
   --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -155,6 +171,22 @@ body {
     transition-duration: 1ms !important;
   }
   .marquee-track { animation: none; }
+}
+
+/* ---------- Brand ---------- */
+
+.text-brand-gradient {
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft emerald glow behind the hero. */
+.hero-glow {
+  background:
+    radial-gradient(520px 260px at 12% 10%, color-mix(in oklab, var(--brand) 16%, transparent), transparent 70%),
+    radial-gradient(420px 220px at 85% 0%, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%);
 }
 
 /* ---------- Details ---------- */

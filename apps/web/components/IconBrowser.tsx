@@ -307,7 +307,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                   <input
                     type="color"
                     aria-label="Icon color"
-                    value={color || "#2f7d6d"}
+                    value={color || "#10b981"}
                     onChange={(e) => setColor(e.target.value)}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                   />
@@ -322,7 +322,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
                 aria-pressed={selecting}
                 className={`press flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium sm:ml-auto ${
-                  selecting ? "border-accent bg-accent text-white" : "border-line bg-surface text-muted hover:text-foreground"
+                  selecting ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-muted hover:text-foreground"
                 }`}
               >
                 {selecting && <CheckIcon className="anim-check h-4 w-4" />}
@@ -378,7 +378,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                         <span
                           aria-hidden
                           className={`anim-fade-in absolute top-1.5 right-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors ${
-                            isPicked ? "border-accent bg-accent text-white" : "border-line bg-background"
+                            isPicked ? "border-accent bg-accent text-on-accent" : "border-line bg-background"
                           }`}
                         >
                           {isPicked && <CheckIcon className="anim-check h-3 w-3" />}
@@ -429,7 +429,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
             <button
               onClick={downloadZip}
               disabled={picked.size === 0 || chosenStyles.length === 0 || zipState === "busy"}
-              className="press ml-auto flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-white shadow-sm hover:brightness-110 disabled:opacity-40"
+              className="press ml-auto flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent shadow-sm hover:bg-accent-strong disabled:opacity-40"
             >
               {zipState === "busy" ? <Spinner className="h-4 w-4" /> : <DownloadIcon className="h-4 w-4" />}
               {zipState === "busy" ? "Preparing…" : "Download ZIP"}
@@ -742,7 +742,7 @@ function IconDialog({
                 key={a.key}
                 onClick={a.run}
                 className={`press flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[13px] font-medium whitespace-nowrap ${
-                  done ? "border-accent bg-accent text-white" : "border-line hover:border-accent hover:text-accent"
+                  done ? "border-accent bg-accent text-on-accent" : "border-line hover:border-accent hover:text-accent"
                 }`}
               >
                 <Icon className={`h-4 w-4 ${done ? "anim-check" : ""}`} />
