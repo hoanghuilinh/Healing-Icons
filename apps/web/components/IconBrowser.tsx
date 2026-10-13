@@ -9,7 +9,8 @@ import { createZip } from "@/lib/zip";
 import Link from "next/link";
 import { IconDetails } from "@/components/IconDetails";
 import { CheckIcon, ChevronIcon, CloseIcon, DownloadIcon, SearchIcon, Segmented, Spinner, StarIcon, copyText, toast } from "@/components/ui";
-import { componentName } from "@/lib/packages";
+import { componentName, PACKAGES } from "@/lib/packages";
+import { CommandPalette, type Command } from "@/components/CommandPalette";
 
 const PKG = "healing-icons";
 const PAGE = 240;
@@ -205,6 +206,49 @@ export function IconBrowser({ total, styles, categories }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Arrow keys move between grid items (one tab stop for the whole grid).
+  const [gridFocusState, setGridFocusState] = useState({ key: "", index: 0 });
+  const gridFocus = gridFocusState.key === filterKey ? gridFocusState.index : 0;
+  const setGridFocus = (index: number) => setGridFocusState({ key: filterKey, index });
+  const onGridKey = (e: ReactKeyboardEvent<HTMLUListElement>) => {
+    const from = Number((e.target as HTMLElement).closest("[data-index]")?.getAttribute("data-index"));
+    if (Number.isNaN(from)) return;
+    const columns = getComputedStyle(e.currentTarget).gridTemplateColumns.split(" ").length;
+    const last = visible.length - 1;
+    const to =
+      e.key === "ArrowRight" ? from + 1
+      : e.key === "ArrowLeft" ? from - 1
+      : e.key === "ArrowDown" ? from + columns
+      : e.key === "ArrowUp" ? from - columns
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null;
+    if (to === null) return;
+    e.preventDefault();
+    const target = Math.max(0, Math.min(last, to));
+    e.currentTarget.querySelector<HTMLElement>(`[data-index="${target}"]`)?.focus();
+  };
+
+  const commands = useMemo<Command[]>(
+    () => [
+      { id: "all", label: "Show all icons", run: () => (setCategory(""), setQuery("")) },
+      { id: "fav", label: "Show favorites", hint: `${favorites.length}`, run: () => setCategory(":favorites") },
+      { id: "recent", label: "Show recently viewed", hint: `${recent.length}`, run: () => setCategory(":recent") },
+      ...styles.map((s) => ({ id: `style:${s}`, label: `Style: ${titleCase(s)}`, run: () => setStyle(s) })),
+      { id: "select", label: "Select icons to download as ZIP", run: () => setSelecting(true) },
+      { id: "search", label: "Focus search", hint: "/", run: () => searchInput.current?.focus() },
+      {
+        id: "install",
+        label: "Copy install command",
+        run: async () => {
+          if (await copyText(`npm install ${PACKAGES.react}`)) toast("Install command copied");
+        },
+      },
+      { id: "usage", label: "Go to usage examples", run: () => document.getElementById("usage")?.scrollIntoView({ behavior: "smooth" }) },
+    ],
+    [favorites.length, recent.length, styles],
+  );
+
   const clearFilters = () => {
     setQuery("");
     setCategory("");
@@ -378,7 +422,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-sm text-muted">
-              <p>
+              <p role="status" aria-live="polite">
                 <span className="font-medium text-foreground tabular-nums">{filtered.length.toLocaleString("en")}</span> icons
                 {category && <> in {savedList ? SAVED_LABELS[category] : categoryLabel(category)}</>}
                 {deferredQuery && <> for &ldquo;{deferredQuery}&rdquo;</>}
@@ -416,6 +460,8 @@ export function IconBrowser({ total, styles, categories }: Props) {
               key={filterKey}
               className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 py-4"
               style={color ? { color } : undefined}
+              onKeyDown={onGridKey}
+              aria-label="Icons"
             >
               {visible.map(([name, , svg], i) => {
                 const isPicked = picked.has(name);
@@ -424,6 +470,9 @@ export function IconBrowser({ total, styles, categories }: Props) {
                     {/* A real link (crawlable, opens in a new tab with Ctrl/⌘-click); a plain click opens the dialog. */}
                     <a
                       href={`/icons/${name}`}
+                      data-index={i}
+                      tabIndex={i === Math.min(gridFocus, visible.length - 1) ? 0 : -1}
+                      onFocus={() => setGridFocus(i)}
                       onClick={(e) => {
                         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
                         e.preventDefault();
@@ -528,6 +577,8 @@ export function IconBrowser({ total, styles, categories }: Props) {
           </div>
         </div>
       )}
+
+      <CommandPalette rows={rows} commands={commands} onOpenIcon={(n) => setSelected(n)} />
 
       {selectedRow && (
         <IconDialog
