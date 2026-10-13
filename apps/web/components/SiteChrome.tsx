@@ -47,6 +47,9 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
         <Link href={`${homePath(lang)}#usage`} className={NAV_LINK}>
           {t("usage")}
         </Link>
+        <Link href={lang === "vi" ? "/vi/whats-new" : "/whats-new"} className={`${NAV_LINK} hidden sm:inline`}>
+          {t("whatsNew")}
+        </Link>
         <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
           npm
         </a>

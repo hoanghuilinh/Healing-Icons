@@ -126,6 +126,12 @@ const en = {
   notAvailable: "Not available in {style}",
   // errors
   clipboardBlocked: "Couldn't copy. Your browser blocked clipboard access.",
+  // what's new
+  whatsNew: "What's new",
+  whatsNewSub: "Release notes: new icons and package changes in every version.",
+  newIcons: "{n} new icons",
+  removedIcons: "{n} removed",
+  initialRelease: "First release: {n} icons",
 };
 
 export type Messages = typeof en;
@@ -244,6 +250,11 @@ const vi: Messages = {
   cssCopied: "Đã copy CSS",
   notAvailable: "Không có ở kiểu {style}",
   clipboardBlocked: "Không copy được. Trình duyệt đang chặn quyền clipboard.",
+  whatsNew: "Có gì mới",
+  whatsNewSub: "Ghi chú phát hành: icon mới và thay đổi của gói qua từng phiên bản.",
+  newIcons: "{n} icon mới",
+  removedIcons: "bỏ {n} icon",
+  initialRelease: "Bản đầu tiên: {n} icon",
 };
 
 const MESSAGES: Record<Lang, Messages> = { en, vi };

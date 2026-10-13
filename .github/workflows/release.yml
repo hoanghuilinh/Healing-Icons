@@ -46,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add packages/healing-icons/package.json packages/healing-icons/CHANGELOG.md package-lock.json
+          git add packages/healing-icons/package.json packages/healing-icons/CHANGELOG.md packages/healing-icons/history.json packages/healing-icons/released-icons.txt package-lock.json
           git commit -m "release: healing-icons ${{ steps.version.outputs.version }}"
           # annotated tag: --follow-tags only pushes annotated tags
           git tag -a "${{ steps.version.outputs.version }}" -m "healing-icons ${{ steps.version.outputs.version }}"
