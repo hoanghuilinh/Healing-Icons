@@ -9,11 +9,13 @@ import { getT, type Lang } from "@/lib/i18n";
 type Release = { version: string; date: string; notes: string[] };
 type HistoryEntry = { version: string; date: string; total: number; added: string[]; removed: string[]; initial?: boolean };
 
-// Read at build time (the page is static) from the package sources.
-const pkgDir = path.join(process.cwd(), "../../packages/healing-icons");
+// Read at build time (the page is static) from the package sources. Exact file paths keep
+// the build's file tracing from pulling in the whole package folder.
+const CHANGELOG = path.join(process.cwd(), "../../packages/healing-icons/CHANGELOG.md");
+const HISTORY = path.join(process.cwd(), "../../packages/healing-icons/history.json");
 
 function releases(): Release[] {
-  const text = readFileSync(path.join(pkgDir, "CHANGELOG.md"), "utf8");
+  const text = readFileSync(CHANGELOG, "utf8");
   return text
     .split(/\n(?=## )/)
     .filter((s) => /^## \d/.test(s))
@@ -26,7 +28,7 @@ function releases(): Release[] {
     });
 }
 
-const history = (): HistoryEntry[] => JSON.parse(readFileSync(path.join(pkgDir, "history.json"), "utf8"));
+const history = (): HistoryEntry[] => JSON.parse(readFileSync(HISTORY, "utf8"));
 
 /** Minimal inline markdown: **bold** and `code`. */
 function inline(text: string): ReactNode[] {
