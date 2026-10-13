@@ -6,6 +6,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Types must match the Node version CI and Vercel run (24); bump by hand with node-version.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     groups:
       # A dependency goes to the first group it matches: framework bumps get their own PR.
       next:
