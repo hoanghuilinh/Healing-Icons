@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { rankIcons } from "@/lib/search";
 import { titleCase, useIconData, type IconRow } from "@/lib/useIconData";
+import { createZip } from "@/lib/zip";
 
 const PKG = "healing-icons";
 const PAGE = 240;
@@ -23,12 +24,14 @@ const componentName = (name: string) => {
 
 const withSize = (svg: string, size: number) => svg.replace("<svg ", `<svg width="${size}" height="${size}" `);
 
-function download(name: string, svg: string) {
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: `${name}.svg` });
+function saveBlob(fileName: string, blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+const download = (name: string, svg: string) => saveBlob(`${name}.svg`, new Blob([svg], { type: "image/svg+xml" }));
 
 function useCopy() {
   const [copied, setCopied] = useState<string | null>(null);
@@ -53,6 +56,8 @@ export function IconBrowser({ total, styles, categories }: Props) {
   const [size, setSize] = useState(24);
   const [color, setColor] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(() => new Set());
   const deferredQuery = useDeferredValue(query);
   const rows = useIconData(style);
 
@@ -81,6 +86,40 @@ export function IconBrowser({ total, styles, categories }: Props) {
   }, [filterKey, visibleCount]);
 
   const selectedRow = selected && rows ? rows.find((r) => r[0] === selected) : undefined;
+
+  const togglePick = (name: string) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(name)) next.add(name);
+      return next;
+    });
+
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
+
+  const allFilteredPicked = filtered.length > 0 && filtered.every(([name]) => picked.has(name));
+
+  const toggleAllFiltered = () =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      for (const [name] of filtered) {
+        if (allFilteredPicked) next.delete(name);
+        else next.add(name);
+      }
+      return next;
+    });
+
+  // Zips the picked icons in the current style (icons missing from this style are skipped).
+  const downloadZip = () => {
+    if (!rows) return;
+    const folder = `${PKG}-${style}`;
+    const files = rows
+      .filter(([name]) => picked.has(name))
+      .map(([name, , svg]) => ({ path: `${folder}/${name}.svg`, content: svg }));
+    if (files.length) saveBlob(`${folder}.zip`, createZip(files));
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
@@ -169,6 +208,15 @@ export function IconBrowser({ total, styles, categories }: Props) {
                   </button>
                 )}
               </label>
+              <button
+                onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+                aria-pressed={selecting}
+                className={`h-9 rounded-lg border px-3 text-sm font-medium sm:ml-auto ${
+                  selecting ? "border-accent bg-accent text-white" : "border-line bg-surface text-muted hover:text-foreground"
+                }`}
+              >
+                {selecting ? "Done" : "Select"}
+              </button>
             </div>
           </div>
         </div>
@@ -187,10 +235,23 @@ export function IconBrowser({ total, styles, categories }: Props) {
               {visible.map(([name, , svg]) => (
                 <li key={name}>
                   <button
-                    onClick={() => setSelected(name)}
-                    className="group flex aspect-square w-full flex-col items-center justify-center gap-2.5 rounded-xl border border-transparent bg-surface p-2 transition hover:border-accent focus-visible:border-accent focus-visible:outline-none"
+                    onClick={() => (selecting ? togglePick(name) : setSelected(name))}
+                    aria-pressed={selecting ? picked.has(name) : undefined}
+                    className={`group relative flex aspect-square w-full flex-col items-center justify-center gap-2.5 rounded-xl border bg-surface p-2 transition hover:border-accent focus-visible:border-accent focus-visible:outline-none ${
+                      picked.has(name) ? "border-accent ring-2 ring-accent/30" : "border-transparent"
+                    }`}
                     title={name}
                   >
+                    {selecting && (
+                      <span
+                        aria-hidden
+                        className={`absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded border text-[10px] leading-none ${
+                          picked.has(name) ? "border-accent bg-accent text-white" : "border-line bg-background"
+                        }`}
+                      >
+                        {picked.has(name) && "✓"}
+                      </span>
+                    )}
                     <span
                       className="flex flex-1 items-center justify-center"
                       dangerouslySetInnerHTML={{ __html: withSize(svg, size) }}
@@ -205,7 +266,35 @@ export function IconBrowser({ total, styles, categories }: Props) {
             {visibleCount < filtered.length && <div ref={sentinel} className="h-10" />}
           </>
         )}
+        {selecting && <div className="h-24" />}
       </div>
+
+      {selecting && (
+        <div className="fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-4">
+          <div className="flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line bg-surface px-4 py-3 shadow-xl">
+            <span className="text-sm font-medium tabular-nums">{picked.size.toLocaleString("en")} selected</span>
+            <button
+              onClick={toggleAllFiltered}
+              disabled={filtered.length === 0}
+              className="text-sm text-muted underline hover:text-foreground disabled:opacity-40"
+            >
+              {allFilteredPicked ? "Deselect results" : `Select all ${filtered.length.toLocaleString("en")}`}
+            </button>
+            {picked.size > 0 && (
+              <button onClick={() => setPicked(new Set())} className="text-sm text-muted underline hover:text-foreground">
+                Clear
+              </button>
+            )}
+            <button
+              onClick={downloadZip}
+              disabled={picked.size === 0}
+              className="ml-auto h-9 rounded-lg bg-accent px-4 text-sm font-medium text-white disabled:opacity-40"
+            >
+              Download ZIP
+            </button>
+          </div>
+        </div>
+      )}
 
       {selectedRow && (
         <IconDialog
