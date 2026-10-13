@@ -44,12 +44,23 @@ export default function IconPage({ params }: PageProps<"/icons/[name]">) {
 }
 
 function IconPageSkeleton() {
+  // Mirrors the loaded layout so the content doesn't shift when it streams in.
   return (
-    <div aria-busy="true" aria-label="Loading icon" className="py-6">
-      <div className="skeleton h-4 w-48 rounded" />
-      <div className="skeleton mt-10 h-9 w-40 rounded-lg" />
-      <div className="skeleton mt-3 h-4 w-64 rounded" />
-      <div className="skeleton mt-6 h-[520px] max-w-2xl rounded-2xl" />
+    <div aria-busy="true" role="status" aria-label="Loading icon">
+      <div className="pt-6">
+        <div className="skeleton h-5 w-56 rounded" />
+      </div>
+      <div className="grid gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="min-w-0">
+          <div className="skeleton h-10 w-44 rounded-lg" />
+          <div className="skeleton mt-2 h-6 w-72 rounded" />
+          <div className="skeleton mt-6 h-[660px] max-w-2xl rounded-2xl" />
+        </section>
+        <aside className="hidden min-w-0 lg:block">
+          <div className="skeleton h-5 w-32 rounded" />
+          <div className="skeleton mt-3 h-72 rounded-xl" />
+        </aside>
+      </div>
     </div>
   );
 }
