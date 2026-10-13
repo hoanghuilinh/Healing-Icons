@@ -271,6 +271,17 @@ npx healing-icons sprite heart star arrow-left --style outline --out public/icon
     ],
   },
   {
+    id: "tools",
+    title: { en: "Editor tools", vi: "Công cụ cho editor" },
+    blocks: [
+      p(
+        "**VS Code**: the [Healing Icons extension](https://marketplace.visualstudio.com/items?itemName=hoanghuilinh.healing-icons-vscode) searches icons with previews and inserts them as code for the file you're in (`Ctrl` `Alt` `I`), with the import added. Hover an icon name to see it.",
+        "**VS Code**: [extension Healing Icons](https://marketplace.visualstudio.com/items?itemName=hoanghuilinh.healing-icons-vscode) tìm icon có ảnh xem trước và chèn code đúng với file đang mở (`Ctrl` `Alt` `I`), tự thêm dòng import. Rê chuột lên tên icon để xem icon.",
+      ),
+      code("terminal", "code --install-extension hoanghuilinh.healing-icons-vscode"),
+    ],
+  },
+  {
     id: "props",
     title: { en: "Props", vi: "Thuộc tính" },
     blocks: [
