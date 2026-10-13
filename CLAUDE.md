@@ -41,11 +41,11 @@
 - Tên miền riêng: chưa làm, không đề xuất. Không làm nhóm "nội dung bộ icon" (đổi tên icon có số, cân danh mục, lint icon, tag tiếng Việt, request icon).
 - Repo GitHub đang PRIVATE (website + README có link GitHub → 404 với người ngoài). Chờ người dùng quyết định có public không.
 - Dữ liệu web: `scripts/copy-data.mjs` ghi `public/data/<style>.<hash>.json` + `lib/data-manifest.json` (không commit); `vercel.json` cache `/data/*` 1 năm immutable.
-- Gói: CHANGELOG ở `packages/healing-icons/CHANGELOG.md` — thêm dòng vào `## Unreleased`; Release workflow chạy `scripts/changelog.mjs` rồi tạo GitHub Release. `LICENSE` ở gốc + bản copy trong `packages/healing-icons/`.
+- Gói: runtime React/Vue ở `packages/healing-icons/src/` (build chép sang dist/); `DynamicIcon` dùng map 2 tầng `dist/dynamic-imports.js` → `dynamic-imports/<style>.js`. CHANGELOG ở `packages/healing-icons/CHANGELOG.md` — thêm dòng vào `## Unreleased`; Release workflow chạy `scripts/changelog.mjs` rồi tạo GitHub Release. `LICENSE` ở gốc + bản copy trong `packages/healing-icons/`.
 
 ## Lộ trình cải tiến (đã duyệt 13/10/2026)
 Đợt A (nền tảng): [x] 7.1 LICENSE [x] 7.2 CI lint+typecheck [x] 4.1 cache data [x] 7.5 Dependabot [x] 8.4 README/CONTRIBUTING/issue templates [x] 2.7 CHANGELOG + GitHub Releases
-Đợt B (gói npm → 0.5.0): [ ] 2.1 giảm dung lượng (34 MB/42k file) [ ] 2.2 import từng icon [ ] 2.3 kiểu IconName + `<Icon name>` [ ] 2.4 prop strokeWidth [ ] 2.6 test gói
+Đợt B (gói npm, đã phát hành 0.5.0): [ ] 2.1 giảm dung lượng (36 MB/42k file — chờ người dùng quyết định tách gói) [x] 2.2 import từng icon [x] 2.3 IconName + DynamicIcon [x] 2.4 strokeWidth/absoluteStrokeWidth [x] 2.6 test gói (`npm test`, node:test + test/types)
 Đợt C (website): [ ] 3.1 trang /icons/<name> [ ] 3.2 tìm kiếm chịu lỗi gõ + đồng nghĩa [ ] 3.3 tùy chỉnh rồi tải (PNG/SVG/data URI) [ ] 3.4 yêu thích/gần đây/bộ sưu tập [ ] 3.5 so sánh 4 style [ ] 3.6 Ctrl+K + phím mũi tên trong lưới [ ] 3.7 What's new [ ] 3.8 song ngữ + nút sáng/tối [ ] 4.2 thu nhỏ data [ ] 4.3 virtualization [ ] 4.4 Lighthouse CI [ ] 4.5 PWA [ ] 5.1–5.3 a11y [ ] 7.3 test (unit + Playwright) [ ] 7.4 Sentry + analytics
 Đợt D (admin): [ ] 6.1 đăng nhập GitHub [ ] 6.2 thay đổi qua Pull Request [ ] 6.3 kiểm tra/sửa SVG khi tải lên [ ] 6.4 gợi ý tag bằng Claude [ ] 6.5 rate limit thật + nhật ký [ ] 6.6 thao tác hàng loạt [ ] 7.6 preview deploy cho PR
 Đợt E (mở rộng): [ ] 2.5 Svelte/Angular/React Native/Web Components/sprite/CDN [ ] 8.1 trang tài liệu [ ] 8.2 thư viện Figma [ ] 8.3 tiện ích VS Code/Raycast/Figma [ ] 8.5 showcase
