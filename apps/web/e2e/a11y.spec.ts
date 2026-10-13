@@ -2,6 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // Automated accessibility checks (WCAG 2.1 A/AA). Serious and critical issues fail the build.
+// Reduced motion: check the settled UI, not elements caught mid fade-in (that reads as low contrast).
+test.use({ contextOptions: { reducedMotion: "reduce" } });
 for (const path of ["/", "/vi", "/icons/heart", "/whats-new"]) {
   test(`no serious accessibility issues on ${path}`, async ({ page }) => {
     await page.goto(path);
