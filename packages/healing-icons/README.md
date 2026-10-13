@@ -51,7 +51,46 @@ import { AirplayIcon } from "healing-icons/glyph-duo";
 
 Every icon is exported as `<PascalName>Icon` (`arrow-left` → `ArrowLeftIcon`; names starting with a digit become `Icon<Name>`). Each icon is its own module, so bundlers only include the icons you import.
 
-Props: all SVG props, plus `size` (default `24`), `color`, `secondaryColor`, `title`.
+### Props
+
+All SVG props, plus:
+
+| Prop | Default | |
+| --- | --- | --- |
+| `size` | `24` | Width and height (number or CSS length) |
+| `color` | `currentColor` | Icon color; single-color icons follow the CSS text color |
+| `secondaryColor` | `color` | Color of the secondary layer of duo icons |
+| `strokeWidth` | icon's own | Stroke width of outline icons, in viewBox units (icons use an 18-unit grid) |
+| `absoluteStrokeWidth` | `false` | Treat `strokeWidth` as pixels, the same at every `size` |
+| `title` | | Accessible label; without it the icon is `aria-hidden` |
+
+```jsx
+<HeartIcon strokeWidth={2} />
+<HeartIcon size={48} strokeWidth={1.5} absoluteStrokeWidth />   // 1.5px lines at 48px
+```
+
+### Import a single icon
+
+Each icon is also available on its own path, which keeps dev servers fast in large apps:
+
+```jsx
+import HeartIcon from "healing-icons/outline/HeartIcon";
+import HeartFill from "healing-icons/fill/HeartIcon";
+```
+
+### Icon names from data
+
+`IconName` is a union of every icon name, and `DynamicIcon` loads one icon on demand when the name is only
+known at runtime (from a CMS, a config file…). Prefer static imports when you can: they are smaller.
+
+```tsx
+import type { IconName } from "healing-icons";
+import { DynamicIcon } from "healing-icons/dynamic";
+
+const menu: { label: string; icon: IconName }[] = [{ label: "Home", icon: "house" }];
+
+<DynamicIcon name={item.icon} variant="fill" size={20} fallback={<span className="w-5" />} />
+```
 
 ## Vue 3
 
@@ -69,7 +108,21 @@ import { HeartIcon as HeartFill } from "healing-icons/vue/fill";
 </template>
 ```
 
-Styles: `healing-icons/vue/outline`, `healing-icons/vue/outline-duo`, `healing-icons/vue/fill`, `healing-icons/vue/glyph-duo`. Duo icons accept `secondary-color`. Other attributes (`class`, `style`, `@click`, `aria-*`) are passed to the `<svg>`.
+Styles: `healing-icons/vue/outline`, `healing-icons/vue/outline-duo`, `healing-icons/vue/fill`, `healing-icons/vue/glyph-duo`. Props are the same as React (`secondary-color`, `stroke-width`, `absolute-stroke-width` in templates). Other attributes (`class`, `style`, `@click`, `aria-*`) are passed to the `<svg>`.
+
+Single icons: `import HeartIcon from "healing-icons/vue/outline/HeartIcon"`. Dynamic names:
+
+```vue
+<script setup lang="ts">
+import { DynamicIcon } from "healing-icons/vue/dynamic";
+</script>
+
+<template>
+  <DynamicIcon :name="item.icon" variant="fill">
+    <template #fallback><span class="w-5" /></template>
+  </DynamicIcon>
+</template>
+```
 
 ## Plain SVG
 

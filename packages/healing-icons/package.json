@@ -38,6 +38,26 @@
       "types": "./dist/glyph-duo/index.d.ts",
       "default": "./dist/glyph-duo/index.js"
     },
+    "./dynamic": {
+      "types": "./dist/dynamic.d.ts",
+      "default": "./dist/dynamic.js"
+    },
+    "./outline/*": {
+      "types": "./dist/icon-module.d.ts",
+      "default": "./dist/outline/*.js"
+    },
+    "./outline-duo/*": {
+      "types": "./dist/icon-module.d.ts",
+      "default": "./dist/outline-duo/*.js"
+    },
+    "./fill/*": {
+      "types": "./dist/icon-module.d.ts",
+      "default": "./dist/fill/*.js"
+    },
+    "./glyph-duo/*": {
+      "types": "./dist/icon-module.d.ts",
+      "default": "./dist/glyph-duo/*.js"
+    },
     "./vue": {
       "types": "./dist/vue/index.d.ts",
       "default": "./dist/vue/index.js"
@@ -58,6 +78,26 @@
       "types": "./dist/vue/glyph-duo/index.d.ts",
       "default": "./dist/vue/glyph-duo/index.js"
     },
+    "./vue/dynamic": {
+      "types": "./dist/vue/dynamic.d.ts",
+      "default": "./dist/vue/dynamic.js"
+    },
+    "./vue/outline/*": {
+      "types": "./dist/vue/icon-module.d.ts",
+      "default": "./dist/vue/outline/*.js"
+    },
+    "./vue/outline-duo/*": {
+      "types": "./dist/vue/icon-module.d.ts",
+      "default": "./dist/vue/outline-duo/*.js"
+    },
+    "./vue/fill/*": {
+      "types": "./dist/vue/icon-module.d.ts",
+      "default": "./dist/vue/fill/*.js"
+    },
+    "./vue/glyph-duo/*": {
+      "types": "./dist/vue/icon-module.d.ts",
+      "default": "./dist/vue/glyph-duo/*.js"
+    },
     "./svg/*": "./svg/*",
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"
@@ -73,7 +113,8 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "peerDependencies": {
     "react": ">=18",
@@ -89,6 +130,7 @@
   },
   "devDependencies": {
     "svgo": "^4.0.0",
-    "svgson": "^5.3.1"
+    "svgson": "^5.3.1",
+    "vue": "^3.5.43"
   }
 }

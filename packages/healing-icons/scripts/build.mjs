@@ -127,127 +127,9 @@ function processIcon(source, file, idPrefix) {
   };
 }
 
-const CREATE_ICON_JS = `import { createElement as h, forwardRef } from 'react';
-
-const recolor = (a, c) => ({
-  ...(a.fill !== 'none' ? { fill: c } : null),
-  ...(a.stroke && a.stroke !== 'none' ? { stroke: c } : null),
-});
-
-const render = (n, i, secondary) =>
-  typeof n === 'string'
-    ? n
-    : h(
-        n[0],
-        { key: i, ...n[1], ...(secondary && n[1]['data-color'] === 'color-2' ? recolor(n[1], secondary) : null) },
-        ...n[2].map((c, j) => render(c, j, secondary)),
-      );
-
-export const createIcon = (displayName, attrs, nodes) => {
-  const Icon = forwardRef(({ size = 24, color, secondaryColor, title, children, ...rest }, ref) =>
-    h(
-      'svg',
-      {
-        ref,
-        xmlns: 'http://www.w3.org/2000/svg',
-        width: size,
-        height: size,
-        ...attrs,
-        ...(color ? { color } : null),
-        ...(title ? { role: 'img' } : { 'aria-hidden': true }),
-        ...rest,
-      },
-      title ? h('title', null, title) : null,
-      ...nodes.map((n, i) => render(n, i, secondaryColor)),
-      children,
-    ),
-  );
-  Icon.displayName = displayName;
-  return Icon;
-};
-`;
-
-const TYPES_DTS = `import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from 'react';
-
-export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> {
-  /** Width and height. Default: 24 */
-  size?: number | string;
-  /** Icon color. Single-color icons use currentColor, so they also follow the CSS text color. */
-  color?: string;
-  /** Color for the secondary layer of duo icons (defaults to the main color). */
-  secondaryColor?: string;
-  /** Accessible title. When omitted the icon is aria-hidden. */
-  title?: string;
-}
-
-export type Icon = ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
-
-export declare const createIcon: (displayName: string, attrs: object, nodes: unknown[]) => Icon;
-`;
-
-const VUE_CREATE_ICON_JS = `import { h } from 'vue';
-
-const recolor = (a, c) => ({
-  ...(a.fill !== 'none' ? { fill: c } : null),
-  ...(a.stroke && a.stroke !== 'none' ? { stroke: c } : null),
-});
-
-const render = (n, secondary) =>
-  typeof n === 'string'
-    ? n
-    : h(
-        n[0],
-        { ...n[1], ...(secondary && n[1]['data-color'] === 'color-2' ? recolor(n[1], secondary) : null) },
-        n[2].map((c) => render(c, secondary)),
-      );
-
-export const createIcon = (displayName, attrs, nodes) => {
-  // Functional component; attributes that aren't props (class, style, listeners, aria-*) fall through to <svg>.
-  const Icon = (props, { slots }) =>
-    h(
-      'svg',
-      {
-        xmlns: 'http://www.w3.org/2000/svg',
-        width: props.size ?? 24,
-        height: props.size ?? 24,
-        ...attrs,
-        ...(props.color ? { color: props.color } : null),
-        ...(props.title ? { role: 'img' } : { 'aria-hidden': 'true' }),
-      },
-      [
-        ...(props.title ? [h('title', null, props.title)] : []),
-        ...nodes.map((n) => render(n, props.secondaryColor)),
-        ...(slots.default?.() ?? []),
-      ],
-    );
-  Icon.displayName = displayName;
-  Icon.props = {
-    size: [Number, String],
-    color: String,
-    secondaryColor: String,
-    title: String,
-  };
-  return Icon;
-};
-`;
-
-const VUE_TYPES_DTS = `import type { FunctionalComponent } from 'vue';
-
-export interface IconProps {
-  /** Width and height. Default: 24 */
-  size?: number | string;
-  /** Icon color. Single-color icons use currentColor, so they also follow the CSS text color. */
-  color?: string;
-  /** Color for the secondary layer of duo icons (defaults to the main color). */
-  secondaryColor?: string;
-  /** Accessible title. When omitted the icon is aria-hidden. */
-  title?: string;
-}
-
-export type Icon = FunctionalComponent<IconProps>;
-
-export declare const createIcon: (displayName: string, attrs: object, nodes: unknown[]) => Icon;
-`;
+// Runtime + types live in src/<framework>/ and are copied next to the generated icons.
+const srcDir = path.join(pkgDir, "src");
+const readSrc = (file) => readFile(path.join(srcDir, file), "utf8");
 
 async function loadTags() {
   const file = path.join(iconsDir, 'tags.json');
@@ -345,8 +227,8 @@ async function build() {
 
   const defaultStyle = styles.includes(DEFAULT_STYLE) ? DEFAULT_STYLE : styles[0];
   const frameworks = [
-    { dir: 'dist', runtime: CREATE_ICON_JS, types: TYPES_DTS, attrs: (i) => i.attrs, nodes: (i) => i.nodes },
-    { dir: 'dist/vue', runtime: VUE_CREATE_ICON_JS, types: VUE_TYPES_DTS, attrs: (i) => i.vueAttrs, nodes: (i) => i.vueNodes },
+    { dir: 'dist', src: 'react', namesFrom: './names.js', attrs: (i) => i.attrs, nodes: (i) => i.nodes },
+    { dir: 'dist/vue', src: 'vue', namesFrom: '../names.js', attrs: (i) => i.vueAttrs, nodes: (i) => i.vueNodes },
   ];
 
   for (const style of styles) {
@@ -361,18 +243,58 @@ async function build() {
     );
   }
 
+  const metaList = [...meta.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+  // IconName / IconStyle unions (types only).
+  await writeFile(
+    path.join(pkgDir, 'dist/names.d.ts'),
+    [
+      `export type IconStyle = ${styles.map((s) => JSON.stringify(s)).join(' | ')};`,
+      `export type IconName =`,
+      ...metaList.map((m) => `  | ${JSON.stringify(m.name)}`),
+      `;`,
+      ``,
+    ].join('\n'),
+  );
+
+  // Lazy loaders for <DynamicIcon>, two levels so the entry stays tiny:
+  //   dynamic-imports.js           { style: () => import('./dynamic-imports/<style>.js') }
+  //   dynamic-imports/<style>.js   { name: () => import('../<style>/<Component>.js') }
+  // Explicit maps (not template-literal imports) so every bundler can resolve them.
+  const dynamicIndex =
+    `export const imports = {\n` +
+    styles.map((style) => `  ${JSON.stringify(style)}: () => import('./dynamic-imports/${style}.js'),`).join('\n') +
+    `\n};\n`;
+  const dynamicStyleMap = (style) =>
+    `export const icons = {\n` +
+    [...byStyle[style].keys()]
+      .sort()
+      .map((name) => `  ${JSON.stringify(name)}: () => import('../${style}/${componentName(name)}.js'),`)
+      .join('\n') +
+    `\n};\n`;
+
   for (const fw of frameworks) {
     const root = path.join(pkgDir, fw.dir);
-    await writeFile(path.join(root, 'create-icon.js'), fw.runtime);
-    await writeFile(path.join(root, 'create-icon.d.ts'), fw.types);
+    for (const file of ['create-icon.js', 'create-icon.d.ts', 'dynamic.js', 'dynamic.d.ts']) {
+      await writeFile(path.join(root, file), await readSrc(`${fw.src}/${file}`));
+    }
+    await writeFile(path.join(root, 'dynamic-imports.js'), dynamicIndex);
+    await mkdir(path.join(root, 'dynamic-imports'), { recursive: true });
+    for (const style of styles) await writeFile(path.join(root, 'dynamic-imports', `${style}.js`), dynamicStyleMap(style));
+    // Types for deep imports: import HeartIcon from "healing-icons/outline/HeartIcon".
+    await writeFile(
+      path.join(root, 'icon-module.d.ts'),
+      `import type { Icon } from './create-icon.js';\n\ndeclare const icon: Icon;\nexport default icon;\n`,
+    );
     await writeFile(path.join(root, 'index.js'), `export * from './${defaultStyle}/index.js';\n`);
     await writeFile(
       path.join(root, 'index.d.ts'),
-      `export * from './${defaultStyle}/index.js';\nexport type { Icon, IconProps } from './create-icon.js';\n`,
+      `export * from './${defaultStyle}/index.js';\n` +
+        `export type { Icon, IconProps } from './create-icon.js';\n` +
+        `export type { IconName, IconStyle } from '${fw.namesFrom}';\n`,
     );
   }
 
-  const metaList = [...meta.values()].sort((a, b) => a.name.localeCompare(b.name));
   await writeFile(path.join(pkgDir, 'icons.json'), JSON.stringify(metaList) + '\n');
   await writeFile(
     path.join(pkgDir, 'data', 'meta.json'),

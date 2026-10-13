@@ -5,7 +5,13 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+- **`strokeWidth` and `absoluteStrokeWidth` props** (React and Vue) for outline icons.
+- **Single-icon imports**: `healing-icons/<style>/<Component>` and `healing-icons/vue/<style>/<Component>`.
+- **`IconName` and `IconStyle` types** listing every icon name and style.
+- **`DynamicIcon`** (`healing-icons/dynamic`, `healing-icons/vue/dynamic`) loads an icon by name on demand;
+  each style's name map is loaded lazily, so the entry adds under 1 KB.
 - Package now ships `LICENSE` (MIT) and this changelog.
+- Tests for the build output, React and Vue rendering, TypeScript consumers and the package size.
 
 ## 0.4.0 - 2026-10-13
 
