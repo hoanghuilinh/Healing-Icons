@@ -35,4 +35,5 @@
 - npm thường mất 10–20 phút mới hiện bản mới sau khi Release. Web nhắc tới tính năng gói mới thì chỉ push sau khi npm đã có bản đó.
 - npm Publishing access: chỉ cho 2FA + Trusted Publishing (không token). Phát hành: GitHub Actions → Release (hoặc `gh workflow run release.yml -f bump=minor`).
 - `npm audit` báo 5 lỗi high: đều là `braces` trong eslint-config-next (chỉ dev, chưa có bản vá). Không chạy `npm audit fix --force` (hạ eslint-config-next xuống 14).
-- Ý tưởng tiếp theo: tên miền riêng; ZIP nhiều style cùng lúc; Svelte/Angular nếu có người cần.
+- Web: ZIP chọn được nhiều style (chip "Styles" trong thanh chọn; nhiều style → healing-icons/<style>/<name>.svg).
+- Ý tưởng tiếp theo: tên miền riêng; Svelte/Angular nếu có người cần.
