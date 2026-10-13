@@ -245,7 +245,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
       </div>
 
       {tags.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-1.5" aria-label={t("tags")}>
+        <div role="group" className="mb-4 flex flex-wrap gap-1.5" aria-label={t("tags")}>
           {tags.map((tag) =>
             tagHref ? (
               <Link key={tag} href={tagHref(tag)} className={tagClass} title={t("searchTag", { tag })}>
@@ -281,7 +281,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           </button>
         )}
       </div>
-      <pre key={framework} className="anim-fade-in overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs leading-relaxed">
+      <pre key={framework} tabIndex={0} aria-label={t("framework")} className="anim-fade-in overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs leading-relaxed">
         {snippet}
       </pre>
 

@@ -614,7 +614,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
 function SkeletonGrid() {
   const { t } = useT();
   return (
-    <div aria-busy="true" aria-label={t("loadingIcons")}>
+    <div role="status" aria-busy="true" aria-label={t("loadingIcons")}>
       <div className="skeleton mt-5 h-4 w-24 rounded" />
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 py-4">
         {Array.from({ length: 28 }, (_, i) => (
@@ -758,7 +758,7 @@ function IconDialog({
             <h2 className="truncate text-lg font-semibold">{name}</h2>
             <p className="text-sm text-muted">
               {categoryLabel(category)} · <span className="font-mono">{componentName(name)}</span> ·{" "}
-              <Link href={`/icons/${name}`} className="text-accent underline-offset-2 hover:underline">
+              <Link href={`/icons/${name}`} className="text-accent underline underline-offset-2">
                 {t("openPage")}
               </Link>
             </p>

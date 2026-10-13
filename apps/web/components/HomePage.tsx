@@ -91,7 +91,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                 <span className="h-2.5 w-2.5 rounded-full bg-line" />
                 <h3 className="ml-2 text-sm font-medium">{ex.title}</h3>
               </div>
-              <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">{ex.code}</pre>
+              {/* Focusable so the horizontally scrollable code can be scrolled with the keyboard. */}
+              <pre tabIndex={0} aria-label={ex.title} className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed">
+                {ex.code}
+              </pre>
             </div>
           ))}
         </div>

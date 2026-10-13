@@ -143,8 +143,13 @@ body {
   .anim-dialog-out { animation: pop-out 160ms ease-in both; }
 }
 
-/* Grid items rise in, slightly staggered (delay set inline). */
-.icon-cell { animation: rise-in 380ms var(--ease-out) both; }
+/* Grid items rise in, slightly staggered (delay set inline). Off-screen cells skip layout and
+   paint until they scroll near the viewport (cheap alternative to list virtualization). */
+.icon-cell {
+  animation: rise-in 380ms var(--ease-out) both;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
 
 /* Icon card hover / press */
 .icon-card {

@@ -1,0 +1,99 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const grid = (page: Page) => page.getByRole("list", { name: "Icons" });
+const cell = (page: Page, name: string) => grid(page).getByTitle(name, { exact: true });
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await expect(grid(page).locator("a").first()).toBeVisible();
+});
+
+test("search tolerates typos and ranks the best match first", async ({ page }) => {
+  await page.getByRole("searchbox", { name: "Search icons" }).fill("hart");
+  await expect(grid(page).locator("a").first()).toHaveAttribute("title", "heart");
+  await expect(page).toHaveURL(/\?q=hart/);
+});
+
+test("icon dialog: compare styles, navigate, close", async ({ page }) => {
+  await cell(page, "accessibility").click();
+  const dialog = page.getByRole("dialog", { name: "accessibility" });
+  await expect(dialog).toBeVisible();
+  // all four style tiles show the icon once the other styles have loaded
+  await expect(dialog.getByRole("radiogroup", { name: "Style" }).locator("svg")).toHaveCount(4, { timeout: 15_000 });
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("dialog", { name: "add-above" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("customize and export a PNG", async ({ page }) => {
+  await cell(page, "accessibility").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Color color").fill("#e11d48");
+  await expect(dialog.locator("pre")).toContainText('color="#e11d48"');
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "PNG" }).click();
+  expect((await download).suggestedFilename()).toBe("accessibility@2x.png");
+});
+
+test("select icons and download a ZIP", async ({ page }) => {
+  await page.getByRole("button", { name: "Select" }).click();
+  await cell(page, "abstract-dots").click();
+  await cell(page, "accessibility").click();
+  await expect(page.getByText("2 selected")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download ZIP" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("healing-icons-outline.zip");
+  // ZIP local file header magic
+  const stream = await file.createReadStream();
+  const first = await new Promise<Buffer>((resolve) => stream.once("data", (b) => resolve(b as Buffer)));
+  expect(first.subarray(0, 4).toString("hex")).toBe("504b0304");
+});
+
+test("command palette opens an icon", async ({ page }) => {
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Search icons or commands" }).fill("heart");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "heart" })).toBeVisible();
+});
+
+test("arrow keys move through the grid", async ({ page }) => {
+  await grid(page).locator('a[data-index="0"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(grid(page).locator('a[data-index="1"]')).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(grid(page).locator("a:focus")).toHaveAttribute("data-index", /\d+/);
+});
+
+test("favorites persist and can be shared", async ({ page }) => {
+  await cell(page, "accessibility").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0); // closed (and ?icon= gone from the URL)
+  await page.reload();
+  await page.getByRole("navigation", { name: "Categories" }).getByRole("button", { name: /^★ Favorites/ }).click();
+  await expect(grid(page).locator("a")).toHaveCount(1);
+});
+
+test("theme choice survives a reload", async ({ page }) => {
+  const toggle = page.getByRole("banner").getByRole("button", { name: /theme/ });
+  await toggle.click(); // system -> light
+  await toggle.click(); // light -> dark
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("Vietnamese page @mobile", async ({ page }) => {
+  await page.goto("/vi");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("icon, 4 kiểu");
+  await expect(page.getByRole("searchbox", { name: "Tìm icon" })).toBeVisible();
+});
+
+test("icon page renders and links back @mobile", async ({ page }) => {
+  await page.goto("/icons/heart");
+  await expect(page.getByRole("heading", { level: 1, name: "heart" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Style" }).locator("svg")).toHaveCount(4);
+  await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "All icons" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
