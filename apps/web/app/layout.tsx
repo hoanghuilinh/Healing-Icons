@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://healing-icons.vercel.app"),
   title: "Healing Icons",
   description: DESCRIPTION,
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Healing Icons",
     description: DESCRIPTION,
