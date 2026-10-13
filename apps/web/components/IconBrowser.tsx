@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { rankIcons } from "@/lib/search";
 import { titleCase, useIconData, type IconRow } from "@/lib/useIconData";
 import { createZip } from "@/lib/zip";
@@ -121,8 +121,46 @@ export function IconBrowser({ total, styles, categories }: Props) {
     if (files.length) saveBlob(`${folder}.zip`, createZip(files));
   };
 
+  // Shareable URLs: ?q=&style=&category=&icon=. The page is prerendered, so the URL is read after mount.
+  const [urlLoaded, setUrlLoaded] = useState(false);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    const p = new URLSearchParams(window.location.search);
+    const s = p.get("style");
+    const c = p.get("category");
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL */
+    if (s && styles.includes(s)) setStyle(s);
+    if (c && categories.some((x) => x.name === c)) setCategory(c);
+    setQuery(p.get("q") ?? "");
+    setSelected(p.get("icon"));
+    setUrlLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [styles, categories]);
+
+  useEffect(() => {
+    if (!urlLoaded) return;
+    const p = new URLSearchParams();
+    if (query) p.set("q", query);
+    if (style !== styles[0]) p.set("style", style);
+    if (category) p.set("category", category);
+    if (selected) p.set("icon", selected);
+    const search = p.toString();
+    const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+    if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(window.history.state, "", url);
+    }
+  }, [urlLoaded, query, style, category, selected, styles]);
+
+  const searchInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelected(null);
+      // "/" focuses search unless the user is typing somewhere already.
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !t.closest("input, textarea, select, [contenteditable]")) {
+        e.preventDefault();
+        searchInput.current?.focus();
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -148,7 +186,9 @@ export function IconBrowser({ total, styles, categories }: Props) {
         <div className="sticky top-0 z-10 -mx-4 border-b border-line bg-background/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
           <div className="flex flex-col gap-3">
             <input
+              ref={searchInput}
               type="search"
+              aria-keyshortcuts="/"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search ${total.toLocaleString("en")} icons by name or tag…`}
@@ -354,12 +394,37 @@ function IconDialog({
   const usage = vue ? `<${component} :size="24" />` : `<${component} size={24} />`;
   const { copied, copy } = useCopy();
 
+  // Move focus into the dialog, keep Tab inside it, and give focus back on close.
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    dialog.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
+  const trapTab = (e: ReactKeyboardEvent) => {
+    if (e.key !== "Tab" || !dialog.current) return;
+    const items = dialog.current.querySelectorAll<HTMLElement>("button, [href], input, [tabindex]:not([tabindex='-1'])");
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
+      e.preventDefault();
+      last?.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first?.focus();
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
       <div
+        ref={dialog}
+        tabIndex={-1}
+        onKeyDown={trapTab}
         role="dialog"
+        aria-modal="true"
         aria-label={name}
-        className="w-full max-w-lg rounded-t-2xl bg-surface p-6 shadow-xl sm:rounded-2xl"
+        className="w-full max-w-lg rounded-t-2xl bg-surface p-6 shadow-xl outline-none sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">

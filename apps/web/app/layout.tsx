@@ -12,9 +12,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION = "3,500+ free SVG icons in 4 styles. Search, copy SVG, or install them as React or Vue components.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://healing-icons.vercel.app"),
   title: "Healing Icons",
-  description: "SVG icon library with React components",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Healing Icons",
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "Healing Icons",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
