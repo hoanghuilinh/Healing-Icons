@@ -149,3 +149,10 @@ test("works offline after the first visit (service worker)", async ({ page, cont
   await page.getByRole("searchbox", { name: "Search icons" }).fill("heart");
   await expect(grid(page).locator("a").first()).toHaveAttribute("title", "heart");
 });
+
+test("showcase renders real icons @mobile", async ({ page }) => {
+  await page.goto("/showcase");
+  await expect(page.getByRole("heading", { level: 1, name: "Showcase" })).toBeVisible();
+  expect(await page.locator("figure svg").count()).toBeGreaterThan(30);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

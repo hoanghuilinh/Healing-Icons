@@ -77,6 +77,9 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         <Link href={docsPath(lang)} className={NAV_LINK}>
           {t("docs")}
         </Link>
+        <Link href={lang === "vi" ? "/vi/showcase" : "/showcase"} className={NAV_LINK}>
+          {t("showcase")}
+        </Link>
         <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
           npm
         </a>

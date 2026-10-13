@@ -20,6 +20,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test   # package + website unit tests
+      - run: node --test "apps/vscode-extension/test/*.test.js"
       # End-to-end + accessibility tests against the production build (apps/web/e2e)
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e -w web

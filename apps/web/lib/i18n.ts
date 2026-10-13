@@ -10,6 +10,7 @@ const en = {
   // header / footer / theme
   usage: "Usage",
   docs: "Docs",
+  showcase: "Showcase",
   allIconsLink: "All icons",
   footer: "Healing Icons · MIT License",
   switchLang: "Tiếng Việt",
@@ -160,6 +161,7 @@ export type Messages = typeof en;
 const vi: Messages = {
   usage: "Cách dùng",
   docs: "Tài liệu",
+  showcase: "Showcase",
   allIconsLink: "Tất cả icon",
   footer: "Healing Icons · Giấy phép MIT",
   switchLang: "English",
