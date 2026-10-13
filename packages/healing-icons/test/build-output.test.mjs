@@ -1,4 +1,4 @@
-// Checks the generated packages (healing-icons, @healing-icons/react, @healing-icons/vue):
+// Checks the generated packages (healing-icons and the @healing-icons/* component packages):
 // every icon exists everywhere, exports resolve, generated types list every name,
 // TypeScript consumers type-check, and each package stays within its size budget.
 import { test } from 'node:test';
@@ -14,19 +14,21 @@ const packages = {
   'healing-icons': coreDir,
   '@healing-icons/react': path.resolve(coreDir, '../react'),
   '@healing-icons/vue': path.resolve(coreDir, '../vue'),
+  '@healing-icons/svelte': path.resolve(coreDir, '../svelte'),
 };
+// Component packages and the file extension of their per-icon modules.
+const components = { '@healing-icons/react': 'js', '@healing-icons/vue': 'js', '@healing-icons/svelte': 'svelte' };
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const icons = readJson(path.join(coreDir, 'icons.json'));
 const { styles } = readJson(path.join(coreDir, 'data/meta.json'));
 
-test('every icon has an SVG and a React and Vue module in each of its styles', () => {
+test('every icon has an SVG and a component module in each of its styles', () => {
   const missing = [];
   for (const icon of icons) {
     for (const style of icon.styles) {
       const files = [
         path.join(coreDir, `svg/${style}/${icon.name}.svg`),
-        path.join(packages['@healing-icons/react'], `dist/${style}/${icon.component}.js`),
-        path.join(packages['@healing-icons/vue'], `dist/${style}/${icon.component}.js`),
+        ...Object.entries(components).map(([fw, ext]) => path.join(packages[fw], `dist/${style}/${icon.component}.${ext}`)),
       ];
       missing.push(...files.filter((f) => !existsSync(f)));
     }
@@ -51,7 +53,7 @@ test('IconName lists every icon and each DynamicIcon map covers every icon', () 
     const names = readFileSync(path.join(dir, 'dist/names.d.ts'), 'utf8');
     for (const icon of icons) assert.ok(names.includes(`"${icon.name}"`), icon.name);
   }
-  for (const fw of ['@healing-icons/react', '@healing-icons/vue']) {
+  for (const fw of Object.keys(components)) {
     const count = styles.reduce(
       (n, s) =>
         n + (readFileSync(path.join(packages[fw], `dist/dynamic-imports/${s}.js`), 'utf8').match(/: \(\) => import\(/g) ?? []).length,
@@ -74,6 +76,9 @@ test('package specifiers resolve like they do for users', () => {
     '@healing-icons/vue',
     '@healing-icons/vue/fill/HeartIcon',
     '@healing-icons/vue/dynamic',
+    '@healing-icons/svelte',
+    '@healing-icons/svelte/fill/HeartIcon',
+    '@healing-icons/svelte/dynamic',
   ]) {
     assert.ok(require.resolve(spec), spec);
   }
@@ -84,7 +89,7 @@ test('TypeScript consumers: deep imports, IconName, DynamicIcon and props type-c
 });
 
 // Unpacked MB / file count per package.
-const BUDGET = { 'healing-icons': [12, 15000], '@healing-icons/react': [16, 16000], '@healing-icons/vue': [16, 16000] };
+const BUDGET = { 'healing-icons': [12, 15000], '@healing-icons/react': [16, 16000], '@healing-icons/vue': [16, 16000], '@healing-icons/svelte': [16, 16000] };
 
 for (const [name, dir] of Object.entries(packages)) {
   test(`${name} stays within its size budget`, () => {

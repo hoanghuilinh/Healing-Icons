@@ -5,6 +5,9 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+- **New package `@healing-icons/svelte`**: Svelte 5 components with the same props, single-icon imports
+  (`@healing-icons/svelte/fill/HeartIcon`), `IconName` and `DynamicIcon`.
+
 ## 0.6.0 - 2026-10-13
 
 - **Breaking: components moved to their own packages** so you only download what you use

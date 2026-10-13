@@ -1,7 +1,8 @@
-# Publish healing-icons, @healing-icons/react and @healing-icons/vue to npm (one shared version).
+# Publish healing-icons and the @healing-icons/* component packages to npm (one shared version).
 # Run manually: GitHub > Actions > Release > Run workflow, pick the version bump.
-# Auth: npm Trusted Publishing (OIDC). On npmjs.com > each of the 3 packages > Settings > Trusted Publisher,
+# Auth: npm Trusted Publishing (OIDC). On npmjs.com > each package > Settings > Trusted Publisher,
 # GitHub Actions: hoanghuilinh / Healing-Icons, workflow "release.yml". No npm token needed.
+# A brand-new package has to be published once by hand before its Trusted Publisher can be set up.
 name: Release
 
 on:
@@ -12,6 +13,10 @@ on:
         type: choice
         options: [patch, minor, major]
         default: minor
+
+env:
+  # Component packages, published before the core package and kept on its version.
+  COMPONENT_PACKAGES: react vue svelte
 
 permissions:
   contents: write
@@ -31,28 +36,23 @@ jobs:
       - run: npm run build:icons
       - name: Bump version
         id: version
-        # healing-icons, @healing-icons/react and @healing-icons/vue are released together with one version.
+        # healing-icons and every component package are released together with one version.
         # npm version prints several lines inside a workspace, so read the result from package.json
         run: |
           cd packages/healing-icons
           npm version ${{ inputs.bump }} --no-git-tag-version > /dev/null
           V=$(node -p "require('./package.json').version")
-          for dir in ../react ../vue; do (cd $dir && npm version "$V" --no-git-tag-version --allow-same-version > /dev/null); done
+          for p in $COMPONENT_PACKAGES; do (cd ../$p && npm version "$V" --no-git-tag-version --allow-same-version > /dev/null); done
           echo "version=v$V" >> "$GITHUB_OUTPUT"
       - name: Update changelog
         working-directory: packages/healing-icons
         run: |
           node scripts/changelog.mjs "${{ steps.version.outputs.version }}" "$RUNNER_TEMP/notes.md"
-          cp CHANGELOG.md ../react/CHANGELOG.md
-          cp CHANGELOG.md ../vue/CHANGELOG.md
+          for p in $COMPONENT_PACKAGES; do cp CHANGELOG.md ../$p/CHANGELOG.md; done
       # Components first: if a publish fails, the core package isn't left ahead of them.
       # Everything was built above, so lifecycle scripts are skipped.
-      - name: Publish @healing-icons/react
-        working-directory: packages/react
-        run: npm publish --access public --ignore-scripts
-      - name: Publish @healing-icons/vue
-        working-directory: packages/vue
-        run: npm publish --access public --ignore-scripts
+      - name: Publish @healing-icons/*
+        run: for p in $COMPONENT_PACKAGES; do (cd packages/$p && npm publish --access public --ignore-scripts); done
       - name: Publish healing-icons
         working-directory: packages/healing-icons
         run: npm publish --access public --ignore-scripts
@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add packages/healing-icons/package.json packages/react/package.json packages/vue/package.json packages/healing-icons/CHANGELOG.md packages/healing-icons/history.json packages/healing-icons/released-icons.txt package-lock.json
+          git add packages/*/package.json packages/healing-icons/CHANGELOG.md packages/healing-icons/history.json packages/healing-icons/released-icons.txt package-lock.json
           git commit -m "release: healing-icons ${{ steps.version.outputs.version }}"
           # annotated tag: --follow-tags only pushes annotated tags
           git tag -a "${{ steps.version.outputs.version }}" -m "healing-icons ${{ steps.version.outputs.version }}"

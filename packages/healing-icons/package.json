@@ -39,6 +39,7 @@
     "test": "node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
+    "svelte": "^5.57.2",
     "svgo": "^4.0.0",
     "svgson": "^5.3.1",
     "vue": "^3.5.43"
