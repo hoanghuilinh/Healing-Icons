@@ -4,6 +4,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui";
 import { THEME_SCRIPT } from "@/components/ThemeToggle";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -54,6 +56,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Toaster />
         <ServiceWorker />
+        {/* Cookieless page views and real-user Web Vitals; enable both in the Vercel dashboard. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
