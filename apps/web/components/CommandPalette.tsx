@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { SearchIcon } from "@/components/ui";
 import { rankIcons } from "@/lib/search";
 import type { IconRow } from "@/lib/useIconData";
+import { useT } from "@/components/I18nProvider";
 
 export type Command = { id: string; label: string; hint?: string; run: () => void };
 
@@ -21,6 +22,7 @@ export function CommandPalette({
   commands: Command[];
   onOpenIcon: (name: string) => void;
 }) {
+  const { t } = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -72,7 +74,7 @@ export function CommandPalette({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={t("paletteLabel")}
         className="anim-dialog-in w-full max-w-lg overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-float)]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -98,8 +100,8 @@ export function CommandPalette({
                 run(items[active]);
               }
             }}
-            placeholder="Search icons or type a command…"
-            aria-label="Search icons or commands"
+            placeholder={t("palettePlaceholder")}
+            aria-label={t("paletteSearchLabel")}
             aria-controls="palette-list"
             aria-activedescendant={items[active] ? `palette-${active}` : undefined}
             role="combobox"
@@ -109,7 +111,7 @@ export function CommandPalette({
           <kbd className="rounded-md border border-line bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted">Esc</kbd>
         </div>
         <ul ref={list} id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
-          {items.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">No results</li>}
+          {items.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted">{t("noResults")}</li>}
           {items.map((item, i) => (
             <li
               key={item.kind === "icon" ? `i:${item.row[0]}` : `c:${item.command.id}`}
@@ -128,7 +130,7 @@ export function CommandPalette({
                     dangerouslySetInnerHTML={{ __html: item.row[2].replace("<svg ", '<svg width="18" height="18" ') }}
                   />
                   <span className="truncate">{item.row[0]}</span>
-                  <span className="ml-auto text-xs text-muted">Icon</span>
+                  <span className="ml-auto text-xs text-muted">{t("kindIcon")}</span>
                 </>
               ) : (
                 <>
@@ -141,8 +143,8 @@ export function CommandPalette({
           ))}
         </ul>
         <div className="flex gap-4 border-t border-line px-4 py-2 text-[11px] text-muted">
-          <span>↑↓ to move</span>
-          <span>↵ to open</span>
+          <span>{t("toMove")}</span>
+          <span>{t("toOpen")}</span>
           <span className="ml-auto">⌘K / Ctrl K</span>
         </div>
       </div>

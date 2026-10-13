@@ -6,6 +6,7 @@ import { CheckIcon, CopyIcon, DownloadIcon, Segmented, StarIcon, copyText, toast
 import { componentName, importPath, PACKAGES } from "@/lib/packages";
 import { cssMask, customizeSvg, hasStroke, isDuo, svgDataUri, svgToPng } from "@/lib/svg-tools";
 import { titleCase } from "@/lib/labels";
+import { useT } from "@/components/I18nProvider";
 import { addRecent, toggleFavorite, useSavedIcons } from "@/lib/saved-icons";
 
 const PREVIEW_SIZES = [16, 24, 32, 48];
@@ -38,6 +39,7 @@ function saveBlob(fileName: string, blob: Blob) {
 }
 
 function useCopied() {
+  const { t } = useT();
   const [copied, setCopied] = useState<string | null>(null);
   useEffect(() => {
     if (!copied) return;
@@ -47,7 +49,7 @@ function useCopied() {
   return {
     copied,
     copy: async (key: string, text: string, message: string) => {
-      if (!(await copyText(text))) return;
+      if (!(await copyText(text, t("clipboardBlocked")))) return;
       setCopied(key);
       toast(message);
     },
@@ -64,6 +66,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
   const [strokeWidth, setStrokeWidth] = useState<number | null>(null);
   const [exportSize, setExportSize] = useState(24);
   const { copied, copy } = useCopied();
+  const { t } = useT();
   const favorite = useSavedIcons("favorites").includes(name);
   useEffect(() => addRecent(name), [name]);
 
@@ -97,17 +100,17 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
 
   const fileBase = `${name}${style === styles[0] ? "" : `-${style}`}`;
   const actions = [
-    { key: "svg", label: "Copy SVG", icon: CopyIcon, run: () => copy("svg", custom, "SVG copied") },
+    { key: "svg", label: t("copySvg"), icon: CopyIcon, run: () => copy("svg", custom, t("svgCopied")) },
     framework === "svg"
-      ? { key: "uri", label: "Copy data URI", icon: CopyIcon, run: () => copy("uri", svgDataUri(custom), "Data URI copied") }
-      : { key: "code", label: vue ? "Copy tag" : "Copy JSX", icon: CopyIcon, run: () => copy("code", tag, vue ? "Tag copied" : "JSX copied") },
+      ? { key: "uri", label: t("copyDataUri"), icon: CopyIcon, run: () => copy("uri", svgDataUri(custom), t("dataUriCopied")) }
+      : { key: "code", label: vue ? t("copyTag") : t("copyJsx"), icon: CopyIcon, run: () => copy("code", tag, vue ? t("tagCopied") : t("jsxCopied")) },
     {
       key: "dl",
       label: "SVG",
       icon: DownloadIcon,
       run: () => {
         saveBlob(`${fileBase}.svg`, new Blob([withSize(exportSize)], { type: "image/svg+xml" }));
-        toast(`${fileBase}.svg downloaded`);
+        toast(t("fileDownloaded", { file: `${fileBase}.svg` }));
       },
     },
     {
@@ -118,7 +121,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
         // currentColor has no CSS context inside a canvas: default to near-black.
         const png = await svgToPng(customizeSvg(custom, { color: "#14201b" }), exportSize * 2);
         saveBlob(`${fileBase}@2x.png`, png);
-        toast(`${fileBase}@2x.png downloaded (${exportSize * 2}px)`);
+        toast(t("pngDownloaded", { file: `${fileBase}@2x.png`, px: exportSize * 2 }));
       },
     },
   ];
@@ -130,7 +133,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
     <div>
       {/* Style picker that doubles as a side-by-side comparison of the styles. */}
       <div className="flex items-stretch gap-2">
-        <div className="grid flex-1 grid-cols-4 gap-1.5" role="radiogroup" aria-label="Style">
+        <div className="grid flex-1 grid-cols-4 gap-1.5" role="radiogroup" aria-label={t("style")}>
           {styles.map((s) => {
             const markup = getSvg(s);
             const active = s === style;
@@ -141,7 +144,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
                 aria-checked={active}
                 onClick={() => onStyle(s)}
                 disabled={!markup && !active}
-                title={markup ? titleCase(s) : `Not available in ${titleCase(s)}`}
+                title={markup ? titleCase(s) : t("notAvailableIn", { style: titleCase(s) })}
                 className={`press flex flex-col items-center gap-1 rounded-lg border px-1 py-2 transition-colors disabled:opacity-35 ${
                   active ? "border-accent bg-accent-soft text-accent" : "border-line hover:border-accent/50"
                 }`}
@@ -159,15 +162,15 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           })}
         </div>
         <button
-          onClick={() => toast(toggleFavorite(name) ? `${name} added to favorites` : `${name} removed from favorites`)}
+          onClick={() => toast(toggleFavorite(name) ? t("addedFav", { name }) : t("removedFav", { name }))}
           aria-pressed={favorite}
-          title={favorite ? "Remove from favorites" : "Add to favorites"}
+          title={favorite ? t("removeFav") : t("addFav")}
           className={`press flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border text-[10px] ${
             favorite ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:text-foreground"
           }`}
         >
           <StarIcon filled={favorite} className={`h-5 w-5 ${favorite ? "anim-check" : ""}`} />
-          {favorite ? "Saved" : "Save"}
+          {favorite ? t("saved") : t("save")}
         </button>
       </div>
 
@@ -179,7 +182,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           {svg ? (
             <span key={`${name}-${style}`} className="anim-check" dangerouslySetInnerHTML={{ __html: withSize(96) }} />
           ) : (
-            <span className="text-sm text-muted">Not available in {titleCase(style)}</span>
+            <span className="text-sm text-muted">{t("notAvailable", { style: titleCase(style) })}</span>
           )}
         </div>
         {svg && (
@@ -196,11 +199,11 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
 
       {/* Customize */}
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-xl border border-line px-3 py-2.5 text-sm">
-        <ColorField label="Color" value={color} onChange={setColor} />
-        {duo && <ColorField label="Secondary" value={secondaryColor} onChange={setSecondaryColor} />}
+        <ColorField label={t("color")} value={color} onChange={setColor} />
+        {duo && <ColorField label={t("secondary")} value={secondaryColor} onChange={setSecondaryColor} />}
         {stroked && (
           <label className="flex items-center gap-2 text-muted">
-            Stroke
+            {t("stroke")}
             <input
               type="range"
               min={0.5}
@@ -214,7 +217,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           </label>
         )}
         <label className="flex items-center gap-2 text-muted">
-          Export
+          {t("export")}
           <select
             value={exportSize}
             onChange={(e) => setExportSize(+e.target.value)}
@@ -236,21 +239,21 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
             }}
             className="press anim-fade-in ml-auto text-xs text-muted underline-offset-2 hover:text-foreground hover:underline"
           >
-            Reset
+            {t("resetCap")}
           </button>
         )}
       </div>
 
       {tags.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-1.5" aria-label="Tags">
-          {tags.map((t) =>
+        <div className="mb-4 flex flex-wrap gap-1.5" aria-label={t("tags")}>
+          {tags.map((tag) =>
             tagHref ? (
-              <Link key={t} href={tagHref(t)} className={tagClass} title={`Search "${t}"`}>
-                #{t}
+              <Link key={tag} href={tagHref(tag)} className={tagClass} title={t("searchTag", { tag })}>
+                #{tag}
               </Link>
             ) : (
-              <button key={t} onClick={() => onTag?.(t)} className={tagClass} title={`Search "${t}"`}>
-                #{t}
+              <button key={tag} onClick={() => onTag?.(tag)} className={tagClass} title={t("searchTag", { tag })}>
+                #{tag}
               </button>
             ),
           )}
@@ -260,7 +263,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
       <div className="mb-2 flex items-center justify-between gap-3">
         <Segmented
           size="sm"
-          label="Framework"
+          label={t("framework")}
           value={framework}
           onChange={setFramework}
           options={[
@@ -271,10 +274,10 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
         />
         {framework !== "svg" && (
           <button
-            onClick={() => copy("import", importLine, "Import copied")}
+            onClick={() => copy("import", importLine, t("importCopied"))}
             className="press text-xs text-muted underline-offset-2 hover:text-foreground hover:underline"
           >
-            {copied === "import" ? "Copied" : "Copy import"}
+            {copied === "import" ? t("copied") : t("copyImport")}
           </button>
         )}
       </div>
@@ -296,17 +299,17 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
               }`}
             >
               <Icon className={`h-4 w-4 ${done ? "anim-check" : ""}`} />
-              {done ? "Copied" : a.label}
+              {done ? t("copied") : a.label}
             </button>
           );
         })}
       </div>
       {framework === "svg" && svg && (
         <button
-          onClick={() => copy("css", cssMask(custom), "CSS copied")}
+          onClick={() => copy("css", cssMask(custom), t("cssCopied"))}
           className="press mt-2 text-xs text-muted underline-offset-2 hover:text-foreground hover:underline"
         >
-          {copied === "css" ? "Copied" : "Copy as CSS mask (follows text color)"}
+          {copied === "css" ? t("copied") : t("cssMask")}
         </button>
       )}
     </div>

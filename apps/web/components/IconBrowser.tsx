@@ -11,10 +11,11 @@ import { IconDetails } from "@/components/IconDetails";
 import { CheckIcon, ChevronIcon, CloseIcon, DownloadIcon, SearchIcon, Segmented, Spinner, StarIcon, copyText, toast } from "@/components/ui";
 import { componentName, PACKAGES } from "@/lib/packages";
 import { CommandPalette, type Command } from "@/components/CommandPalette";
+import { useT } from "@/components/I18nProvider";
 
 const PKG = "healing-icons";
 const PAGE = 240;
-const SAVED_LABELS: Record<string, string> = { ":favorites": "favorites", ":recent": "recently viewed", ":set": "this shared collection" };
+const SAVED_LABEL_KEYS = { ":favorites": "inFavorites", ":recent": "inRecent", ":set": "inShared" } as const;
 
 type Props = {
   total: number;
@@ -42,6 +43,8 @@ export function IconBrowser({ total, styles, categories }: Props) {
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
   const deferredQuery = useDeferredValue(query);
   const rows = useIconData(style);
+  const { t, lang } = useT();
+  const whereLabel = (c: string) => (c in SAVED_LABEL_KEYS ? t(SAVED_LABEL_KEYS[c as keyof typeof SAVED_LABEL_KEYS]) : categoryLabel(c));
 
   // Saved lists (this browser) and a shared collection from ?set=a,b,c.
   // They are "virtual categories": ":favorites", ":recent", ":set".
@@ -149,7 +152,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
       });
       if (files.length) {
         saveBlob(single ? `${PKG}-${zipped[0]}.zip` : `${PKG}.zip`, createZip(files));
-        toast(`Downloaded ${files.length.toLocaleString("en")} SVG files`);
+        toast(t("downloadedSvgs", { n: files.length }));
       }
       setZipState("idle");
     } catch {
@@ -231,22 +234,22 @@ export function IconBrowser({ total, styles, categories }: Props) {
 
   const commands = useMemo<Command[]>(
     () => [
-      { id: "all", label: "Show all icons", run: () => (setCategory(""), setQuery("")) },
-      { id: "fav", label: "Show favorites", hint: `${favorites.length}`, run: () => setCategory(":favorites") },
-      { id: "recent", label: "Show recently viewed", hint: `${recent.length}`, run: () => setCategory(":recent") },
-      ...styles.map((s) => ({ id: `style:${s}`, label: `Style: ${titleCase(s)}`, run: () => setStyle(s) })),
-      { id: "select", label: "Select icons to download as ZIP", run: () => setSelecting(true) },
-      { id: "search", label: "Focus search", hint: "/", run: () => searchInput.current?.focus() },
+      { id: "all", label: t("cmdShowAll"), run: () => (setCategory(""), setQuery("")) },
+      { id: "fav", label: t("cmdFavorites"), hint: `${favorites.length}`, run: () => setCategory(":favorites") },
+      { id: "recent", label: t("cmdRecent"), hint: `${recent.length}`, run: () => setCategory(":recent") },
+      ...styles.map((s) => ({ id: `style:${s}`, label: t("cmdStyle", { style: titleCase(s) }), run: () => setStyle(s) })),
+      { id: "select", label: t("cmdSelect"), run: () => setSelecting(true) },
+      { id: "search", label: t("cmdFocusSearch"), hint: "/", run: () => searchInput.current?.focus() },
       {
         id: "install",
-        label: "Copy install command",
+        label: t("cmdCopyInstall"),
         run: async () => {
-          if (await copyText(`npm install ${PACKAGES.react}`)) toast("Install command copied");
+          if (await copyText(`npm install ${PACKAGES.react}`)) toast(t("installCopied"));
         },
       },
-      { id: "usage", label: "Go to usage examples", run: () => document.getElementById("usage")?.scrollIntoView({ behavior: "smooth" }) },
+      { id: "usage", label: t("cmdUsage"), run: () => document.getElementById("usage")?.scrollIntoView({ behavior: "smooth" }) },
     ],
-    [favorites.length, recent.length, styles],
+    [favorites.length, recent.length, styles, t],
   );
 
   const clearFilters = () => {
@@ -258,12 +261,12 @@ export function IconBrowser({ total, styles, categories }: Props) {
   return (
     <div className="lg:grid lg:grid-cols-[208px_1fr] lg:gap-8">
       <aside className="hidden lg:block">
-        <nav className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto pr-1 pb-4 text-sm" aria-label="Categories">
-          <CategoryButton active={!category} onClick={() => setCategory("")} label="All icons" count={total} />
-          <CategoryButton active={category === ":favorites"} onClick={() => setCategory(":favorites")} label="★ Favorites" count={favorites.length} />
-          <CategoryButton active={category === ":recent"} onClick={() => setCategory(":recent")} label="Recently viewed" count={recent.length} />
+        <nav className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto pr-1 pb-4 text-sm" aria-label={t("categories")}>
+          <CategoryButton active={!category} onClick={() => setCategory("")} label={t("allIcons")} count={total} />
+          <CategoryButton active={category === ":favorites"} onClick={() => setCategory(":favorites")} label={t("favorites")} count={favorites.length} />
+          <CategoryButton active={category === ":recent"} onClick={() => setCategory(":recent")} label={t("recent")} count={recent.length} />
           {sharedSet.length > 0 && (
-            <CategoryButton active={category === ":set"} onClick={() => setCategory(":set")} label="Shared collection" count={sharedSet.length} />
+            <CategoryButton active={category === ":set"} onClick={() => setCategory(":set")} label={t("shared")} count={sharedSet.length} />
           )}
           <div className="my-2 h-px bg-line" />
           {categories.map((c) => (
@@ -286,11 +289,11 @@ export function IconBrowser({ total, styles, categories }: Props) {
               <input
                 ref={searchInput}
                 type="search"
-                aria-label="Search icons"
+                aria-label={t("searchLabel")}
                 aria-keyshortcuts="/"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Search ${total.toLocaleString("en")} icons by name or tag…`}
+                placeholder={t("searchPlaceholder", { n: total })}
                 className="h-11 w-full rounded-xl border border-line bg-surface pr-11 pl-10 text-base shadow-sm transition-[border-color,box-shadow] duration-200 outline-none focus:border-accent focus:ring-4 focus:ring-accent/15"
               />
               {query ? (
@@ -299,7 +302,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                     setQuery("");
                     searchInput.current?.focus();
                   }}
-                  aria-label="Clear search"
+                  aria-label={t("clearSearch")}
                   className="press anim-fade-in absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-foreground"
                 >
                   <CloseIcon className="h-4 w-4" />
@@ -312,7 +315,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
             </div>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
               <Segmented
-                label="Style"
+                label={t("style")}
                 value={style}
                 onChange={setStyle}
                 options={styles.map((s) => ({ value: s, label: titleCase(s) }))}
@@ -321,12 +324,20 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="h-9 min-w-40 flex-1 rounded-lg border border-line bg-surface px-2 text-sm sm:flex-none lg:hidden"
-                aria-label="Category"
+                aria-label={t("categories")}
               >
-                <option value="">All categories</option>
-                <option value=":favorites">★ Favorites ({favorites.length})</option>
-                <option value=":recent">Recently viewed ({recent.length})</option>
-                {sharedSet.length > 0 && <option value=":set">Shared collection ({sharedSet.length})</option>}
+                <option value="">{t("allCategories")}</option>
+                <option value=":favorites">
+                  {t("favorites")} ({favorites.length})
+                </option>
+                <option value=":recent">
+                  {t("recent")} ({recent.length})
+                </option>
+                {sharedSet.length > 0 && (
+                  <option value=":set">
+                    {t("shared")} ({sharedSet.length})
+                  </option>
+                )}
                 {categories.map((c) => (
                   <option key={c.name} value={c.name}>
                     {categoryLabel(c.name)} ({c.count})
@@ -334,7 +345,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 ))}
               </select>
               <label className="hidden items-center gap-2 text-sm text-muted sm:flex">
-                Size
+                {t("size")}
                 <input
                   type="range"
                   min={16}
@@ -347,7 +358,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 <span className="w-6 tabular-nums text-foreground">{size}</span>
               </label>
               <label className="hidden items-center gap-2 text-sm text-muted sm:flex">
-                Color
+                {t("color")}
                 <span
                   className="relative h-7 w-7 overflow-hidden rounded-full border border-line shadow-sm transition-transform hover:scale-110"
                   style={{
@@ -357,7 +368,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 >
                   <input
                     type="color"
-                    aria-label="Icon color"
+                    aria-label={t("iconColor")}
                     value={color || "#10b981"}
                     onChange={(e) => setColor(e.target.value)}
                     className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
@@ -365,7 +376,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 </span>
                 {color && (
                   <button onClick={() => setColor("")} className="press anim-fade-in text-xs underline hover:text-foreground">
-                    reset
+                    {t("reset")}
                   </button>
                 )}
               </label>
@@ -377,7 +388,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 }`}
               >
                 {selecting && <CheckIcon className="anim-check h-4 w-4" />}
-                {selecting ? "Done" : "Select"}
+                {selecting ? t("done") : t("select")}
               </button>
             </div>
           </div>
@@ -390,17 +401,15 @@ export function IconBrowser({ total, styles, categories }: Props) {
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface text-muted">
               <StarIcon className="h-6 w-6" />
             </span>
-            <p className="mt-4 font-medium">{category === ":favorites" ? "No favorites yet" : "Nothing viewed yet"}</p>
+            <p className="mt-4 font-medium">{category === ":favorites" ? t("noFavTitle") : t("noRecentTitle")}</p>
             <p className="mt-1 max-w-sm text-sm text-muted">
-              {category === ":favorites"
-                ? "Open an icon and press Save. Favorites stay in this browser, and you can share them as a link."
-                : "Icons you open show up here."}
+              {category === ":favorites" ? t("noFavBody") : t("noRecentBody")}
             </p>
             <button
               onClick={() => setCategory("")}
               className="press mt-5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
             >
-              Browse all icons
+              {t("browseAll")}
             </button>
           </div>
         ) : filtered.length === 0 ? (
@@ -408,34 +417,34 @@ export function IconBrowser({ total, styles, categories }: Props) {
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface text-muted">
               <SearchIcon className="h-6 w-6" />
             </span>
-            <p className="mt-4 font-medium">No icons match &ldquo;{query}&rdquo;</p>
+            <p className="mt-4 font-medium">{t("noMatch", { q: query })}</p>
             <p className="mt-1 text-sm text-muted">
-              Try another word{category ? `, or search all icons instead of ${savedList ? SAVED_LABELS[category] : categoryLabel(category)}` : ""}.
+              {category ? t("tryAnotherIn", { where: whereLabel(category) }) : t("tryAnother")}
             </p>
             <button
               onClick={clearFilters}
               className="press mt-5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
             >
-              Clear filters
+              {t("clearFilters")}
             </button>
           </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-sm text-muted">
               <p role="status" aria-live="polite">
-                <span className="font-medium text-foreground tabular-nums">{filtered.length.toLocaleString("en")}</span> icons
-                {category && <> in {savedList ? SAVED_LABELS[category] : categoryLabel(category)}</>}
-                {deferredQuery && <> for &ldquo;{deferredQuery}&rdquo;</>}
+                <span className="font-medium text-foreground tabular-nums">{t("count", { n: filtered.length })}</span>
+                {category && t("countIn", { where: whereLabel(category) })}
+                {deferredQuery && t("countFor", { q: deferredQuery })}
               </p>
               {category === ":favorites" && (
                 <button
                   onClick={async () => {
-                    const url = `${window.location.origin}/?set=${favorites.join(",")}`;
-                    if (await copyText(url)) toast("Share link copied");
+                    const url = `${window.location.origin}${window.location.pathname}?set=${favorites.join(",")}`;
+                    if (await copyText(url)) toast(t("shareLinkCopied"));
                   }}
                   className="press ml-auto font-medium text-accent underline-offset-2 hover:underline"
                 >
-                  Copy share link
+                  {t("copyShareLink")}
                 </button>
               )}
               {category === ":set" && (
@@ -443,16 +452,16 @@ export function IconBrowser({ total, styles, categories }: Props) {
                   onClick={() => {
                     const known = sharedSet.filter((n) => rowsByName.has(n));
                     addFavorites(known);
-                    toast(`Saved ${known.length} icons to favorites`);
+                    toast(t("savedToFav", { n: known.length }));
                   }}
                   className="press ml-auto font-medium text-accent underline-offset-2 hover:underline"
                 >
-                  Save all to favorites
+                  {t("saveAllFav")}
                 </button>
               )}
               {category === ":recent" && (
                 <button onClick={clearRecent} className="press ml-auto underline-offset-2 hover:text-foreground hover:underline">
-                  Clear
+                  {t("clear")}
                 </button>
               )}
             </div>
@@ -461,7 +470,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
               className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 py-4"
               style={color ? { color } : undefined}
               onKeyDown={onGridKey}
-              aria-label="Icons"
+              aria-label={t("gridLabel")}
             >
               {visible.map(([name, , svg], i) => {
                 const isPicked = picked.has(name);
@@ -519,23 +528,23 @@ export function IconBrowser({ total, styles, categories }: Props) {
           <div className="anim-bar-in pointer-events-auto flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2.5 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-[var(--shadow-float)] backdrop-blur-md">
             <span className="text-sm font-medium">
               <span key={picked.size} className="anim-bump inline-block tabular-nums">
-                {picked.size.toLocaleString("en")}
+                {picked.size.toLocaleString(lang === "vi" ? "vi-VN" : "en")}
               </span>{" "}
-              selected
+              {t("selected")}
             </span>
             <button
               onClick={toggleAllFiltered}
               disabled={filtered.length === 0}
               className="press text-sm text-muted underline-offset-2 hover:text-foreground hover:underline disabled:opacity-40"
             >
-              {allFilteredPicked ? "Deselect results" : `Select all ${filtered.length.toLocaleString("en")}`}
+              {allFilteredPicked ? t("deselect") : t("selectAll", { n: filtered.length })}
             </button>
             {picked.size > 0 && (
               <button
                 onClick={() => setPicked(new Set())}
                 className="press anim-fade-in text-sm text-muted underline-offset-2 hover:text-foreground hover:underline"
               >
-                Clear
+                {t("clear")}
               </button>
             )}
             <button
@@ -544,10 +553,10 @@ export function IconBrowser({ total, styles, categories }: Props) {
               className="press ml-auto flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent shadow-sm hover:bg-accent-strong disabled:opacity-40"
             >
               {zipState === "busy" ? <Spinner className="h-4 w-4" /> : <DownloadIcon className="h-4 w-4" />}
-              {zipState === "busy" ? "Preparing…" : "Download ZIP"}
+              {zipState === "busy" ? t("preparing") : t("downloadZip")}
             </button>
-            <div className="flex w-full flex-wrap items-center gap-1.5 text-xs" role="group" aria-label="Styles in ZIP">
-              <span className="mr-1 text-muted">Styles:</span>
+            <div className="flex w-full flex-wrap items-center gap-1.5 text-xs" role="group" aria-label={t("zipStyles")}>
+              <span className="mr-1 text-muted">{t("zipStyles")}</span>
               {styles.map((s) => {
                 const on = chosenStyles.includes(s);
                 return (
@@ -569,10 +578,10 @@ export function IconBrowser({ total, styles, categories }: Props) {
                   onClick={() => setZipStyles([...styles])}
                   className="press ml-1 text-muted underline-offset-2 hover:text-foreground hover:underline"
                 >
-                  All
+                  {t("all")}
                 </button>
               )}
-              {zipState === "error" && <span className="text-danger">Couldn&apos;t load icon data. Try again.</span>}
+              {zipState === "error" && <span className="text-danger">{t("zipError")}</span>}
             </div>
           </div>
         </div>
@@ -603,8 +612,9 @@ export function IconBrowser({ total, styles, categories }: Props) {
 }
 
 function SkeletonGrid() {
+  const { t } = useT();
   return (
-    <div aria-busy="true" aria-label="Loading icons">
+    <div aria-busy="true" aria-label={t("loadingIcons")}>
       <div className="skeleton mt-5 h-4 w-24 rounded" />
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 py-4">
         {Array.from({ length: 28 }, (_, i) => (
@@ -664,6 +674,8 @@ function IconDialog({
   otherStyles: Record<string, Map<string, string>>;
 }) {
   const [name, category, svg, tags] = row;
+
+  const { t } = useT();
 
   // Play the exit animation before unmounting.
   const [closing, setClosing] = useState(false);
@@ -747,18 +759,18 @@ function IconDialog({
             <p className="text-sm text-muted">
               {categoryLabel(category)} · <span className="font-mono">{componentName(name)}</span> ·{" "}
               <Link href={`/icons/${name}`} className="text-accent underline-offset-2 hover:underline">
-                Open page
+                {t("openPage")}
               </Link>
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
-            <button onClick={onPrev} disabled={!onPrev} className={navButton} aria-label="Previous icon" title="Previous (←)">
+            <button onClick={onPrev} disabled={!onPrev} className={navButton} aria-label={t("prevIcon")} title={`${t("prevIcon")} (←)`}>
               <ChevronIcon dir="left" className="h-4 w-4" />
             </button>
-            <button onClick={onNext} disabled={!onNext} className={navButton} aria-label="Next icon" title="Next (→)">
+            <button onClick={onNext} disabled={!onNext} className={navButton} aria-label={t("nextIcon")} title={`${t("nextIcon")} (→)`}>
               <ChevronIcon dir="right" className="h-4 w-4" />
             </button>
-            <button onClick={requestClose} className={navButton} aria-label="Close" title="Close (Esc)">
+            <button onClick={requestClose} className={navButton} aria-label={t("close")} title={`${t("close")} (Esc)`}>
               <CloseIcon className="h-4 w-4" />
             </button>
           </div>

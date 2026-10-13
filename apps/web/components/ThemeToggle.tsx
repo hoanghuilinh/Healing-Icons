@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useT } from "@/components/I18nProvider";
 
 type Theme = "system" | "light" | "dark";
 const KEY = "hi:theme";
@@ -32,10 +33,10 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l);
 };
 
-const LABEL: Record<Theme, string> = { system: "System theme", light: "Light theme", dark: "Dark theme" };
-
 /** Cycles system → light → dark. */
-export function ThemeToggle({ labels = LABEL }: { labels?: Record<Theme, string> }) {
+export function ThemeToggle() {
+  const { t } = useT();
+  const labels: Record<Theme, string> = { system: t("themeSystem"), light: t("themeLight"), dark: t("themeDark") };
   const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
   const next = ORDER[(ORDER.indexOf(theme) + 1) % ORDER.length];
   return (

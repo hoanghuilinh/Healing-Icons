@@ -123,12 +123,12 @@ export function Toaster() {
 }
 
 /** Copies text; on failure (permission denied, insecure context) shows an error toast and returns false. */
-export async function copyText(text: string) {
+export async function copyText(text: string, errorMessage = "Couldn't copy. Your browser blocked clipboard access.") {
   try {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    toast("Couldn't copy. Your browser blocked clipboard access.", { error: true });
+    toast(errorMessage, { error: true });
     return false;
   }
 }

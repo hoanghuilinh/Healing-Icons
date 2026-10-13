@@ -5,7 +5,8 @@ const BASE = "https://healing-icons.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    { url: BASE, changeFrequency: "weekly", priority: 1 },
+    { url: BASE, changeFrequency: "weekly", priority: 1, alternates: { languages: { en: BASE, vi: `${BASE}/vi` } } },
+    { url: `${BASE}/vi`, changeFrequency: "weekly", priority: 0.9, alternates: { languages: { en: BASE, vi: `${BASE}/vi` } } },
     ...allIconNames().map((name) => ({ url: `${BASE}/icons/${name}`, changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
 }
