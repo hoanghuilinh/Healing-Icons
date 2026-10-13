@@ -35,6 +35,7 @@
 - Release giờ tạo annotated tag (git tag -a) nên tag vX.Y.Z được push. Đã bổ sung tag v0.2.0, v0.3.0.
 - npm thường mất 10–20 phút mới hiện bản mới sau khi Release. Web nhắc tới tính năng gói mới thì chỉ push sau khi npm đã có bản đó.
 - 13/10/2026: tách gói xong, phát hành 0.6.0 cho cả 3 gói `healing-icons` (SVG + metadata), `@healing-icons/react`, `@healing-icons/vue` (org npm `healing-icons`); release.yml publish cả 3 cùng version qua Trusted Publishing (mỗi gói đã cài Trusted Publisher, quyền npm publish). Publishing access: `healing-icons` chỉ 2FA + Trusted Publishing; 2 gói @healing-icons/* người dùng chọn giữ "2FA hoặc granular token" (không đổi). Phát hành: GitHub Actions → Release (hoặc `gh workflow run release.yml -f bump=minor`).
+- Phụ thuộc (13/10/2026, PR #7): TypeScript 7 (`npm run typecheck` chạy tsc của apps/web; TS 5.9 vẫn nằm ở node_modules gốc do typescript-eslint/vue kéo vào — test/types của gói dùng bản này), ESLint 10 (plugin react/jsx-a11y/import khai peer ≤9 nhưng rule vẫn chạy đúng), @types/node giữ theo Node 24 (dependabot bỏ qua major), Actions checkout/setup-node v7.
 - `npm audit` báo 5 lỗi high: đều là `braces` trong eslint-config-next (chỉ dev, chưa có bản vá). Không chạy `npm audit fix --force` (hạ eslint-config-next xuống 14).
 - Thương hiệu: logo PNG 512px ở `apps/web/public/logo.png` (header dùng `unoptimized` để không bị nén mờ; cũng dùng cho ảnh OG) + `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` tạo từ PNG. Người dùng không muốn dùng bản SVG. Nền xanh hero (`.hero-glow`) nằm ngoài khung max-w nên tràn hết chiều ngang. Màu Emerald (Tailwind emerald 50–950), token trong `globals.css`: sáng `--accent` 700 #047857 (chữ trắng AA), tối 400 #34D399 với chữ 950; `--brand` 500 #10B981 chỉ để trang trí. Nút nền accent dùng `text-on-accent`, không dùng `text-white`.
 - Web UI/animation: thành phần dùng chung ở `components/ui.tsx` (Segmented có pill trượt, `toast()`, `copyText()`, icon nhỏ); keyframes + class `anim-*`, `icon-card`, `press`, `skeleton` trong `globals.css` (tôn trọng prefers-reduced-motion). Dialog: ←/→ chuyển icon, xem trước 16–48px. Tên danh mục hiển thị qua `categoryLabel()` ("AR & VR"). Hero có dải icon trôi (`IconMarquee`).
@@ -45,7 +46,8 @@
 - Gói: runtime React/Vue ở `packages/healing-icons/src/` (build chép sang dist/); `DynamicIcon` dùng map 2 tầng `dist/dynamic-imports.js` → `dynamic-imports/<style>.js`. CHANGELOG ở `packages/healing-icons/CHANGELOG.md` — thêm dòng vào `## Unreleased`; Release workflow chạy `scripts/changelog.mjs` rồi tạo GitHub Release. `LICENSE` ở gốc + bản copy trong `packages/healing-icons/`.
 
 ## Việc tiếp theo (cập nhật 13/10/2026)
-- Đợt E (người dùng nhắn "tiếp tục"); xem các PR Dependabot (TypeScript 7, ESLint 10, @types/node 26, Actions v7). Lưu ý: ubuntu-latest chuyển sang Ubuntu 26 từ 19/10/2026.
+- Đợt E: người dùng làm ở hội thoại khác.
+- Theo dõi: ubuntu-latest chuyển sang Ubuntu 26 từ 19/10/2026 — nếu CI/Release lỗi (vd. `playwright install --with-deps`) thì xem lại.
 
 ## Lộ trình cải tiến (đã duyệt 13/10/2026)
 Đợt A (nền tảng): [x] 7.1 LICENSE [x] 7.2 CI lint+typecheck [x] 4.1 cache data [x] 7.5 Dependabot [x] 8.4 README/CONTRIBUTING/issue templates [x] 2.7 CHANGELOG + GitHub Releases
