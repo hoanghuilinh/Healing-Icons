@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { BellIcon, CameraIcon, CloudIcon, LeafIcon, MoonIcon, MusicIcon, SunIcon, UserIcon } from "healing-icons";
-import { HeartIcon, StarIcon } from "healing-icons/fill";
+import { BellIcon, CameraIcon, CloudIcon, LeafIcon, MoonIcon, MusicIcon, SunIcon, UserIcon } from "@healing-icons/react";
+import { HeartIcon, StarIcon } from "@healing-icons/react/fill";
 import { icons, styles } from "@/lib/icons";
 
 export const alt = "Healing Icons: SVG icon library for React and Vue";

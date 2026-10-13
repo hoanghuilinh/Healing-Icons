@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { HeartIcon } from 'healing-icons/vue';
-import { HeartIcon as HeartFill } from 'healing-icons/vue/fill';
-import { AirplayIcon } from 'healing-icons/vue/glyph-duo';
-import DeepHeart from 'healing-icons/vue/outline/HeartIcon';
-import { DynamicIcon } from 'healing-icons/vue/dynamic';
+import { HeartIcon } from '@healing-icons/vue';
+import { HeartIcon as HeartFill } from '@healing-icons/vue/fill';
+import { AirplayIcon } from '@healing-icons/vue/glyph-duo';
+import DeepHeart from '@healing-icons/vue/outline/HeartIcon';
+import { DynamicIcon } from '@healing-icons/vue/dynamic';
 
 const html = (vnode) => renderToString(createSSRApp({ render: () => vnode }));
 

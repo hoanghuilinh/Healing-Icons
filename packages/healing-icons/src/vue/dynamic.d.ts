@@ -1,6 +1,6 @@
 import type { DefineComponent } from 'vue';
 import type { IconProps } from './create-icon.js';
-import type { IconName, IconStyle } from '../names.js';
+import type { IconName, IconStyle } from './names.js';
 
 export interface DynamicIconProps extends IconProps {
   /** Icon name, e.g. "arrow-left". */

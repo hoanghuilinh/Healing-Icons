@@ -1,7 +1,7 @@
 // npm entry points shown in code snippets, per framework.
 export const PACKAGES = {
-  react: "healing-icons",
-  vue: "healing-icons/vue",
+  react: "@healing-icons/react",
+  vue: "@healing-icons/vue",
   svg: "healing-icons",
 } as const;
 

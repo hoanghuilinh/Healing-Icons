@@ -1,8 +1,8 @@
 // Type-level tests for React consumers (checked by tsc, never run).
-import { HeartIcon, type IconName, type IconProps, type IconStyle } from "healing-icons";
-import { HeartIcon as HeartFill } from "healing-icons/fill";
-import DeepHeart from "healing-icons/outline/HeartIcon";
-import { DynamicIcon } from "healing-icons/dynamic";
+import { HeartIcon, type IconName, type IconProps, type IconStyle } from "@healing-icons/react";
+import { HeartIcon as HeartFill } from "@healing-icons/react/fill";
+import DeepHeart from "@healing-icons/react/outline/HeartIcon";
+import { DynamicIcon } from "@healing-icons/react/dynamic";
 
 const name: IconName = "arrow-left";
 const style: IconStyle = "glyph-duo";

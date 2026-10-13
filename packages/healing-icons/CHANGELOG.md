@@ -5,6 +5,13 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+- **Breaking: components moved to their own packages** so you only download what you use
+  (13 MB instead of 36 MB):
+  - React: `healing-icons` → **`@healing-icons/react`** (`healing-icons/fill` → `@healing-icons/react/fill`, …)
+  - Vue: `healing-icons/vue` → **`@healing-icons/vue`**
+  - `healing-icons` keeps the SVG files, `icons.json`, and the `IconName` / `IconStyle` types.
+  Props, component names and import paths inside each package are unchanged.
+
 ## 0.5.0 - 2026-10-13
 
 - **`strokeWidth` and `absoluteStrokeWidth` props** (React and Vue) for outline icons.
