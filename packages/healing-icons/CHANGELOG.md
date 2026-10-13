@@ -5,6 +5,8 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+## 0.6.0 - 2026-10-13
+
 - **Breaking: components moved to their own packages** so you only download what you use
   (13 MB instead of 36 MB):
   - React: `healing-icons` → **`@healing-icons/react`** (`healing-icons/fill` → `@healing-icons/react/fill`, …)
