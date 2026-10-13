@@ -8,5 +8,5 @@
     "skipLibCheck": false,
     "types": []
   },
-  "files": ["react.tsx", "vue.ts", "svelte.ts", "elements.ts", "angular.ts"]
+  "files": ["react.tsx", "vue.ts", "svelte.ts", "elements.ts", "angular.ts", "react-native.tsx", "react-native-svg.d.ts"]
 }

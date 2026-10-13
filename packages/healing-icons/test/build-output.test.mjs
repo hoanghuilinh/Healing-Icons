@@ -17,9 +17,12 @@ const packages = {
   '@healing-icons/svelte': path.resolve(coreDir, '../svelte'),
   '@healing-icons/elements': path.resolve(coreDir, '../elements'),
   '@healing-icons/angular': path.resolve(coreDir, '../angular'),
+  '@healing-icons/react-native': path.resolve(coreDir, '../react-native'),
 };
 // Component packages and the file extension of their per-icon modules.
-const components = { '@healing-icons/react': 'js', '@healing-icons/vue': 'js', '@healing-icons/svelte': 'svelte', '@healing-icons/angular': 'js' };
+const components = { '@healing-icons/react': 'js', '@healing-icons/vue': 'js', '@healing-icons/svelte': 'svelte', '@healing-icons/angular': 'js',
+  '@healing-icons/react-native': 'js',
+};
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const icons = readJson(path.join(coreDir, 'icons.json'));
 const { styles } = readJson(path.join(coreDir, 'data/meta.json'));
@@ -83,6 +86,9 @@ test('package specifiers resolve like they do for users', () => {
     '@healing-icons/svelte',
     '@healing-icons/svelte/fill/HeartIcon',
     '@healing-icons/svelte/dynamic',
+    '@healing-icons/react-native',
+    '@healing-icons/react-native/fill/HeartIcon',
+    '@healing-icons/react-native/dynamic',
     '@healing-icons/angular',
     '@healing-icons/angular/outline-duo/HeartIcon',
     '@healing-icons/angular/dynamic',
@@ -102,6 +108,7 @@ test('TypeScript consumers: deep imports, IconName, DynamicIcon and props type-c
 const BUDGET = { 'healing-icons': [12, 15000], '@healing-icons/react': [16, 16000], '@healing-icons/vue': [16, 16000], '@healing-icons/svelte': [16, 16000],
   '@healing-icons/elements': [12, 15000],
   '@healing-icons/angular': [14, 16000],
+  '@healing-icons/react-native': [16, 16000],
 };
 
 for (const [name, dir] of Object.entries(packages)) {

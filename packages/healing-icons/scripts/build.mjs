@@ -5,7 +5,7 @@
 //     icons.json                   metadata: name, component, category, styles, tags
 //     dist/index.js, names.d.ts    style list + IconName / IconStyle types
 //     data/<style>.json            [name, category, svg, tags][] for the website (not published)
-//   @healing-icons/react, /vue, /svelte, /angular (../react, ../vue, ../svelte, ../angular)
+//   @healing-icons/react, /vue, /svelte, /react-native, /angular (folders ../react, ../vue, …)
 //     dist/<style>/<Component>.js  one component per file (tree-shakable; .svelte for Svelte, icon data for Angular)
 //     dist/<style>/index.js(.d.ts) entry per style: import { HeartIcon } from "@healing-icons/react/fill"
 //     dist/index.js(.d.ts)         default style (outline)
@@ -261,6 +261,15 @@ async function build() {
       module: (_, i) => svelteModule(i.vueAttrs, i.vueNodes),
     },
     {
+      // Same camelCased nodes as React, rendered with react-native-svg; DynamicIcon is React's.
+      pkg: '../react-native',
+      src: 'react-native',
+      ext: 'js',
+      types: 'create-icon',
+      runtime: ['create-icon.js', 'create-icon.d.ts', ['react/dynamic.js', 'dynamic.js'], 'dynamic.d.ts'],
+      module: (component, i) => createIconModule(component, i.attrs, i.nodes),
+    },
+    {
       // Icons are plain data for <healing-icon [icon]>; healing-icon.js is compiled by scripts/compile-angular.mjs.
       pkg: '../angular',
       src: 'angular',
@@ -340,8 +349,10 @@ async function build() {
   for (const fw of frameworks) {
     const root = path.join(pkgDir, fw.pkg, 'dist');
     await writeFile(path.join(root, 'names.d.ts'), namesDts);
+    // Entries are file names in src/<fw.src>/, or [path in src/, output name] to share a file.
     for (const file of fw.runtime) {
-      await writeFile(path.join(root, file), await readSrc(`${fw.src}/${file}`));
+      const [from, to] = Array.isArray(file) ? file : [`${fw.src}/${file}`, file];
+      await writeFile(path.join(root, to), await readSrc(from));
     }
     await writeFile(path.join(root, 'dynamic-imports.js'), dynamicIndex);
     await mkdir(path.join(root, 'dynamic-imports'), { recursive: true });
