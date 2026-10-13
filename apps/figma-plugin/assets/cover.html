@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Source of cover.png (1920×1080) for the Figma Community listing. Render with Playwright:
+     node apps/figma-plugin/assets/render.mjs -->
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; font-family: Inter, "Segoe UI", system-ui, sans-serif;
+         background: radial-gradient(1200px 700px at 20% 10%, #d1fae5, transparent 60%), #f6f8f7; color: #14201b; }
+  .wrap { display: grid; grid-template-columns: 760px 1fr; height: 100%; }
+  .left { padding: 150px 0 0 130px; }
+  .logo { width: 120px; height: 120px; border-radius: 30px; }
+  h1 { font-size: 104px; line-height: 1; margin: 56px 0 28px; letter-spacing: -3px; }
+  p { font-size: 36px; line-height: 1.4; color: #4b5b55; margin: 0; max-width: 560px; }
+  .chips { display: flex; gap: 14px; margin-top: 48px; flex-wrap: wrap; }
+  .chips span { font-size: 26px; padding: 10px 22px; border-radius: 999px; background: #fff; border: 2px solid #d4ddd9; }
+  .grid { display: grid; grid-template-columns: repeat(8, 112px); gap: 24px; align-content: center; padding-right: 110px; }
+  .grid div { width: 112px; height: 112px; border-radius: 26px; background: #fff; display: flex; align-items: center; justify-content: center;
+              box-shadow: 0 6px 22px rgba(20, 32, 27, .06); color: #047857; }
+  .grid div:nth-child(3n) { color: #14201b; }
+  .grid svg { width: 52px; height: 52px; }
+</style>
+<div class="wrap">
+  <div class="left">
+    <img class="logo" src="../../web/public/logo.png" alt="">
+    <h1>Healing Icons</h1>
+    <p>3,500+ icons in 4 styles. Search and insert them in Figma, FigJam and Slides.</p>
+    <div class="chips"><span>outline</span><span>outline-duo</span><span>fill</span><span>glyph-duo</span></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<script type="module">
+  // Filled by render.mjs with 40 real icons (window.ICONS = [svg, …]).
+  document.getElementById('grid').innerHTML = (window.ICONS || []).map((svg) => `<div>${svg}</div>`).join('');
+</script>
