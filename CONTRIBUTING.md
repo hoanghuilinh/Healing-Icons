@@ -6,7 +6,8 @@ Thanks for helping out! This repo is a small monorepo:
 | --- | --- |
 | `icons/<style>/<category>/<name>.svg` | Source icons (the single source of truth) |
 | `icons/tags.json` | Search tags, shared by all styles |
-| `packages/healing-icons` | The npm package: build script → React + Vue components and optimized SVGs |
+| `packages/healing-icons` | Core package (SVGs, metadata, sprite CLI) and the build script that also generates every component package |
+| `packages/{react,vue,svelte,angular,react-native,elements}` | Component packages (`@healing-icons/*`); `dist/` is generated, runtimes live in `packages/healing-icons/src/` |
 | `apps/web` | The website (Next.js): public library at `/`, admin at `/admin` |
 
 ## Setup
@@ -20,9 +21,10 @@ npm run dev                                     # builds the icons, then http://
 ## Before you open a pull request
 
 ```bash
-npm run build       # package + website (same as CI)
+npm run build       # all packages + website (same as CI)
 npm run lint
 npm run typecheck
+npm test            # package + website tests
 ```
 
 - **Package changes**: add a line under `## Unreleased` in `packages/healing-icons/CHANGELOG.md`.
@@ -30,6 +32,8 @@ npm run typecheck
 - **Icons**: file, style and category names are English kebab-case (`a-z`, `0-9`, `-`); every SVG needs a
   `viewBox` and must not contain scripts or event handlers. Single-color icons are switched to
   `currentColor` by the build.
+- **Angular runtime**: edit `packages/healing-icons/src/angular/source/healing-icon.ts`, then run
+  `node packages/healing-icons/scripts/compile-angular.mjs` and commit the compiled files.
 - The website uses Next.js 16; read `node_modules/next/dist/docs/` before changing framework code.
 
 ## Releasing (maintainers)

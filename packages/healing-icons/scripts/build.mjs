@@ -4,6 +4,7 @@
 //     svg/<style>/<name>.svg       optimized SVG files
 //     icons.json                   metadata: name, component, category, styles, tags
 //     dist/index.js, names.d.ts    style list + IconName / IconStyle types
+//     dist/sprite.js               createSprite(), used by bin/healing-icons.js (npx healing-icons sprite …) and the website
 //     data/<style>.json            [name, category, svg, tags][] for the website (not published)
 //   @healing-icons/react, /vue, /svelte, /react-native, /angular (folders ../react, ../vue, …)
 //     dist/<style>/<Component>.js  one component per file (tree-shakable; .svelte for Svelte, icon data for Angular)
@@ -150,6 +151,20 @@ async function loadTags() {
   return tags;
 }
 
+// writeFile with at most 64 files open: the packages hold ~100k files, written concurrently.
+let writing = 0;
+const waiting = [];
+async function write(file, data) {
+  if (writing >= 64) await new Promise((resolve) => waiting.push(resolve));
+  writing++;
+  try {
+    await writeFile(file, data);
+  } finally {
+    writing--;
+    waiting.shift()?.();
+  }
+}
+
 // JSON that is also safe inside a <script> block.
 const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
@@ -165,7 +180,7 @@ async function writeComponents(distDir, icons, fw) {
   await Promise.all(
     icons.map(([name, icon]) => {
       const component = componentName(name);
-      return writeFile(path.join(distDir, `${component}.${fw.ext}`), fw.module(component, icon));
+      return write(path.join(distDir, `${component}.${fw.ext}`), fw.module(component, icon));
     }),
   );
 
@@ -234,6 +249,10 @@ async function build() {
     process.exit(1);
   }
 
+  // `--only=react,vue` builds just those component packages (the website only needs react).
+  const only = process.argv.find((a) => a.startsWith('--only='))?.slice('--only='.length).split(',');
+  const wanted = (pkg) => !only || only.includes(path.basename(pkg));
+
   // Component packages. `runtime` files are copied from src/<src>/; `types` is the module exporting Icon / IconProps.
   const frameworks = [
     {
@@ -280,37 +299,50 @@ async function build() {
       index: [`export { HealingIcon } from './healing-icon.js';`],
       indexTypes: [`export { HealingIcon, type IconData } from './healing-icon.js';`],
     },
-  ];
+  ].filter((fw) => wanted(fw.pkg));
 
+  const withElements = wanted('../elements');
   const elementsDist = path.join(pkgDir, '../elements/dist');
-  for (const dir of ['dist', 'svg', 'data', '../elements/dist', ...frameworks.map((fw) => `${fw.pkg}/dist`)]) {
+  const outDirs = [...frameworks.map((fw) => `${fw.pkg}/dist`), ...(withElements ? ['../elements/dist'] : [])];
+  for (const dir of ['dist', 'svg', 'data', ...outDirs]) {
     await rm(path.join(pkgDir, dir), { recursive: true, force: true });
   }
   await mkdir(path.join(pkgDir, 'data'), { recursive: true });
 
   const defaultStyle = styles.includes(DEFAULT_STYLE) ? DEFAULT_STYLE : styles[0];
 
+  const writeStarted = Date.now();
   for (const style of styles) {
     const icons = [...byStyle[style]].sort(([a], [b]) => a.localeCompare(b));
     const svgDir = path.join(pkgDir, 'svg', style);
-    await mkdir(svgDir, { recursive: true });
-    await Promise.all(icons.map(([name, icon]) => writeFile(path.join(svgDir, `${name}.svg`), icon.svg + '\n')));
-    for (const fw of frameworks) await writeComponents(path.join(pkgDir, fw.pkg, 'dist', style), icons, fw);
+    const writeSvgs = async () => {
+      await mkdir(svgDir, { recursive: true });
+      await Promise.all(icons.map(([name, icon]) => write(path.join(svgDir, `${name}.svg`), icon.svg + '\n')));
+    };
     // @healing-icons/elements: one data module per icon, named like the SVG; importing it registers the icon.
-    await mkdir(path.join(elementsDist, style), { recursive: true });
-    await Promise.all(
-      icons.map(([name, icon]) =>
-        writeFile(
-          path.join(elementsDist, style, `${name}.js`),
-          `import { register } from '../registry.js';\n\nconst icon = [${json(icon.vueAttrs)}, ${json(icon.vueNodes)}];\nregister(${JSON.stringify(style)}, ${JSON.stringify(name)}, icon);\nexport default icon;\n`,
+    const writeElements = async () => {
+      await mkdir(path.join(elementsDist, style), { recursive: true });
+      await Promise.all(
+        icons.map(([name, icon]) =>
+          write(
+            path.join(elementsDist, style, `${name}.js`),
+            `import { register } from '../registry.js';\n\nconst icon = [${json(icon.vueAttrs)}, ${json(icon.vueNodes)}];\nregister(${JSON.stringify(style)}, ${JSON.stringify(name)}, icon);\nexport default icon;\n`,
+          ),
         ),
+      );
+    };
+    // Packages are independent, so their files are written concurrently.
+    await Promise.all([
+      writeSvgs(),
+      withElements && writeElements(),
+      ...frameworks.map((fw) => writeComponents(path.join(pkgDir, fw.pkg, 'dist', style), icons, fw)),
+      writeFile(
+        path.join(pkgDir, 'data', `${style}.json`),
+        JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg, tags[name] ?? []])),
       ),
-    );
-    await writeFile(
-      path.join(pkgDir, 'data', `${style}.json`),
-      JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg, tags[name] ?? []])),
-    );
+    ]);
   }
+  console.log(`  files written in ${((Date.now() - writeStarted) / 1000).toFixed(1)}s`);
 
   const metaList = [...meta.values()].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -325,6 +357,7 @@ async function build() {
   await mkdir(path.join(pkgDir, 'dist'), { recursive: true });
   await writeFile(path.join(pkgDir, 'dist/names.d.ts'), namesDts);
   await writeFile(path.join(pkgDir, 'dist/index.js'), `export const styles = ${JSON.stringify(styles)};\n`);
+  for (const file of ['sprite.js', 'sprite.d.ts']) await writeFile(path.join(pkgDir, 'dist', file), await readSrc(file));
   await writeFile(
     path.join(pkgDir, 'dist/index.d.ts'),
     `import type { IconStyle } from './names.js';\n\nexport type { IconName, IconStyle } from './names.js';\nexport declare const styles: IconStyle[];\n`,
@@ -374,15 +407,17 @@ async function build() {
     await writeFile(path.join(pkgDir, fw.pkg, 'CHANGELOG.md'), await readFile(path.join(pkgDir, 'CHANGELOG.md')));
   }
 
-  await writeFile(path.join(elementsDist, 'names.d.ts'), namesDts);
-  for (const file of ['registry.js', 'element.js', 'index.js', 'index.d.ts', 'lazy.js', 'lazy.d.ts']) {
-    await writeFile(path.join(elementsDist, file), await readSrc(`elements/${file}`));
+  if (withElements) {
+    await writeFile(path.join(elementsDist, 'names.d.ts'), namesDts);
+    for (const file of ['registry.js', 'element.js', 'index.js', 'index.d.ts', 'lazy.js', 'lazy.d.ts']) {
+      await writeFile(path.join(elementsDist, file), await readSrc(`elements/${file}`));
+    }
+    await writeFile(
+      path.join(elementsDist, 'icon-module.d.ts'),
+      `import type { IconData } from './index.js';\n\ndeclare const icon: IconData;\nexport default icon;\n`,
+    );
+    await writeFile(path.join(pkgDir, '../elements/CHANGELOG.md'), await readFile(path.join(pkgDir, 'CHANGELOG.md')));
   }
-  await writeFile(
-    path.join(elementsDist, 'icon-module.d.ts'),
-    `import type { IconData } from './index.js';\n\ndeclare const icon: IconData;\nexport default icon;\n`,
-  );
-  await writeFile(path.join(pkgDir, '../elements/CHANGELOG.md'), await readFile(path.join(pkgDir, 'CHANGELOG.md')));
 
   await writeFile(path.join(pkgDir, 'icons.json'), JSON.stringify(metaList) + '\n');
   await writeFile(

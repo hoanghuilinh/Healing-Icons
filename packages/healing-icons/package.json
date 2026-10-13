@@ -1,7 +1,7 @@
 {
   "name": "healing-icons",
   "version": "0.6.0",
-  "description": "Healing Icons: 3,500+ SVG icons in 4 styles. React and Vue components: @healing-icons/react, @healing-icons/vue",
+  "description": "Healing Icons: 3,500+ SVG icons in 4 styles, metadata and a sprite builder. Components: @healing-icons/react, vue, svelte, angular, react-native, elements",
   "license": "MIT",
   "homepage": "https://healing-icons.vercel.app",
   "type": "module",
@@ -12,6 +12,7 @@
     "directory": "packages/healing-icons"
   },
   "files": [
+    "bin",
     "dist",
     "svg",
     "icons.json",
@@ -22,12 +23,19 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./sprite": {
+      "types": "./dist/sprite.d.ts",
+      "default": "./dist/sprite.js"
+    },
     "./svg/*": "./svg/*",
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "healing-icons": "./bin/healing-icons.js"
+  },
   "keywords": [
     "icons",
     "svg",

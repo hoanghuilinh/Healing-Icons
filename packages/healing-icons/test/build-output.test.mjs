@@ -104,6 +104,17 @@ test('TypeScript consumers: deep imports, IconName, DynamicIcon and props type-c
   execFileSync('npx', ['tsc', '-p', 'test/types'], { cwd: coreDir, shell: true, encoding: 'utf8', stdio: 'pipe' });
 });
 
+test('sprite CLI: one <symbol> per icon, helpful errors', () => {
+  const cli = (...args) => execFileSync(process.execPath, ['bin/healing-icons.js', ...args], { cwd: coreDir, encoding: 'utf8', stdio: 'pipe', maxBuffer: 1 << 26 });
+  const sprite = cli('sprite', 'heart', 'airplay', '--style', 'glyph-duo');
+  assert.match(sprite, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg">\n<symbol id="heart" viewBox="0 0 18 18"[^>]*>.*<\/symbol>\n<symbol id="airplay"/);
+  assert.equal(sprite.match(/<symbol /g).length, 2);
+  assert.doesNotMatch(sprite.split('\n')[1], /xmlns/);
+  assert.equal(cli('sprite', '--all', '-s', 'fill').match(/<symbol /g).length, icons.filter((i) => i.styles.includes('fill')).length);
+  assert.throws(() => cli('sprite', 'heart', 'not-an-icon'), /not in outline: not-an-icon/);
+  assert.throws(() => cli('sprite', 'heart', '--style', 'duotone'), /unknown style "duotone"/);
+});
+
 // Unpacked MB / file count per package.
 const BUDGET = { 'healing-icons': [12, 15000], '@healing-icons/react': [16, 16000], '@healing-icons/vue': [16, 16000], '@healing-icons/svelte': [16, 16000],
   '@healing-icons/elements': [12, 15000],

@@ -8,7 +8,8 @@
   "scripts": {
     "build:icons": "npm run build -w healing-icons",
     "build": "npm run build:icons && npm run build -w web",
-    "dev": "npm run build:icons && npm run dev -w web",
+    "build:web": "npm run build -w healing-icons -- --only=react && npm run build -w web",
+    "dev": "npm run build -w healing-icons -- --only=react && npm run dev -w web",
     "lint": "npm run lint -w web",
     "typecheck": "npm run typecheck -w web",
     "test": "npm test -w healing-icons && npm test -w web"

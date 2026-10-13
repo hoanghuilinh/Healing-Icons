@@ -13,6 +13,9 @@ the Release workflow turns that section into the new version and the GitHub Rele
   server rendering supported), tree-shakable icon data per style, and `<healing-dynamic-icon name="…">`.
 - **New package `@healing-icons/react-native`**: the React components rendered with `react-native-svg`
   (same props; `title` becomes the accessibility label).
+- **Sprites**: `npx healing-icons sprite heart star --style fill --out icons.svg` builds an SVG sprite with the
+  icons you pick (`--all` for a whole style); `createSprite()` from `healing-icons/sprite` does the same in code.
+- README: using the SVG files from a CDN (jsDelivr / unpkg), including recoloring with a CSS mask.
 
 ## 0.6.0 - 2026-10-13
 
