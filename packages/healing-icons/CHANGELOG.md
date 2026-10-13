@@ -5,6 +5,8 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+## 0.5.0 - 2026-10-13
+
 - **`strokeWidth` and `absoluteStrokeWidth` props** (React and Vue) for outline icons.
 - **Single-icon imports**: `healing-icons/<style>/<Component>` and `healing-icons/vue/<style>/<Component>`.
 - **`IconName` and `IconStyle` types** listing every icon name and style.
