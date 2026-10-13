@@ -30,8 +30,7 @@ other pages are left alone. Then **Assets → Publish** to update the team libra
 
 ## Publish to the Figma Community
 
-Figma assigns the real plugin `id` on the first publish: **Plugins → Development → Healing Icons → Publish**.
-Replace `"id"` in `manifest.json` with the one Figma gives you and commit it.
+Published from **Plugins → Development → Healing Icons → Publish**; the plugin id (1691872209571203513) is in `manifest.json`.
 
 Listing (images in `assets/`, re-render with `node apps/figma-plugin/assets/render.mjs`):
 
