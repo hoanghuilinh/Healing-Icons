@@ -348,7 +348,10 @@ function IconDialog({
 }) {
   const [name, category, svg, tags] = row;
   const component = componentName(name);
-  const entry = `${PKG}/${style}`;
+  const [framework, setFramework] = useState<"react" | "vue">("react");
+  const vue = framework === "vue";
+  const entry = vue ? `${PKG}/vue/${style}` : `${PKG}/${style}`;
+  const usage = vue ? `<${component} :size="24" />` : `<${component} size={24} />`;
   const { copied, copy } = useCopy();
 
   return (
@@ -402,13 +405,26 @@ function IconDialog({
             ))}
           </div>
         )}
+        <div className="mb-2 flex gap-3 text-xs" role="radiogroup" aria-label="Framework">
+          {(["react", "vue"] as const).map((f) => (
+            <button
+              key={f}
+              role="radio"
+              aria-checked={framework === f}
+              onClick={() => setFramework(f)}
+              className={framework === f ? "font-medium text-accent" : "text-muted hover:text-foreground"}
+            >
+              {f === "react" ? "React" : "Vue"}
+            </button>
+          ))}
+        </div>
         <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs">
-          {`import { ${component} } from "${entry}";\n\n<${component} size={24} />`}
+          {`import { ${component} } from "${entry}";\n\n${usage}`}
         </pre>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
             { key: "svg", label: "Copy SVG", run: () => copy("svg", svg) },
-            { key: "jsx", label: "Copy JSX", run: () => copy("jsx", `<${component} />`) },
+            { key: "jsx", label: vue ? "Copy tag" : "Copy JSX", run: () => copy("jsx", `<${component} />`) },
             { key: "import", label: "Copy import", run: () => copy("import", `import { ${component} } from "${entry}";`) },
             { key: "dl", label: "Download", run: () => download(name, svg) },
           ].map((a) => (
