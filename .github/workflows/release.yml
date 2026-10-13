@@ -36,6 +36,9 @@ jobs:
         run: |
           npm version ${{ inputs.bump }} --no-git-tag-version > /dev/null
           echo "version=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Update changelog
+        working-directory: packages/healing-icons
+        run: node scripts/changelog.mjs "${{ steps.version.outputs.version }}" "$RUNNER_TEMP/notes.md"
       - name: Publish
         working-directory: packages/healing-icons
         run: npm publish --access public
@@ -43,8 +46,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add packages/healing-icons/package.json package-lock.json
+          git add packages/healing-icons/package.json packages/healing-icons/CHANGELOG.md package-lock.json
           git commit -m "release: healing-icons ${{ steps.version.outputs.version }}"
           # annotated tag: --follow-tags only pushes annotated tags
           git tag -a "${{ steps.version.outputs.version }}" -m "healing-icons ${{ steps.version.outputs.version }}"
           git push --follow-tags
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.version.outputs.version }}" --title "healing-icons ${{ steps.version.outputs.version }}" --notes-file "$RUNNER_TEMP/notes.md"

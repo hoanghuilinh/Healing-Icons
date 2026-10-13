@@ -38,4 +38,14 @@
 - Thương hiệu: logo PNG 512px ở `apps/web/public/logo.png` (header dùng `unoptimized` để không bị nén mờ; cũng dùng cho ảnh OG) + `app/icon.png`, `app/apple-icon.png`, `app/favicon.ico` tạo từ PNG. Người dùng không muốn dùng bản SVG. Nền xanh hero (`.hero-glow`) nằm ngoài khung max-w nên tràn hết chiều ngang. Màu Emerald (Tailwind emerald 50–950), token trong `globals.css`: sáng `--accent` 700 #047857 (chữ trắng AA), tối 400 #34D399 với chữ 950; `--brand` 500 #10B981 chỉ để trang trí. Nút nền accent dùng `text-on-accent`, không dùng `text-white`.
 - Web UI/animation: thành phần dùng chung ở `components/ui.tsx` (Segmented có pill trượt, `toast()`, `copyText()`, icon nhỏ); keyframes + class `anim-*`, `icon-card`, `press`, `skeleton` trong `globals.css` (tôn trọng prefers-reduced-motion). Dialog: ←/→ chuyển icon, xem trước 16–48px. Tên danh mục hiển thị qua `categoryLabel()` ("AR & VR"). Hero có dải icon trôi (`IconMarquee`).
 - Web: ZIP chọn được nhiều style (chip "Styles" trong thanh chọn; nhiều style → healing-icons/<style>/<name>.svg).
-- Ý tưởng tiếp theo: Svelte/Angular nếu có người cần. (Tên miền riêng: chưa làm, không đề xuất.)
+- Tên miền riêng: chưa làm, không đề xuất. Không làm nhóm "nội dung bộ icon" (đổi tên icon có số, cân danh mục, lint icon, tag tiếng Việt, request icon).
+- Repo GitHub đang PRIVATE (website + README có link GitHub → 404 với người ngoài). Chờ người dùng quyết định có public không.
+- Dữ liệu web: `scripts/copy-data.mjs` ghi `public/data/<style>.<hash>.json` + `lib/data-manifest.json` (không commit); `vercel.json` cache `/data/*` 1 năm immutable.
+- Gói: CHANGELOG ở `packages/healing-icons/CHANGELOG.md` — thêm dòng vào `## Unreleased`; Release workflow chạy `scripts/changelog.mjs` rồi tạo GitHub Release. `LICENSE` ở gốc + bản copy trong `packages/healing-icons/`.
+
+## Lộ trình cải tiến (đã duyệt 13/10/2026)
+Đợt A (nền tảng): [x] 7.1 LICENSE [x] 7.2 CI lint+typecheck [x] 4.1 cache data [x] 7.5 Dependabot [x] 8.4 README/CONTRIBUTING/issue templates [x] 2.7 CHANGELOG + GitHub Releases
+Đợt B (gói npm → 0.5.0): [ ] 2.1 giảm dung lượng (34 MB/42k file) [ ] 2.2 import từng icon [ ] 2.3 kiểu IconName + `<Icon name>` [ ] 2.4 prop strokeWidth [ ] 2.6 test gói
+Đợt C (website): [ ] 3.1 trang /icons/<name> [ ] 3.2 tìm kiếm chịu lỗi gõ + đồng nghĩa [ ] 3.3 tùy chỉnh rồi tải (PNG/SVG/data URI) [ ] 3.4 yêu thích/gần đây/bộ sưu tập [ ] 3.5 so sánh 4 style [ ] 3.6 Ctrl+K + phím mũi tên trong lưới [ ] 3.7 What's new [ ] 3.8 song ngữ + nút sáng/tối [ ] 4.2 thu nhỏ data [ ] 4.3 virtualization [ ] 4.4 Lighthouse CI [ ] 4.5 PWA [ ] 5.1–5.3 a11y [ ] 7.3 test (unit + Playwright) [ ] 7.4 Sentry + analytics
+Đợt D (admin): [ ] 6.1 đăng nhập GitHub [ ] 6.2 thay đổi qua Pull Request [ ] 6.3 kiểm tra/sửa SVG khi tải lên [ ] 6.4 gợi ý tag bằng Claude [ ] 6.5 rate limit thật + nhật ký [ ] 6.6 thao tác hàng loạt [ ] 7.6 preview deploy cho PR
+Đợt E (mở rộng): [ ] 2.5 Svelte/Angular/React Native/Web Components/sprite/CDN [ ] 8.1 trang tài liệu [ ] 8.2 thư viện Figma [ ] 8.3 tiện ích VS Code/Raycast/Figma [ ] 8.5 showcase

@@ -14,7 +14,8 @@
   "files": [
     "dist",
     "svg",
-    "icons.json"
+    "icons.json",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": {

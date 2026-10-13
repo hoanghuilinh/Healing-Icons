@@ -1,0 +1,43 @@
+# Contributing to Healing Icons
+
+Thanks for helping out! This repo is a small monorepo:
+
+| Path | What |
+| --- | --- |
+| `icons/<style>/<category>/<name>.svg` | Source icons (the single source of truth) |
+| `icons/tags.json` | Search tags, shared by all styles |
+| `packages/healing-icons` | The npm package: build script → React + Vue components and optimized SVGs |
+| `apps/web` | The website (Next.js): public library at `/`, admin at `/admin` |
+
+## Setup
+
+```bash
+npm install
+cp apps/web/.env.example apps/web/.env.local   # set ADMIN_PASSWORD for /admin
+npm run dev                                     # builds the icons, then http://localhost:3000
+```
+
+## Before you open a pull request
+
+```bash
+npm run build       # package + website (same as CI)
+npm run lint
+npm run typecheck
+```
+
+- **Package changes**: add a line under `## Unreleased` in `packages/healing-icons/CHANGELOG.md`.
+  The Release workflow turns it into the version entry and the GitHub Release notes.
+- **Icons**: file, style and category names are English kebab-case (`a-z`, `0-9`, `-`); every SVG needs a
+  `viewBox` and must not contain scripts or event handlers. Single-color icons are switched to
+  `currentColor` by the build.
+- The website uses Next.js 16; read `node_modules/next/dist/docs/` before changing framework code.
+
+## Releasing (maintainers)
+
+GitHub → Actions → **Release** → Run workflow (or `gh workflow run release.yml -f bump=minor`).
+It bumps the version, updates the changelog, publishes to npm via Trusted Publishing, tags the commit
+and creates a GitHub Release.
+
+## License
+
+By contributing you agree that your contributions are licensed under the [MIT License](./LICENSE).

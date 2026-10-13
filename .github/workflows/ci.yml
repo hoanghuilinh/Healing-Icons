@@ -15,4 +15,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # build first: the web app type-checks against the generated healing-icons package
       - run: npm run build
+      - run: npm run lint
+      - run: npm run typecheck
