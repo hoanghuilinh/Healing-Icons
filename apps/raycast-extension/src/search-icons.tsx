@@ -37,8 +37,13 @@ export default function SearchIcons() {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
     const q = terms.join("-");
     return rows
-      .filter(([name, category, , tags]) => terms.every((t) => name.includes(t) || category.includes(t) || tags.some((tag) => tag.includes(t))))
-      .sort(([a], [b]) => Number(b === q) - Number(a === q) || Number(b.startsWith(q)) - Number(a.startsWith(q)) || a.localeCompare(b))
+      .filter(([name, category, , tags]) =>
+        terms.every((t) => name.includes(t) || category.includes(t) || tags.some((tag) => tag.includes(t))),
+      )
+      .sort(
+        ([a], [b]) =>
+          Number(b === q) - Number(a === q) || Number(b.startsWith(q)) - Number(a.startsWith(q)) || a.localeCompare(b),
+      )
       .slice(0, 600);
   }, [rows, query]);
 
@@ -66,7 +71,9 @@ export default function SearchIcons() {
           "copy-jsx": <Action.CopyToClipboard key="copy-jsx" title="Copy React JSX" content={`<${component} />`} />,
           "copy-name": <Action.CopyToClipboard key="copy-name" title="Copy Name" content={name} />,
         };
-        const rest = Object.entries(actions).filter(([key]) => key !== defaultAction).map(([, action]) => action);
+        const rest = Object.entries(actions)
+          .filter(([key]) => key !== defaultAction)
+          .map(([, action]) => action);
         return (
           <Grid.Item
             key={name}
@@ -84,7 +91,10 @@ export default function SearchIcons() {
                     title="Copy React Import"
                     icon={Icon.Code}
                     content={`import { ${component} } from "@healing-icons/react/${style}";`}
-                    shortcut={{ modifiers: ["cmd", "shift"], key: "r" }}
+                    shortcut={{
+                      macOS: { modifiers: ["cmd", "shift"], key: "r" },
+                      Windows: { modifiers: ["ctrl", "shift"], key: "r" },
+                    }}
                   />
                   <Action.CopyToClipboard
                     title="Copy Vue Import"
@@ -103,7 +113,11 @@ export default function SearchIcons() {
                   />
                 </ActionPanel.Section>
                 <ActionPanel.Section>
-                  <Action.OpenInBrowser title="Open on Website" icon={{ source: Icon.Globe, tintColor: Color.Green }} url={`${BASE}/icons/${name}`} />
+                  <Action.OpenInBrowser
+                    title="Open on Website"
+                    icon={{ source: Icon.Globe, tintColor: Color.Green }}
+                    url={`${BASE}/icons/${name}`}
+                  />
                   <Action.CopyToClipboard title={`Copy Category (${category})`} content={category} />
                 </ActionPanel.Section>
               </ActionPanel>
