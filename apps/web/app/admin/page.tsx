@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ICON_NAME_RE, toIconName, validateSvg } from "@/lib/svg";
 import { rankIcons } from "@/lib/search";
 import type { TagMap } from "@/lib/tags";
-import { titleCase, useIconData } from "@/lib/useIconData";
+import { titleCase } from "@/lib/labels";
+import { useIconData } from "@/lib/useIconData";
 
 type IconFile = { style: string; category: string; name: string };
 type Group = { name: string; category: string; styles: string[]; tags: string[] };

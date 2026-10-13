@@ -2,20 +2,13 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { rankIcons } from "@/lib/search";
-import { categoryLabel, loadStyle, titleCase, useIconData, type IconRow } from "@/lib/useIconData";
+import { categoryLabel, titleCase } from "@/lib/labels";
+import { loadStyle, useIconData, type IconRow } from "@/lib/useIconData";
 import { createZip } from "@/lib/zip";
-import {
-  CheckIcon,
-  ChevronIcon,
-  CloseIcon,
-  CopyIcon,
-  copyText,
-  DownloadIcon,
-  SearchIcon,
-  Segmented,
-  Spinner,
-  toast,
-} from "@/components/ui";
+import Link from "next/link";
+import { IconDetails } from "@/components/IconDetails";
+import { CheckIcon, ChevronIcon, CloseIcon, DownloadIcon, SearchIcon, Segmented, Spinner, toast } from "@/components/ui";
+import { componentName } from "@/lib/packages";
 
 const PKG = "healing-icons";
 const PAGE = 240;
@@ -26,14 +19,6 @@ type Props = {
   categories: { name: string; count: number }[];
 };
 
-const componentName = (name: string) => {
-  const pascal = name
-    .split("-")
-    .map((p) => p[0].toUpperCase() + p.slice(1))
-    .join("");
-  return /^\d/.test(pascal) ? `Icon${pascal}` : `${pascal}Icon`;
-};
-
 const withSize = (svg: string, size: number) => svg.replace("<svg ", `<svg width="${size}" height="${size}" `);
 
 function saveBlob(fileName: string, blob: Blob) {
@@ -41,25 +26,6 @@ function saveBlob(fileName: string, blob: Blob) {
   const a = Object.assign(document.createElement("a"), { href: url, download: fileName });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-const download = (name: string, svg: string) => saveBlob(`${name}.svg`, new Blob([svg], { type: "image/svg+xml" }));
-
-function useCopy() {
-  const [copied, setCopied] = useState<string | null>(null);
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(null), 1500);
-    return () => clearTimeout(t);
-  }, [copied]);
-  return {
-    copied,
-    copy: async (key: string, text: string, message: string) => {
-      if (!(await copyText(text))) return;
-      setCopied(key);
-      toast(message);
-    },
-  };
 }
 
 export function IconBrowser({ total, styles, categories }: Props) {
@@ -366,9 +332,17 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 const isPicked = picked.has(name);
                 return (
                   <li key={name} className="icon-cell" style={{ animationDelay: `${Math.min(i % PAGE, 28) * 12}ms` }}>
-                    <button
-                      onClick={() => (selecting ? togglePick(name) : setSelected(name))}
-                      aria-pressed={selecting ? isPicked : undefined}
+                    {/* A real link (crawlable, opens in a new tab with Ctrl/⌘-click); a plain click opens the dialog. */}
+                    <a
+                      href={`/icons/${name}`}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        if (selecting) togglePick(name);
+                        else setSelected(name);
+                      }}
+                      role={selecting ? "checkbox" : undefined}
+                      aria-checked={selecting ? isPicked : undefined}
                       className={`icon-card group relative flex aspect-square w-full flex-col items-center justify-center gap-2.5 rounded-xl border bg-surface p-2 focus-visible:border-accent ${
                         isPicked ? "border-accent bg-accent/5 ring-2 ring-accent/25" : "border-transparent hover:border-line"
                       }`}
@@ -391,7 +365,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
                       <span className="w-full truncate text-center text-[11px] text-muted transition-colors group-hover:text-foreground">
                         {name}
                       </span>
-                    </button>
+                    </a>
                   </li>
                 );
               })}
@@ -524,8 +498,6 @@ function CategoryButton({ active, onClick, label, count }: { active: boolean; on
   );
 }
 
-const PREVIEW_SIZES = [16, 24, 32, 48];
-
 function IconDialog({
   row,
   style,
@@ -548,12 +520,6 @@ function IconDialog({
   onClose: () => void;
 }) {
   const [name, category, svg, tags] = row;
-  const component = componentName(name);
-  const [framework, setFramework] = useState<"react" | "vue">("react");
-  const vue = framework === "vue";
-  const entry = vue ? `${PKG}/vue/${style}` : `${PKG}/${style}`;
-  const usage = vue ? `<${component} :size="24" />` : `<${component} size={24} />`;
-  const { copied, copy } = useCopy();
 
   // Play the exit animation before unmounting.
   const [closing, setClosing] = useState(false);
@@ -609,31 +575,6 @@ function IconDialog({
     }
   };
 
-  const actions = [
-    { key: "svg", label: "Copy SVG", icon: CopyIcon, run: () => copy("svg", svg, "SVG copied") },
-    {
-      key: "jsx",
-      label: vue ? "Copy tag" : "Copy JSX",
-      icon: CopyIcon,
-      run: () => copy("jsx", `<${component} />`, vue ? "Tag copied" : "JSX copied"),
-    },
-    {
-      key: "import",
-      label: "Copy import",
-      icon: CopyIcon,
-      run: () => copy("import", `import { ${component} } from "${entry}";`, "Import copied"),
-    },
-    {
-      key: "dl",
-      label: "Download",
-      icon: DownloadIcon,
-      run: () => {
-        download(name, svg);
-        toast(`${name}.svg downloaded`);
-      },
-    },
-  ];
-
   const navButton = "press flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-background hover:text-foreground disabled:opacity-30";
 
   return (
@@ -656,11 +597,14 @@ function IconDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-line sm:hidden" aria-hidden />
-        <div className="flex items-start justify-between gap-4">
+        <div className="mb-4 flex items-start justify-between gap-4">
           <div key={name} className="anim-fade-in min-w-0">
             <h2 className="truncate text-lg font-semibold">{name}</h2>
             <p className="text-sm text-muted">
-              {categoryLabel(category)} · <span className="font-mono">{component}</span>
+              {categoryLabel(category)} · <span className="font-mono">{componentName(name)}</span> ·{" "}
+              <Link href={`/icons/${name}`} className="text-accent underline-offset-2 hover:underline">
+                Open page
+              </Link>
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
@@ -676,81 +620,18 @@ function IconDialog({
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
-          <div className="inline-flex">
-            <Segmented
-              size="sm"
-              label="Style"
-              value={style}
-              onChange={onStyle}
-              options={styles.map((s) => ({ value: s, label: titleCase(s) }))}
-            />
-          </div>
-        </div>
-
-        <div className="my-4 overflow-hidden rounded-xl border border-line bg-background" style={color ? { color } : undefined}>
-          <div
-            className="flex h-40 items-center justify-center"
-            style={{ backgroundImage: "radial-gradient(circle, var(--line) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
-          >
-            <span key={`${name}-${style}`} className="anim-check" dangerouslySetInnerHTML={{ __html: withSize(svg, 96) }} />
-          </div>
-          <div className="flex items-end justify-center gap-6 border-t border-line bg-surface/60 px-4 py-2.5">
-            {PREVIEW_SIZES.map((s) => (
-              <span key={s} className="flex flex-col items-center gap-1" title={`${s}px`}>
-                <span key={`${name}-${style}`} className="anim-fade-in" dangerouslySetInnerHTML={{ __html: withSize(svg, s) }} />
-                <span className="text-[10px] text-muted tabular-nums">{s}px</span>
-              </span>
-            ))}
-          </div>
-        </div>
-        {tags.length > 0 && (
-          <div className="mb-4 flex flex-wrap gap-1.5" aria-label="Tags">
-            {tags.map((t) => (
-              <button
-                key={t}
-                onClick={() => onTag(t)}
-                className="press rounded-full border border-transparent bg-background px-2.5 py-0.5 text-xs text-muted hover:border-accent/40 hover:text-accent"
-                title={`Search "${t}"`}
-              >
-                #{t}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="mb-2 flex items-center justify-between">
-          <Segmented
-            size="sm"
-            label="Framework"
-            value={framework}
-            onChange={setFramework}
-            options={[
-              { value: "react", label: "React" },
-              { value: "vue", label: "Vue" },
-            ]}
-          />
-        </div>
-        <pre key={framework} className="anim-fade-in overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs leading-relaxed">
-          {`import { ${component} } from "${entry}";\n\n${usage}`}
-        </pre>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {actions.map((a) => {
-            const done = copied === a.key;
-            const Icon = done ? CheckIcon : a.icon;
-            return (
-              <button
-                key={a.key}
-                onClick={a.run}
-                className={`press flex items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-[13px] font-medium whitespace-nowrap ${
-                  done ? "border-accent bg-accent text-on-accent" : "border-line hover:border-accent hover:text-accent"
-                }`}
-              >
-                <Icon className={`h-4 w-4 ${done ? "anim-check" : ""}`} />
-                {done ? "Copied" : a.label}
-              </button>
-            );
-          })}
-        </div>
+        <IconDetails
+          key={name}
+          name={name}
+          category={category}
+          tags={tags}
+          style={style}
+          styles={styles}
+          getSvg={(s: string) => (s === style ? svg : undefined)}
+          onStyle={onStyle}
+          initialColor={color}
+          onTag={onTag}
+        />
       </div>
     </div>
   );

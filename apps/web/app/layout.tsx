@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +17,7 @@ const DESCRIPTION = "3,500+ free SVG icons in 4 styles. Search, copy SVG, or ins
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://healing-icons.vercel.app"),
-  title: "Healing Icons",
+  title: { default: "Healing Icons", template: "%s · Healing Icons" },
   description: DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
@@ -35,7 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Toaster />
+      </body>
     </html>
   );
 }
