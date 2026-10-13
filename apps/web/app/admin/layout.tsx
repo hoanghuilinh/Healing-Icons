@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin · Healing Icons",
+  title: { absolute: "Admin · Healing Icons" },
   robots: { index: false, follow: false },
 };
 

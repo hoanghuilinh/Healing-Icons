@@ -1,12 +1,18 @@
 // Icon storage for the admin. Files live at icons/<style>/<category>/<name>.svg
-// - GITHUB_TOKEN set (production): reads/writes the GitHub repo via commits.
-//   Vercel redeploys on every commit, which rebuilds the website data.
+// - GITHUB_TOKEN set (production): reads the GitHub repo and writes with one commit per change.
+//   ADMIN_CHANGES=pr: every change becomes a pull request on a new admin/... branch instead
+//   (Vercel builds a preview; merging it publishes the change). Needs a token with
+//   Contents: Read and write + Pull requests: Read and write. Default: direct commits.
 // - Otherwise (local dev): reads/writes the /icons folder on disk.
-import { mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { TagMap } from "./tags";
 
 export type IconFile = { style: string; category: string; name: string };
+/** A file to move/copy without re-uploading its content (git blob sha on GitHub). */
+export type FileMove = { from: string; to: string };
+export type ChangeResult = { mode: "local" | "direct" | "pr"; prUrl?: string; prNumber?: number };
+export type PendingChange = { number: number; title: string; url: string; branch: string; createdAt: string };
 
 const ICONS_PATH = "icons";
 export const TAGS_FILE = "tags.json";
@@ -46,16 +52,33 @@ async function api<T>(route: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-async function githubList(): Promise<IconFile[]> {
+const changesMode = () => (process.env.ADMIN_CHANGES === "pr" ? "pr" : "direct");
+
+async function githubTree() {
   const ref = await api<{ object: { sha: string } }>(`/git/ref/heads/${gh.branch}`);
-  const tree = await api<{ tree: { path: string; type: string }[]; truncated: boolean }>(
+  const tree = await api<{ tree: { path: string; type: string; sha: string }[]; truncated: boolean }>(
     `/git/trees/${ref.object.sha}?recursive=1`,
   );
   if (tree.truncated) throw new Error("Repo quá lớn để liệt kê qua GitHub API");
-  return tree.tree
+  return tree.tree;
+}
+
+async function githubList(): Promise<IconFile[]> {
+  return (await githubTree())
     .filter((t) => t.type === "blob" && t.path.startsWith(`${ICONS_PATH}/`))
     .map((t) => parsePath(t.path.slice(ICONS_PATH.length + 1)))
     .filter((f): f is IconFile => !!f);
+}
+
+/** Open pull requests created by the admin (changes waiting to be merged). */
+export async function listPendingChanges(): Promise<PendingChange[]> {
+  if (storageMode() === "local" || changesMode() === "direct") return [];
+  const pulls = await api<{ number: number; title: string; html_url: string; created_at: string; head: { ref: string } }[]>(
+    `/pulls?state=open&base=${gh.branch}&per_page=50`,
+  );
+  return pulls
+    .filter((p) => p.head.ref.startsWith("admin/"))
+    .map((p) => ({ number: p.number, title: p.title, url: p.html_url, branch: p.head.ref, createdAt: p.created_at }));
 }
 
 async function localList(): Promise<IconFile[]> {
@@ -99,39 +122,91 @@ export async function listIcons(): Promise<IconFile[]> {
 }
 
 /**
- * Applies all changes at once (one commit on GitHub).
- * `add` maps "<style>/<category>/<name>.svg" -> content; `remove` lists paths of the same shape.
+ * Applies all changes at once (one commit; on GitHub, one pull request unless ADMIN_CHANGES=direct).
+ * Paths are relative to icons/ ("<style>/<category>/<name>.svg" or "tags.json").
+ * `add` writes contents, `move` relocates existing files, `remove` deletes.
  */
-export async function commitChanges(message: string, add: Record<string, string>, remove: string[]) {
+export async function commitChanges(
+  message: string,
+  add: Record<string, string>,
+  remove: string[],
+  opts: { move?: FileMove[]; user?: string } = {},
+): Promise<ChangeResult> {
+  const move = opts.move ?? [];
   if (storageMode() === "local") {
+    for (const m of move) {
+      await mkdir(path.dirname(path.join(localDir(), m.to)), { recursive: true });
+      await rename(path.join(localDir(), m.from), path.join(localDir(), m.to));
+    }
     for (const [rel, content] of Object.entries(add)) {
       await mkdir(path.dirname(path.join(localDir(), rel)), { recursive: true });
       await writeFile(path.join(localDir(), rel), content);
     }
     await Promise.all(remove.map((rel) => unlink(path.join(localDir(), rel)).catch(() => {})));
-    return;
+    return { mode: "local" };
   }
 
   const ref = await api<{ object: { sha: string } }>(`/git/ref/heads/${gh.branch}`);
   const parent = await api<{ tree: { sha: string } }>(`/git/commits/${ref.object.sha}`);
+  // Moves reuse the existing blobs: look up their shas in the current tree.
+  const shas = new Map<string, string>();
+  if (move.length) {
+    for (const t of await githubTree()) if (t.type === "blob") shas.set(t.path, t.sha);
+  }
   const tree = await api<{ sha: string }>(`/git/trees`, {
     method: "POST",
     body: JSON.stringify({
       base_tree: parent.tree.sha,
       tree: [
-        ...Object.entries(add).map(([rel, content]) => ({
-          path: `${ICONS_PATH}/${rel}`,
-          mode: "100644",
-          type: "blob",
-          content,
-        })),
+        ...Object.entries(add).map(([rel, content]) => ({ path: `${ICONS_PATH}/${rel}`, mode: "100644", type: "blob", content })),
+        ...move.flatMap((m) => {
+          const sha = shas.get(`${ICONS_PATH}/${m.from}`);
+          if (!sha) throw new Error(`Không tìm thấy file ${m.from}`);
+          return [
+            { path: `${ICONS_PATH}/${m.to}`, mode: "100644", type: "blob", sha },
+            { path: `${ICONS_PATH}/${m.from}`, mode: "100644", type: "blob", sha: null },
+          ];
+        }),
         ...remove.map((rel) => ({ path: `${ICONS_PATH}/${rel}`, mode: "100644", type: "blob", sha: null })),
       ],
     }),
   });
+  const trailer = opts.user ? `
+
+Admin-User: ${opts.user}` : "";
   const commit = await api<{ sha: string }>(`/git/commits`, {
     method: "POST",
-    body: JSON.stringify({ message, tree: tree.sha, parents: [ref.object.sha] }),
+    body: JSON.stringify({ message: message + trailer, tree: tree.sha, parents: [ref.object.sha] }),
   });
-  await api(`/git/refs/heads/${gh.branch}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+
+  if (changesMode() === "direct") {
+    await api(`/git/refs/heads/${gh.branch}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) });
+    return { mode: "direct" };
+  }
+
+  // Pull request: new branch admin/<date>-<slug>, PR into the main branch.
+  const slug = message.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const branch = `admin/${stamp}-${slug}`;
+  await api(`/git/refs`, { method: "POST", body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }) });
+  try {
+    const pr = await api<{ html_url: string; number: number }>(`/pulls`, {
+      method: "POST",
+      body: JSON.stringify({
+        title: message,
+        head: branch,
+        base: gh.branch,
+        body: `Requested from /admin${opts.user && opts.user !== "password" ? ` by @${opts.user}` : ""}.
+
+Vercel builds a preview of this branch; merge to publish the change.`,
+      }),
+    });
+    return { mode: "pr", prUrl: pr.html_url, prNumber: pr.number };
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (msg.includes(" 403")) {
+      throw new Error(`Đã tạo nhánh ${branch} nhưng token chưa có quyền tạo pull request (cần "Pull requests: Read and write")`);
+    }
+    throw e;
+  }
 }
