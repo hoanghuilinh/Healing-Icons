@@ -551,7 +551,7 @@ function IconDialog({
   const component = componentName(name);
   const [framework, setFramework] = useState<"react" | "vue">("react");
   const vue = framework === "vue";
-  const entry = vue ? `${PKG}/vue/${style}` : `${PKG}/${style}`;
+  const entry = vue ? `@healing-icons/vue/${style}` : `@healing-icons/react/${style}`;
   const usage = vue ? `<${component} :size="24" />` : `<${component} size={24} />`;
   const { copied, copy } = useCopy();
 

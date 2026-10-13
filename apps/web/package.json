@@ -14,7 +14,8 @@
     "next": "16.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "healing-icons": "*"
+    "healing-icons": "*",
+    "@healing-icons/react": "*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

@@ -1,12 +1,15 @@
-// Builds the healing-icons package from /icons/<style>/<category>/<name>.svg
+// Builds the three packages from /icons/<style>/<category>/<name>.svg
 //
-//   svg/<style>/<name>.svg       optimized SVG files
-//   dist/<style>/<Component>.js  one React component per file (tree-shakable)
-//   dist/<style>/index.js(.d.ts) entry per style: import { HeartIcon } from "healing-icons/fill"
-//   dist/index.js(.d.ts)         default style (outline)
-//   dist/vue/...                 same layout with Vue 3 components: import { HeartIcon } from "healing-icons/vue/fill"
-//   icons.json                   metadata: name, component, category, styles, tags
-//   data/<style>.json            [name, category, svg, tags][] for the website (not published)
+//   healing-icons (this package)
+//     svg/<style>/<name>.svg       optimized SVG files
+//     icons.json                   metadata: name, component, category, styles, tags
+//     dist/index.js, names.d.ts    style list + IconName / IconStyle types
+//     data/<style>.json            [name, category, svg, tags][] for the website (not published)
+//   @healing-icons/react (../react) and @healing-icons/vue (../vue)
+//     dist/<style>/<Component>.js  one component per file (tree-shakable)
+//     dist/<style>/index.js(.d.ts) entry per style: import { HeartIcon } from "@healing-icons/react/fill"
+//     dist/index.js(.d.ts)         default style (outline)
+//     dist/dynamic*.js             <DynamicIcon name="…">
 //
 // Search tags live in icons/tags.json: { "<name>": ["tag", ...] }, shared by all styles.
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
@@ -222,13 +225,15 @@ async function build() {
     process.exit(1);
   }
 
-  for (const dir of ['dist', 'svg', 'data']) await rm(path.join(pkgDir, dir), { recursive: true, force: true });
+  for (const dir of ['dist', 'svg', 'data', '../react/dist', '../vue/dist']) {
+    await rm(path.join(pkgDir, dir), { recursive: true, force: true });
+  }
   await mkdir(path.join(pkgDir, 'data'), { recursive: true });
 
   const defaultStyle = styles.includes(DEFAULT_STYLE) ? DEFAULT_STYLE : styles[0];
   const frameworks = [
-    { dir: 'dist', src: 'react', namesFrom: './names.js', attrs: (i) => i.attrs, nodes: (i) => i.nodes },
-    { dir: 'dist/vue', src: 'vue', namesFrom: '../names.js', attrs: (i) => i.vueAttrs, nodes: (i) => i.vueNodes },
+    { pkg: '../react', src: 'react', attrs: (i) => i.attrs, nodes: (i) => i.nodes },
+    { pkg: '../vue', src: 'vue', attrs: (i) => i.vueAttrs, nodes: (i) => i.vueNodes },
   ];
 
   for (const style of styles) {
@@ -236,7 +241,7 @@ async function build() {
     const svgDir = path.join(pkgDir, 'svg', style);
     await mkdir(svgDir, { recursive: true });
     await Promise.all(icons.map(([name, icon]) => writeFile(path.join(svgDir, `${name}.svg`), icon.svg + '\n')));
-    for (const fw of frameworks) await writeComponents(path.join(pkgDir, fw.dir, style), icons, fw);
+    for (const fw of frameworks) await writeComponents(path.join(pkgDir, fw.pkg, 'dist', style), icons, fw);
     await writeFile(
       path.join(pkgDir, 'data', `${style}.json`),
       JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg, tags[name] ?? []])),
@@ -245,16 +250,20 @@ async function build() {
 
   const metaList = [...meta.values()].sort((a, b) => a.name.localeCompare(b.name));
 
-  // IconName / IconStyle unions (types only).
+  // IconName / IconStyle unions (types only), shipped in every package.
+  const namesDts = [
+    `export type IconStyle = ${styles.map((s) => JSON.stringify(s)).join(' | ')};`,
+    `export type IconName =`,
+    ...metaList.map((m) => `  | ${JSON.stringify(m.name)}`),
+    `;`,
+    ``,
+  ].join('\n');
+  await mkdir(path.join(pkgDir, 'dist'), { recursive: true });
+  await writeFile(path.join(pkgDir, 'dist/names.d.ts'), namesDts);
+  await writeFile(path.join(pkgDir, 'dist/index.js'), `export const styles = ${JSON.stringify(styles)};\n`);
   await writeFile(
-    path.join(pkgDir, 'dist/names.d.ts'),
-    [
-      `export type IconStyle = ${styles.map((s) => JSON.stringify(s)).join(' | ')};`,
-      `export type IconName =`,
-      ...metaList.map((m) => `  | ${JSON.stringify(m.name)}`),
-      `;`,
-      ``,
-    ].join('\n'),
+    path.join(pkgDir, 'dist/index.d.ts'),
+    `import type { IconStyle } from './names.js';\n\nexport type { IconName, IconStyle } from './names.js';\nexport declare const styles: IconStyle[];\n`,
   );
 
   // Lazy loaders for <DynamicIcon>, two levels so the entry stays tiny:
@@ -274,14 +283,15 @@ async function build() {
     `\n};\n`;
 
   for (const fw of frameworks) {
-    const root = path.join(pkgDir, fw.dir);
+    const root = path.join(pkgDir, fw.pkg, 'dist');
+    await writeFile(path.join(root, 'names.d.ts'), namesDts);
     for (const file of ['create-icon.js', 'create-icon.d.ts', 'dynamic.js', 'dynamic.d.ts']) {
       await writeFile(path.join(root, file), await readSrc(`${fw.src}/${file}`));
     }
     await writeFile(path.join(root, 'dynamic-imports.js'), dynamicIndex);
     await mkdir(path.join(root, 'dynamic-imports'), { recursive: true });
     for (const style of styles) await writeFile(path.join(root, 'dynamic-imports', `${style}.js`), dynamicStyleMap(style));
-    // Types for deep imports: import HeartIcon from "healing-icons/outline/HeartIcon".
+    // Types for deep imports: import HeartIcon from "@healing-icons/react/outline/HeartIcon".
     await writeFile(
       path.join(root, 'icon-module.d.ts'),
       `import type { Icon } from './create-icon.js';\n\ndeclare const icon: Icon;\nexport default icon;\n`,
@@ -291,8 +301,10 @@ async function build() {
       path.join(root, 'index.d.ts'),
       `export * from './${defaultStyle}/index.js';\n` +
         `export type { Icon, IconProps } from './create-icon.js';\n` +
-        `export type { IconName, IconStyle } from '${fw.namesFrom}';\n`,
+        `export type { IconName, IconStyle } from './names.js';\n`,
     );
+    // The changelog is shared by all three packages.
+    await writeFile(path.join(pkgDir, fw.pkg, 'CHANGELOG.md'), await readFile(path.join(pkgDir, 'CHANGELOG.md')));
   }
 
   await writeFile(path.join(pkgDir, 'icons.json'), JSON.stringify(metaList) + '\n');

@@ -1,7 +1,7 @@
 {
   "name": "healing-icons",
   "version": "0.5.0",
-  "description": "Healing Icons: SVG icon library with React and Vue components",
+  "description": "Healing Icons: 3,500+ SVG icons in 4 styles. React and Vue components: @healing-icons/react, @healing-icons/vue",
   "license": "MIT",
   "homepage": "https://healing-icons.vercel.app",
   "type": "module",
@@ -22,82 +22,6 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./outline": {
-      "types": "./dist/outline/index.d.ts",
-      "default": "./dist/outline/index.js"
-    },
-    "./outline-duo": {
-      "types": "./dist/outline-duo/index.d.ts",
-      "default": "./dist/outline-duo/index.js"
-    },
-    "./fill": {
-      "types": "./dist/fill/index.d.ts",
-      "default": "./dist/fill/index.js"
-    },
-    "./glyph-duo": {
-      "types": "./dist/glyph-duo/index.d.ts",
-      "default": "./dist/glyph-duo/index.js"
-    },
-    "./dynamic": {
-      "types": "./dist/dynamic.d.ts",
-      "default": "./dist/dynamic.js"
-    },
-    "./outline/*": {
-      "types": "./dist/icon-module.d.ts",
-      "default": "./dist/outline/*.js"
-    },
-    "./outline-duo/*": {
-      "types": "./dist/icon-module.d.ts",
-      "default": "./dist/outline-duo/*.js"
-    },
-    "./fill/*": {
-      "types": "./dist/icon-module.d.ts",
-      "default": "./dist/fill/*.js"
-    },
-    "./glyph-duo/*": {
-      "types": "./dist/icon-module.d.ts",
-      "default": "./dist/glyph-duo/*.js"
-    },
-    "./vue": {
-      "types": "./dist/vue/index.d.ts",
-      "default": "./dist/vue/index.js"
-    },
-    "./vue/outline": {
-      "types": "./dist/vue/outline/index.d.ts",
-      "default": "./dist/vue/outline/index.js"
-    },
-    "./vue/outline-duo": {
-      "types": "./dist/vue/outline-duo/index.d.ts",
-      "default": "./dist/vue/outline-duo/index.js"
-    },
-    "./vue/fill": {
-      "types": "./dist/vue/fill/index.d.ts",
-      "default": "./dist/vue/fill/index.js"
-    },
-    "./vue/glyph-duo": {
-      "types": "./dist/vue/glyph-duo/index.d.ts",
-      "default": "./dist/vue/glyph-duo/index.js"
-    },
-    "./vue/dynamic": {
-      "types": "./dist/vue/dynamic.d.ts",
-      "default": "./dist/vue/dynamic.js"
-    },
-    "./vue/outline/*": {
-      "types": "./dist/vue/icon-module.d.ts",
-      "default": "./dist/vue/outline/*.js"
-    },
-    "./vue/outline-duo/*": {
-      "types": "./dist/vue/icon-module.d.ts",
-      "default": "./dist/vue/outline-duo/*.js"
-    },
-    "./vue/fill/*": {
-      "types": "./dist/vue/icon-module.d.ts",
-      "default": "./dist/vue/fill/*.js"
-    },
-    "./vue/glyph-duo/*": {
-      "types": "./dist/vue/icon-module.d.ts",
-      "default": "./dist/vue/glyph-duo/*.js"
-    },
     "./svg/*": "./svg/*",
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"
@@ -107,26 +31,12 @@
   "keywords": [
     "icons",
     "svg",
-    "react",
-    "vue",
     "healing-icons"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "prepublishOnly": "npm run build",
     "test": "node --test \"test/*.test.mjs\""
-  },
-  "peerDependencies": {
-    "react": ">=18",
-    "vue": ">=3.3"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
-    "vue": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "svgo": "^4.0.0",

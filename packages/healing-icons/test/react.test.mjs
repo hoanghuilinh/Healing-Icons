@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { HeartIcon } from 'healing-icons';
-import { HeartIcon as HeartFill } from 'healing-icons/fill';
-import { AirplayIcon } from 'healing-icons/glyph-duo';
-import DeepHeart from 'healing-icons/outline/HeartIcon';
-import { DynamicIcon } from 'healing-icons/dynamic';
-import { imports } from '../dist/dynamic-imports.js';
+import { HeartIcon } from '@healing-icons/react';
+import { HeartIcon as HeartFill } from '@healing-icons/react/fill';
+import { AirplayIcon } from '@healing-icons/react/glyph-duo';
+import DeepHeart from '@healing-icons/react/outline/HeartIcon';
+import { DynamicIcon } from '@healing-icons/react/dynamic';
+import { imports } from '../../react/dist/dynamic-imports.js';
 
 const html = (el) => renderToStaticMarkup(el);
 

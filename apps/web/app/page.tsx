@@ -3,20 +3,20 @@ import Image from "next/image";
 import pkg from "healing-icons/package.json";
 import { IconBrowser } from "@/components/IconBrowser";
 import { IconMarquee } from "@/components/IconMarquee";
-import { CopyCommand } from "@/components/CopyCommand";
+import { InstallCommand } from "@/components/InstallCommand";
 import { Toaster } from "@/components/ui";
 import { categories, icons, styles } from "@/lib/icons";
 
-const REACT_EXAMPLE = `import { HeartIcon } from "healing-icons";        // outline
-import { HeartIcon as HeartFill } from "healing-icons/fill";
+const REACT_EXAMPLE = `import { HeartIcon } from "@healing-icons/react";        // outline
+import { HeartIcon as HeartFill } from "@healing-icons/react/fill";
 
 export function Like({ liked }) {
   return liked ? <HeartFill color="tomato" /> : <HeartIcon size={20} />;
 }`;
 
 const VUE_EXAMPLE = `<script setup>
-import { HeartIcon } from "healing-icons/vue";
-import { HeartIcon as HeartFill } from "healing-icons/vue/fill";
+import { HeartIcon } from "@healing-icons/vue";
+import { HeartIcon as HeartFill } from "@healing-icons/vue/fill";
 defineProps(["liked"]);
 </script>
 
@@ -78,7 +78,7 @@ export default function Home() {
               <span className="absolute inset-0 animate-ping rounded-full bg-brand opacity-60" />
               <span className="relative h-1.5 w-1.5 rounded-full bg-brand" />
             </span>
-            v{pkg.version} · now with Vue 3
+            v{pkg.version} · React, Vue & SVG packages
           </a>
           <h1
             className="anim-rise-in mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl"
@@ -90,7 +90,7 @@ export default function Home() {
             Search, copy SVG, or install them as React or Vue components. Free and MIT licensed.
           </p>
           <div className="anim-rise-in mt-7" style={{ animationDelay: "180ms" }}>
-            <CopyCommand command="npm install healing-icons" />
+            <InstallCommand />
           </div>
           <IconMarquee />
         </section>
@@ -103,9 +103,12 @@ export default function Home() {
             Styles:{" "}
             {styles.map((s) => (
               <code key={s} className="mr-1.5 inline-block rounded-md bg-surface px-1.5 py-0.5 font-mono text-sm">
-                {`healing-icons/${s}`}
+                {s}
               </code>
             ))}
+            . Import from <code className="font-mono text-sm">@healing-icons/react/&lt;style&gt;</code> or{" "}
+            <code className="font-mono text-sm">@healing-icons/vue/&lt;style&gt;</code>; plain files are in{" "}
+            <code className="font-mono text-sm">healing-icons/svg/&lt;style&gt;</code>.
           </p>
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {EXAMPLES.map((ex) => (
