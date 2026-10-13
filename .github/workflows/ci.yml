@@ -29,3 +29,14 @@ jobs:
           name: playwright-traces
           path: apps/web/test-results
           retention-days: 7
+      # Lighthouse scores for the home and an icon page (thresholds in apps/web/lighthouserc.json).
+      # Reports stay in the CI artifact; nothing is uploaded to public storage.
+      - name: Lighthouse
+        working-directory: apps/web
+        run: npx --yes @lhci/cli@0.15.1 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: apps/web/lighthouse
+          retention-days: 14
