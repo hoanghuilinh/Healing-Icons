@@ -43,10 +43,15 @@ function autoLayout(direction, props) {
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** Returns the page with this name, emptied, or a new one. */
-function freshPage(name) {
+/**
+ * The page with this name, or a new one. Pages load on demand ("dynamic-page"), so an existing
+ * page is loaded before its content is read or cleared.
+ */
+async function freshPage(name) {
   let page = figma.root.children.find((p) => p.name === name);
-  if (!page) {
+  if (page) {
+    await page.loadAsync();
+  } else {
     page = figma.createPage();
     page.name = name;
   }
@@ -114,8 +119,8 @@ function mergeRows(styles, rowsByStyle) {
   return [...icons.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function coverPage(info, lines) {
-  const page = freshPage('Healing Icons');
+async function coverPage(info, lines) {
+  const page = await freshPage('Healing Icons');
   figma.root.insertChild(0, page);
   const root = pageRoot(page, 'Cover');
   root.itemSpacing = 16;
@@ -134,7 +139,7 @@ async function buildVariants(styles, rowsByStyle, progress) {
   let done = 0;
   for (const [category, list] of groups) {
     const label = categoryLabel(category);
-    const page = freshPage(label);
+    const page = await freshPage(label);
     await figma.setCurrentPageAsync(page);
     const grid = categoryBlock(pageRoot(page, label), label, list.length);
     for (const icon of list) {
@@ -160,11 +165,11 @@ async function buildVariants(styles, rowsByStyle, progress) {
       }
     }
   }
-  const cover = coverPage({ count: icons.length, styles }, [
+  const cover = await coverPage({ count: icons.length, styles }, [
     'Each icon is a component set with a "Style" variant: insert one, then switch the style in the properties panel.',
     'Pages hold one category each; search the Assets panel by name or tag.',
   ]);
-  removeEmptyDefaultPage();
+  await removeEmptyDefaultPage();
   await figma.setCurrentPageAsync(cover);
   return icons.length;
 }
@@ -175,7 +180,7 @@ async function buildPages(styles, rowsByStyle, progress) {
   const total = styles.reduce((n, s) => n + rowsByStyle[s].length, 0);
   let done = 0;
   for (const style of styles) {
-    const page = freshPage(style);
+    const page = await freshPage(style);
     await figma.setCurrentPageAsync(page);
     const root = pageRoot(page, style);
     const icons = rowsByStyle[style].map(([name, category, svg, tags]) => ({ name, category, tags, svgs: { [style]: svg } }));
@@ -195,17 +200,19 @@ async function buildPages(styles, rowsByStyle, progress) {
       }
     }
   }
-  const cover = coverPage({ count: Math.max(...styles.map((s) => rowsByStyle[s].length)), styles }, [
+  const cover = await coverPage({ count: Math.max(...styles.map((s) => rowsByStyle[s].length)), styles }, [
     'One page per style. Components are named "<Category>/<name>", so the Assets panel shows them in folders.',
   ]);
-  removeEmptyDefaultPage();
+  await removeEmptyDefaultPage();
   await figma.setCurrentPageAsync(cover);
   return total;
 }
 
-function removeEmptyDefaultPage() {
-  const page = figma.root.children.find((p) => p.name === 'Page 1' && p.children.length === 0);
-  if (page && figma.root.children.length > 1) page.remove();
+async function removeEmptyDefaultPage() {
+  const page = figma.root.children.find((p) => p.name === 'Page 1');
+  if (!page || figma.root.children.length < 2) return;
+  await page.loadAsync();
+  if (page.children.length === 0) page.remove();
 }
 
 function insertIcon({ name, svg, size, color }) {
