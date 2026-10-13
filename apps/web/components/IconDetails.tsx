@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CheckIcon, CopyIcon, DownloadIcon, Segmented, copyText, toast } from "@/components/ui";
+import { CheckIcon, CopyIcon, DownloadIcon, Segmented, StarIcon, copyText, toast } from "@/components/ui";
 import { componentName, importPath, PACKAGES } from "@/lib/packages";
 import { cssMask, customizeSvg, hasStroke, isDuo, svgDataUri, svgToPng } from "@/lib/svg-tools";
 import { titleCase } from "@/lib/labels";
+import { addRecent, toggleFavorite, useSavedIcons } from "@/lib/saved-icons";
 
 const PREVIEW_SIZES = [16, 24, 32, 48];
 const EXPORT_SIZES = [16, 24, 32, 48, 64, 128, 256, 512];
@@ -63,6 +64,8 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
   const [strokeWidth, setStrokeWidth] = useState<number | null>(null);
   const [exportSize, setExportSize] = useState(24);
   const { copied, copy } = useCopied();
+  const favorite = useSavedIcons("favorites").includes(name);
+  useEffect(() => addRecent(name), [name]);
 
   const stroked = hasStroke(svg);
   const baseStroke = Number(svg.match(/stroke-width="([d.]+)"/)?.[1] ?? 1.5);
@@ -125,10 +128,47 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <div className="inline-flex">
-          <Segmented size="sm" label="Style" value={style} onChange={onStyle} options={styles.map((s) => ({ value: s, label: titleCase(s) }))} />
+      {/* Style picker that doubles as a side-by-side comparison of the styles. */}
+      <div className="flex items-stretch gap-2">
+        <div className="grid flex-1 grid-cols-4 gap-1.5" role="radiogroup" aria-label="Style">
+          {styles.map((s) => {
+            const markup = getSvg(s);
+            const active = s === style;
+            return (
+              <button
+                key={s}
+                role="radio"
+                aria-checked={active}
+                onClick={() => onStyle(s)}
+                disabled={!markup && !active}
+                title={markup ? titleCase(s) : `Not available in ${titleCase(s)}`}
+                className={`press flex flex-col items-center gap-1 rounded-lg border px-1 py-2 transition-colors disabled:opacity-35 ${
+                  active ? "border-accent bg-accent-soft text-accent" : "border-line hover:border-accent/50"
+                }`}
+              >
+                <span className="flex h-6 items-center justify-center">
+                  {markup ? (
+                    <span dangerouslySetInnerHTML={{ __html: markup.replace("<svg ", '<svg width="22" height="22" ') }} />
+                  ) : (
+                    <span className="skeleton h-5 w-5 rounded" />
+                  )}
+                </span>
+                <span className="text-[10px] leading-none whitespace-nowrap">{titleCase(s)}</span>
+              </button>
+            );
+          })}
         </div>
+        <button
+          onClick={() => toast(toggleFavorite(name) ? `${name} added to favorites` : `${name} removed from favorites`)}
+          aria-pressed={favorite}
+          title={favorite ? "Remove from favorites" : "Add to favorites"}
+          className={`press flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg border text-[10px] ${
+            favorite ? "border-accent bg-accent-soft text-accent" : "border-line text-muted hover:text-foreground"
+          }`}
+        >
+          <StarIcon filled={favorite} className={`h-5 w-5 ${favorite ? "anim-check" : ""}`} />
+          {favorite ? "Saved" : "Save"}
+        </button>
       </div>
 
       <div className="my-4 overflow-hidden rounded-xl border border-line bg-background">

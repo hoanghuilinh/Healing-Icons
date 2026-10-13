@@ -4,14 +4,16 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEv
 import { rankIcons } from "@/lib/search";
 import { categoryLabel, titleCase } from "@/lib/labels";
 import { loadStyle, useIconData, type IconRow } from "@/lib/useIconData";
+import { addFavorites, clearRecent, useSavedIcons } from "@/lib/saved-icons";
 import { createZip } from "@/lib/zip";
 import Link from "next/link";
 import { IconDetails } from "@/components/IconDetails";
-import { CheckIcon, ChevronIcon, CloseIcon, DownloadIcon, SearchIcon, Segmented, Spinner, toast } from "@/components/ui";
+import { CheckIcon, ChevronIcon, CloseIcon, DownloadIcon, SearchIcon, Segmented, Spinner, StarIcon, copyText, toast } from "@/components/ui";
 import { componentName } from "@/lib/packages";
 
 const PKG = "healing-icons";
 const PAGE = 240;
+const SAVED_LABELS: Record<string, string> = { ":favorites": "favorites", ":recent": "recently viewed", ":set": "this shared collection" };
 
 type Props = {
   total: number;
@@ -40,14 +42,27 @@ export function IconBrowser({ total, styles, categories }: Props) {
   const deferredQuery = useDeferredValue(query);
   const rows = useIconData(style);
 
+  // Saved lists (this browser) and a shared collection from ?set=a,b,c.
+  // They are "virtual categories": ":favorites", ":recent", ":set".
+  const favorites = useSavedIcons("favorites");
+  const recent = useSavedIcons("recent");
+  const [sharedSet, setSharedSet] = useState<string[]>([]);
+  const savedList = category === ":favorites" ? favorites : category === ":recent" ? recent : category === ":set" ? sharedSet : null;
+
+  const rowsByName = useMemo(() => new Map((rows ?? []).map((r) => [r[0], r])), [rows]);
+
   const filtered = useMemo(() => {
     if (!rows) return [];
-    const inCategory = category ? rows.filter((r) => r[1] === category) : rows;
+    const inCategory = savedList
+      ? savedList.map((n) => rowsByName.get(n)).filter((r): r is IconRow => !!r)
+      : category
+        ? rows.filter((r) => r[1] === category)
+        : rows;
     return rankIcons(inCategory, deferredQuery, ([name, cat, , tags]) => ({ name, category: cat, tags }));
-  }, [rows, category, deferredQuery]);
+  }, [rows, rowsByName, savedList, category, deferredQuery]);
 
   // Render in pages; reset to the first page whenever the filters change.
-  const filterKey = `${style}|${category}|${deferredQuery}`;
+  const filterKey = `${style}|${category}|${deferredQuery}|${savedList?.length ?? ""}`;
   const [page, setPage] = useState({ key: filterKey, count: PAGE });
   const visibleCount = page.key === filterKey ? page.count : PAGE;
   const visible = filtered.slice(0, visibleCount);
@@ -64,7 +79,19 @@ export function IconBrowser({ total, styles, categories }: Props) {
     return () => io.disconnect();
   }, [filterKey, visibleCount]);
 
-  const selectedRow = selected && rows ? rows.find((r) => r[0] === selected) : undefined;
+  const selectedRow = selected ? rowsByName.get(selected) : undefined;
+
+  // The dialog compares all styles: load the other styles' data once it opens.
+  const [otherStyles, setOtherStyles] = useState<Record<string, Map<string, string>>>({});
+  useEffect(() => {
+    if (!selected) return;
+    for (const s of styles) {
+      if (s === style || otherStyles[s]) continue;
+      loadStyle(s)
+        .then((data) => setOtherStyles((prev) => ({ ...prev, [s]: new Map(data.map((r) => [r[0], r[2]])) })))
+        .catch(() => {});
+    }
+  }, [selected, style, styles, otherStyles]);
   const selectedIndex = selected ? filtered.findIndex((r) => r[0] === selected) : -1;
   const neighbour = (step: number) => {
     const row = selectedIndex >= 0 ? filtered[selectedIndex + step] : undefined;
@@ -138,6 +165,11 @@ export function IconBrowser({ total, styles, categories }: Props) {
     /* eslint-disable react-hooks/set-state-in-effect -- one-time sync from the URL */
     if (s && styles.includes(s)) setStyle(s);
     if (c && categories.some((x) => x.name === c)) setCategory(c);
+    const set = p.get("set");
+    if (set) {
+      setSharedSet(set.split(",").filter((n) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)).slice(0, 500));
+      setCategory(":set");
+    }
     setQuery(p.get("q") ?? "");
     setSelected(p.get("icon"));
     setUrlLoaded(true);
@@ -149,14 +181,15 @@ export function IconBrowser({ total, styles, categories }: Props) {
     const p = new URLSearchParams();
     if (query) p.set("q", query);
     if (style !== styles[0]) p.set("style", style);
-    if (category) p.set("category", category);
+    if (category === ":set") p.set("set", sharedSet.join(","));
+    else if (category && !category.startsWith(":")) p.set("category", category);
     if (selected) p.set("icon", selected);
-    const search = p.toString();
+    const search = p.toString().replace(/%2C/g, ","); // keep ?set=a,b,c readable
     const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
     if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
       window.history.replaceState(window.history.state, "", url);
     }
-  }, [urlLoaded, query, style, category, selected, styles]);
+  }, [urlLoaded, query, style, category, selected, styles, sharedSet]);
 
   const searchInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -183,6 +216,11 @@ export function IconBrowser({ total, styles, categories }: Props) {
       <aside className="hidden lg:block">
         <nav className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto pr-1 pb-4 text-sm" aria-label="Categories">
           <CategoryButton active={!category} onClick={() => setCategory("")} label="All icons" count={total} />
+          <CategoryButton active={category === ":favorites"} onClick={() => setCategory(":favorites")} label="★ Favorites" count={favorites.length} />
+          <CategoryButton active={category === ":recent"} onClick={() => setCategory(":recent")} label="Recently viewed" count={recent.length} />
+          {sharedSet.length > 0 && (
+            <CategoryButton active={category === ":set"} onClick={() => setCategory(":set")} label="Shared collection" count={sharedSet.length} />
+          )}
           <div className="my-2 h-px bg-line" />
           {categories.map((c) => (
             <CategoryButton
@@ -242,6 +280,9 @@ export function IconBrowser({ total, styles, categories }: Props) {
                 aria-label="Category"
               >
                 <option value="">All categories</option>
+                <option value=":favorites">★ Favorites ({favorites.length})</option>
+                <option value=":recent">Recently viewed ({recent.length})</option>
+                {sharedSet.length > 0 && <option value=":set">Shared collection ({sharedSet.length})</option>}
                 {categories.map((c) => (
                   <option key={c.name} value={c.name}>
                     {categoryLabel(c.name)} ({c.count})
@@ -300,6 +341,24 @@ export function IconBrowser({ total, styles, categories }: Props) {
 
         {!rows ? (
           <SkeletonGrid />
+        ) : savedList && savedList.length === 0 ? (
+          <div className="anim-rise-in flex flex-col items-center py-24 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface text-muted">
+              <StarIcon className="h-6 w-6" />
+            </span>
+            <p className="mt-4 font-medium">{category === ":favorites" ? "No favorites yet" : "Nothing viewed yet"}</p>
+            <p className="mt-1 max-w-sm text-sm text-muted">
+              {category === ":favorites"
+                ? "Open an icon and press Save. Favorites stay in this browser, and you can share them as a link."
+                : "Icons you open show up here."}
+            </p>
+            <button
+              onClick={() => setCategory("")}
+              className="press mt-5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
+            >
+              Browse all icons
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
           <div className="anim-rise-in flex flex-col items-center py-24 text-center">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface text-muted">
@@ -307,7 +366,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
             </span>
             <p className="mt-4 font-medium">No icons match &ldquo;{query}&rdquo;</p>
             <p className="mt-1 text-sm text-muted">
-              Try another word{category ? `, or search all categories instead of ${categoryLabel(category)}` : ""}.
+              Try another word{category ? `, or search all icons instead of ${savedList ? SAVED_LABELS[category] : categoryLabel(category)}` : ""}.
             </p>
             <button
               onClick={clearFilters}
@@ -318,11 +377,41 @@ export function IconBrowser({ total, styles, categories }: Props) {
           </div>
         ) : (
           <>
-            <p className="pt-4 text-sm text-muted">
-              <span className="font-medium text-foreground tabular-nums">{filtered.length.toLocaleString("en")}</span> icons
-              {category && <> in {categoryLabel(category)}</>}
-              {deferredQuery && <> for &ldquo;{deferredQuery}&rdquo;</>}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-sm text-muted">
+              <p>
+                <span className="font-medium text-foreground tabular-nums">{filtered.length.toLocaleString("en")}</span> icons
+                {category && <> in {savedList ? SAVED_LABELS[category] : categoryLabel(category)}</>}
+                {deferredQuery && <> for &ldquo;{deferredQuery}&rdquo;</>}
+              </p>
+              {category === ":favorites" && (
+                <button
+                  onClick={async () => {
+                    const url = `${window.location.origin}/?set=${favorites.join(",")}`;
+                    if (await copyText(url)) toast("Share link copied");
+                  }}
+                  className="press ml-auto font-medium text-accent underline-offset-2 hover:underline"
+                >
+                  Copy share link
+                </button>
+              )}
+              {category === ":set" && (
+                <button
+                  onClick={() => {
+                    const known = sharedSet.filter((n) => rowsByName.has(n));
+                    addFavorites(known);
+                    toast(`Saved ${known.length} icons to favorites`);
+                  }}
+                  className="press ml-auto font-medium text-accent underline-offset-2 hover:underline"
+                >
+                  Save all to favorites
+                </button>
+              )}
+              {category === ":recent" && (
+                <button onClick={clearRecent} className="press ml-auto underline-offset-2 hover:text-foreground hover:underline">
+                  Clear
+                </button>
+              )}
+            </div>
             <ul
               key={filterKey}
               className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2 py-4"
@@ -454,6 +543,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
           }}
           onPrev={neighbour(-1)}
           onNext={neighbour(1)}
+          otherStyles={otherStyles}
           onClose={() => setSelected(null)}
         />
       )}
@@ -508,6 +598,7 @@ function IconDialog({
   onPrev,
   onNext,
   onClose,
+  otherStyles,
 }: {
   row: IconRow;
   style: string;
@@ -518,6 +609,8 @@ function IconDialog({
   onPrev?: () => void;
   onNext?: () => void;
   onClose: () => void;
+  /** Other styles' SVGs (style -> name -> svg), loaded while the dialog is open. */
+  otherStyles: Record<string, Map<string, string>>;
 }) {
   const [name, category, svg, tags] = row;
 
@@ -627,7 +720,7 @@ function IconDialog({
           tags={tags}
           style={style}
           styles={styles}
-          getSvg={(s: string) => (s === style ? svg : undefined)}
+          getSvg={(s: string) => (s === style ? svg : otherStyles[s]?.get(name))}
           onStyle={onStyle}
           initialColor={color}
           onTag={onTag}

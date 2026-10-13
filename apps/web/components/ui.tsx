@@ -178,6 +178,11 @@ export const CopyIcon = ({ className }: SvgProps) => (
     <path d="M5 15V6a2 2 0 0 1 2-2h9" />
   </svg>
 );
+export const StarIcon = ({ className, filled }: SvgProps & { filled?: boolean }) => (
+  <svg {...base} fill={filled ? "currentColor" : "none"} className={className}>
+    <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
+  </svg>
+);
 export const Spinner = ({ className }: SvgProps) => (
   <svg {...base} className={`anim-spin ${className ?? ""}`}>
     <path d="M12 3a9 9 0 1 0 9 9" />
