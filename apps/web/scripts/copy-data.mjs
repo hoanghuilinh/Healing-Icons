@@ -25,4 +25,6 @@ for (const file of (await readdir(src)).filter((f) => f.endsWith('.json'))) {
 }
 
 await writeFile(path.join(webDir, 'lib/data-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+// Same map, published for other tools (the Figma plugin); see vercel.json for its CORS headers.
+await writeFile(path.join(webDir, 'public/data-manifest.json'), JSON.stringify(manifest) + '\n');
 console.log(`✔ Copied icon data to public/data (${Object.keys(manifest).length} files, content-hashed)`);

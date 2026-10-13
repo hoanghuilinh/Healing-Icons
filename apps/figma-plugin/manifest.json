@@ -1,0 +1,19 @@
+{
+  "name": "Healing Icons",
+  "id": "healing-icons",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma", "figjam", "slides"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["https://healing-icons.vercel.app"],
+    "reasoning": "Icon data (SVG files and metadata) is loaded from the Healing Icons website."
+  },
+  "menu": [
+    { "name": "Insert icons", "command": "insert" },
+    { "separator": true },
+    { "name": "Build library: style variants", "command": "build-variants" },
+    { "name": "Build library: a page per style", "command": "build-pages" }
+  ]
+}
