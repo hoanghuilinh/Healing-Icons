@@ -29,6 +29,9 @@
 ## Đang làm dở
 - Website: https://healing-icons.vercel.app (admin: /admin). npm: healing-icons.
 - Đã xong: tag tìm kiếm (web + admin + icons.json trong gói), Trusted Publishing cho npm (không còn npm token), 2FA tài khoản npm.
-- healing-icons@0.3.0 (có tag) đã lên npm qua Trusted Publishing. npm thường mất 10–20 phút mới hiện bản mới sau khi Release.
-- npm Publishing access: chỉ cho 2FA + Trusted Publishing (không token). Phát hành: GitHub Actions → Release.
-- Ý tưởng tiếp theo: hỗ trợ Vue, tải nhiều icon thành zip, tên miền riêng.
+- 13/10/2026: Vue 3 (`healing-icons/vue`, `healing-icons/vue/<style>`, build ra `dist/vue/`), phát hành healing-icons@0.4.0. Web: chọn nhiều icon → tải ZIP; tab React/Vue trong dialog; URL chia sẻ được (`?q=&style=&category=&icon=`); ảnh Open Graph (`app/opengraph-image.tsx`); phím `/` để tìm; login sai chờ 1s.
+- Release giờ tạo annotated tag (git tag -a) nên tag vX.Y.Z được push. Đã bổ sung tag v0.2.0, v0.3.0.
+- npm thường mất 10–20 phút mới hiện bản mới sau khi Release. Web nhắc tới tính năng gói mới thì chỉ push sau khi npm đã có bản đó.
+- npm Publishing access: chỉ cho 2FA + Trusted Publishing (không token). Phát hành: GitHub Actions → Release (hoặc `gh workflow run release.yml -f bump=minor`).
+- `npm audit` báo 5 lỗi high: đều là `braces` trong eslint-config-next (chỉ dev, chưa có bản vá). Không chạy `npm audit fix --force` (hạ eslint-config-next xuống 14).
+- Ý tưởng tiếp theo: tên miền riêng; ZIP nhiều style cùng lúc; Svelte/Angular nếu có người cần.
