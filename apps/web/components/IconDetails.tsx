@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CheckIcon, CopyIcon, DownloadIcon, Segmented, StarIcon, copyText, toast } from "@/components/ui";
-import { componentName, importPath, PACKAGES } from "@/lib/packages";
+import { FRAMEWORKS, type Framework } from "@/lib/packages";
+import { iconSnippet } from "@/lib/snippets";
 import { cssMask, customizeSvg, hasStroke, isDuo, svgDataUri, svgToPng } from "@/lib/svg-tools";
 import { titleCase } from "@/lib/labels";
 import { useT } from "@/components/I18nProvider";
@@ -11,8 +12,6 @@ import { addRecent, toggleFavorite, useSavedIcons } from "@/lib/saved-icons";
 
 const PREVIEW_SIZES = [16, 24, 32, 48];
 const EXPORT_SIZES = [16, 24, 32, 48, 64, 128, 256, 512];
-
-type Framework = "react" | "vue" | "svg";
 
 export type IconDetailsProps = {
   name: string;
@@ -59,7 +58,6 @@ function useCopied() {
 /** Preview, customization, code and export actions for one icon. Used by the dialog and the icon page. */
 export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initialColor = "", onTag, tagHref }: IconDetailsProps) {
   const svg = getSvg(style) ?? "";
-  const component = componentName(name);
   const [framework, setFramework] = useState<Framework>("react");
   const [color, setColor] = useState(initialColor);
   const [secondaryColor, setSecondaryColor] = useState("");
@@ -86,24 +84,20 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
   const withSize = (s: number) => custom.replace("<svg ", `<svg width="${s}" height="${s}" `);
 
   // Code snippet reflects the customization.
-  const props: string[] = [];
-  const vue = framework === "vue";
-  if (color) props.push(`color="${color}"`);
-  if (duo && secondaryColor) props.push(vue ? `secondary-color="${secondaryColor}"` : `secondaryColor="${secondaryColor}"`);
-  if (stroked && strokeWidth != null) props.push(vue ? `:stroke-width="${strokeWidth}"` : `strokeWidth={${strokeWidth}}`);
-  const tag = `<${component}${props.length ? " " + props.join(" ") : ""} />`;
-  const importLine = framework === "svg" ? "" : `import { ${component} } from "${importPath(framework, style)}";`;
-  const snippet =
-    framework === "svg"
-      ? `// any bundler\nimport url from "${PACKAGES.svg}/svg/${style}/${name}.svg";\n\n<img src={url} alt="" />`
-      : `${importLine}\n\n${tag}`;
+  const { importLine, tag, code: snippet, jsx } = iconSnippet(framework, {
+    name,
+    style,
+    color: color || undefined,
+    secondaryColor: duo && secondaryColor ? secondaryColor : undefined,
+    strokeWidth: stroked && strokeWidth != null ? strokeWidth : undefined,
+  });
 
   const fileBase = `${name}${style === styles[0] ? "" : `-${style}`}`;
   const actions = [
     { key: "svg", label: t("copySvg"), icon: CopyIcon, run: () => copy("svg", custom, t("svgCopied")) },
     framework === "svg"
       ? { key: "uri", label: t("copyDataUri"), icon: CopyIcon, run: () => copy("uri", svgDataUri(custom), t("dataUriCopied")) }
-      : { key: "code", label: vue ? t("copyTag") : t("copyJsx"), icon: CopyIcon, run: () => copy("code", tag, vue ? t("tagCopied") : t("jsxCopied")) },
+      : { key: "code", label: jsx ? t("copyJsx") : t("copyTag"), icon: CopyIcon, run: () => copy("code", tag, jsx ? t("jsxCopied") : t("tagCopied")) },
     {
       key: "dl",
       label: "SVG",
@@ -260,18 +254,17 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
         </div>
       )}
 
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <Segmented
-          size="sm"
-          label={t("framework")}
-          value={framework}
-          onChange={setFramework}
-          options={[
-            { value: "react", label: "React" },
-            { value: "vue", label: "Vue" },
-            { value: "svg", label: "SVG" },
-          ]}
-        />
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        {/* Scrolls sideways on narrow screens instead of squeezing the labels. */}
+        <div className="-mx-1 max-w-full overflow-x-auto px-1 py-0.5">
+          <Segmented
+            size="sm"
+            label={t("framework")}
+            value={framework}
+            onChange={setFramework}
+            options={FRAMEWORKS.map((f) => ({ value: f.id, label: <span title={f.label}>{f.short}</span> }))}
+          />
+        </div>
         {framework !== "svg" && (
           <button
             onClick={() => copy("import", importLine, t("importCopied"))}

@@ -7,11 +7,14 @@ import { loadStyle, useIconData, type IconRow } from "@/lib/useIconData";
 import { addFavorites, clearRecent, useSavedIcons } from "@/lib/saved-icons";
 import { createZip } from "@/lib/zip";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createSprite } from "healing-icons/sprite";
 import { IconDetails } from "@/components/IconDetails";
 import { CheckIcon, ChevronIcon, CloseIcon, DownloadIcon, SearchIcon, Segmented, Spinner, StarIcon, copyText, toast } from "@/components/ui";
 import { componentName, PACKAGES } from "@/lib/packages";
 import { CommandPalette, type Command } from "@/components/CommandPalette";
 import { useT } from "@/components/I18nProvider";
+import { docsPath } from "@/lib/i18n";
 
 const PKG = "healing-icons";
 const PAGE = 240;
@@ -44,6 +47,7 @@ export function IconBrowser({ total, styles, categories }: Props) {
   const deferredQuery = useDeferredValue(query);
   const rows = useIconData(style);
   const { t, lang } = useT();
+  const router = useRouter();
   const whereLabel = (c: string) => (c in SAVED_LABEL_KEYS ? t(SAVED_LABEL_KEYS[c as keyof typeof SAVED_LABEL_KEYS]) : categoryLabel(c));
 
   // Saved lists (this browser) and a shared collection from ?set=a,b,c.
@@ -160,6 +164,27 @@ export function IconBrowser({ total, styles, categories }: Props) {
     }
   };
 
+  // SVG sprite of the picked icons: <symbol id="<name>"> for one style, id="<style>-<name>" for several.
+  const downloadSprite = async () => {
+    const chosen = styles.filter((s) => chosenStyles.includes(s));
+    if (!chosen.length) return;
+    setZipState("busy");
+    try {
+      const data = await Promise.all(chosen.map(loadStyle));
+      const single = chosen.length === 1;
+      const entries = chosen.flatMap((s, i) =>
+        data[i].filter(([name]) => picked.has(name)).map(([name, , svg]): [string, string] => [single ? name : `${s}-${name}`, svg]),
+      );
+      if (entries.length) {
+        saveBlob(single ? `${PKG}-${chosen[0]}-sprite.svg` : `${PKG}-sprite.svg`, new Blob([createSprite(entries)], { type: "image/svg+xml" }));
+        toast(t("downloadedSprite", { n: entries.length }));
+      }
+      setZipState("idle");
+    } catch {
+      setZipState("error");
+    }
+  };
+
   // Shareable URLs: ?q=&style=&category=&icon=. The page is prerendered, so the URL is read after mount.
   const [urlLoaded, setUrlLoaded] = useState(false);
   useEffect(() => {
@@ -248,8 +273,9 @@ export function IconBrowser({ total, styles, categories }: Props) {
         },
       },
       { id: "usage", label: t("cmdUsage"), run: () => document.getElementById("usage")?.scrollIntoView({ behavior: "smooth" }) },
+      { id: "docs", label: t("cmdDocs"), run: () => router.push(docsPath(lang)) },
     ],
-    [favorites.length, recent.length, styles, t],
+    [favorites.length, recent.length, styles, t, router, lang],
   );
 
   const clearFilters = () => {
@@ -548,9 +574,19 @@ export function IconBrowser({ total, styles, categories }: Props) {
               </button>
             )}
             <button
+              onClick={downloadSprite}
+              disabled={picked.size === 0 || chosenStyles.length === 0 || zipState === "busy"}
+              title={t("downloadSpriteLabel")}
+              aria-label={t("downloadSpriteLabel")}
+              className="press ml-auto flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm font-medium hover:border-accent hover:text-accent disabled:opacity-40"
+            >
+              <DownloadIcon className="h-4 w-4" />
+              {t("downloadSprite")}
+            </button>
+            <button
               onClick={downloadZip}
               disabled={picked.size === 0 || chosenStyles.length === 0 || zipState === "busy"}
-              className="press ml-auto flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent shadow-sm hover:bg-accent-strong disabled:opacity-40"
+              className="press flex h-9 items-center gap-2 rounded-lg bg-accent px-4 text-sm font-medium text-on-accent shadow-sm hover:bg-accent-strong disabled:opacity-40"
             >
               {zipState === "busy" ? <Spinner className="h-4 w-4" /> : <DownloadIcon className="h-4 w-4" />}
               {zipState === "busy" ? t("preparing") : t("downloadZip")}

@@ -5,6 +5,20 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+## 0.7.0 - 2026-10-13
+
+- **New package `@healing-icons/svelte`**: Svelte 5 components with the same props, single-icon imports
+  (`@healing-icons/svelte/fill/HeartIcon`), `IconName` and `DynamicIcon`.
+- **New package `@healing-icons/elements`**: a `<healing-icon name="heart" variant="fill">` web component for any
+  framework or plain HTML. Import the icons you use, or load `dist/lazy.js` from a CDN to fetch icons on demand.
+- **New package `@healing-icons/angular`**: standalone `<healing-icon [icon]="HeartIcon">` component (Angular 17+,
+  server rendering supported), tree-shakable icon data per style, and `<healing-dynamic-icon name="…">`.
+- **New package `@healing-icons/react-native`**: the React components rendered with `react-native-svg`
+  (same props; `title` becomes the accessibility label).
+- **Sprites**: `npx healing-icons sprite heart star --style fill --out icons.svg` builds an SVG sprite with the
+  icons you pick (`--all` for a whole style); `createSprite()` from `healing-icons/sprite` does the same in code.
+- README: using the SVG files from a CDN (jsDelivr / unpkg), including recoloring with a CSS mask.
+
 ## 0.6.0 - 2026-10-13
 
 - **Breaking: components moved to their own packages** so you only download what you use

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Healing Icons",
     short_name: "Healing Icons",
-    description: "3,500+ free SVG icons in 4 styles. Search, copy SVG, or install them as React or Vue components.",
+    description: "3,500+ free SVG icons in 4 styles. Search, copy SVG, or use them in React, Vue, Svelte, Angular, React Native or as a web component.",
     start_url: "/",
     scope: "/",
     display: "standalone",

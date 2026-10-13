@@ -51,6 +51,32 @@ test("select icons and download a ZIP", async ({ page }) => {
   expect(first.subarray(0, 4).toString("hex")).toBe("504b0304");
 });
 
+test("select icons and download a sprite", async ({ page }) => {
+  await page.getByRole("button", { name: "Select" }).click();
+  await cell(page, "abstract-dots").click();
+  await cell(page, "accessibility").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download an SVG sprite of the selected icons" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("healing-icons-outline-sprite.svg");
+  const stream = await file.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(chunk as Buffer);
+  const sprite = Buffer.concat(chunks).toString("utf8");
+  expect(sprite).toContain('<symbol id="abstract-dots"');
+  expect(sprite).toContain('<symbol id="accessibility"');
+});
+
+test("icon dialog shows code for each framework", async ({ page }) => {
+  await cell(page, "accessibility").click();
+  const dialog = page.getByRole("dialog");
+  const frameworks = dialog.getByRole("radiogroup", { name: "Framework" });
+  await frameworks.getByRole("radio", { name: "Svelte" }).click();
+  await expect(dialog.locator("pre")).toContainText('import AccessibilityIcon from "@healing-icons/svelte/outline/AccessibilityIcon"');
+  await frameworks.getByRole("radio", { name: "HTML" }).click();
+  await expect(dialog.locator("pre")).toContainText('<healing-icon name="accessibility"></healing-icon>');
+});
+
 test("command palette opens an icon", async ({ page }) => {
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: "Search icons or commands" }).fill("heart");
@@ -90,6 +116,19 @@ test("Vietnamese page @mobile", async ({ page }) => {
   await expect(page.getByRole("searchbox", { name: "Tìm icon" })).toBeVisible();
 });
 
+test("docs: table of contents, copy code, language switch @mobile", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { level: 1, name: "Documentation" })).toBeVisible();
+  // code blocks and tables scroll inside themselves; the page never scrolls sideways
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: "Angular" }).click();
+  await expect(page).toHaveURL(/#angular$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Angular" })).toBeInViewport();
+  await page.getByRole("banner").getByRole("link", { name: "Tiếng Việt" }).click();
+  await expect(page).toHaveURL(/\/vi\/docs$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Tài liệu" })).toBeVisible();
+});
+
 test("icon page renders and links back @mobile", async ({ page }) => {
   await page.goto("/icons/heart");
   await expect(page.getByRole("heading", { level: 1, name: "heart" })).toBeVisible();
@@ -109,4 +148,11 @@ test("works offline after the first visit (service worker)", async ({ page, cont
   await expect(grid(page).locator("a").first()).toBeVisible();
   await page.getByRole("searchbox", { name: "Search icons" }).fill("heart");
   await expect(grid(page).locator("a").first()).toHaveAttribute("title", "heart");
+});
+
+test("showcase renders real icons @mobile", async ({ page }) => {
+  await page.goto("/showcase");
+  await expect(page.getByRole("heading", { level: 1, name: "Showcase" })).toBeVisible();
+  expect(await page.locator("figure svg").count()).toBeGreaterThan(30);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

@@ -1,0 +1,68 @@
+{
+  "name": "healing-icons-vscode",
+  "displayName": "Healing Icons",
+  "description": "Search 3,500+ icons in 4 styles and insert them as React, Vue, Svelte, Angular, React Native, web component or SVG code.",
+  "version": "0.1.0",
+  "publisher": "hoanghuilinh",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "homepage": "https://healing-icons.vercel.app/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hoanghuilinh/Healing-Icons.git",
+    "directory": "apps/vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["Snippets", "Other"],
+  "keywords": ["icons", "svg", "react", "vue", "svelte", "angular"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:typescriptreact",
+    "onLanguage:javascriptreact",
+    "onLanguage:vue",
+    "onLanguage:svelte",
+    "onLanguage:html"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "healingIcons.insert", "title": "Insert Icon", "category": "Healing Icons" },
+      { "command": "healingIcons.copySvg", "title": "Copy Icon SVG", "category": "Healing Icons" }
+    ],
+    "keybindings": [
+      { "command": "healingIcons.insert", "key": "ctrl+alt+i", "mac": "cmd+alt+i", "when": "editorTextFocus" }
+    ],
+    "configuration": {
+      "title": "Healing Icons",
+      "properties": {
+        "healingIcons.defaultStyle": {
+          "type": "string",
+          "enum": ["outline", "outline-duo", "fill", "glyph-duo"],
+          "default": "outline",
+          "description": "Style the icon picker starts with."
+        },
+        "healingIcons.framework": {
+          "type": "string",
+          "enum": ["auto", "react", "react-native", "vue", "svelte", "angular", "elements", "svg"],
+          "enumDescriptions": [
+            "From the file type and project (React Native and Angular are detected from the workspace)",
+            "React components (@healing-icons/react)",
+            "React Native components (@healing-icons/react-native)",
+            "Vue components (@healing-icons/vue)",
+            "Svelte components (@healing-icons/svelte)",
+            "Angular <healing-icon [icon]> (@healing-icons/angular)",
+            "<healing-icon> web component (@healing-icons/elements)",
+            "Plain SVG markup"
+          ],
+          "default": "auto",
+          "description": "What Insert Icon writes."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "package": "npx --yes @vscode/vsce@3 package --no-dependencies"
+  }
+}

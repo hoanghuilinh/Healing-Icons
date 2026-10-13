@@ -7,7 +7,7 @@ Thư viện icon gồm 3 phần:
 | Phần | Vị trí | Mô tả |
 | --- | --- | --- |
 | Icon gốc | `icons/<style>/<category>/<name>.svg` | Nguồn duy nhất. 4 style: outline, outline-duo, fill, glyph-duo |
-| Gói npm | `packages/healing-icons` | Build ra React + Vue components + SVG tối ưu, publish lên npm |
+| Gói npm | `packages/healing-icons` + `packages/<khung>` | `healing-icons` (SVG, metadata, CLI sprite) + `@healing-icons/react`, `vue`, `svelte`, `angular`, `react-native`, `elements`; build script nằm trong `packages/healing-icons` |
 | Website | `apps/web` | `/` thư viện cho mọi người tìm kiếm, `/admin` quản lý (thêm/xóa icon) |
 
 ## Chạy local

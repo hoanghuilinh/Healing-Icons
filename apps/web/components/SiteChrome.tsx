@@ -3,20 +3,23 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { I18nProvider } from "@/components/I18nProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { getT, homePath, type Lang } from "@/lib/i18n";
+import { docsPath, getT, homePath, type Lang } from "@/lib/i18n";
 
 export const NAV_LINK =
   "relative py-1 transition-colors hover:text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100";
 
-/** Full-bleed brand glow + centered container shared by every public page. */
-export function PageShell({ children, lang = "en" }: { children: ReactNode; lang?: Lang }) {
+/**
+ * Full-bleed brand glow + centered container shared by every public page.
+ * `alternate`: this page in the other language (default: its home page).
+ */
+export function PageShell({ children, lang = "en", alternate }: { children: ReactNode; lang?: Lang; alternate?: string }) {
   return (
     <I18nProvider lang={lang}>
       <div lang={lang} className="relative isolate w-full">
         {/* Outside the max-width container so it spans wide screens. */}
         <div aria-hidden className="hero-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px]" />
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-          <SiteHeader lang={lang} />
+          <SiteHeader lang={lang} alternate={alternate} />
           {children}
           <SiteFooter lang={lang} />
         </div>
@@ -25,7 +28,7 @@ export function PageShell({ children, lang = "en" }: { children: ReactNode; lang
   );
 }
 
-export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
+export function SiteHeader({ lang = "en", alternate }: { lang?: Lang; alternate?: string }) {
   const t = getT(lang);
   const other: Lang = lang === "vi" ? "en" : "vi";
   return (
@@ -44,8 +47,8 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
         <span className="hidden min-[400px]:inline">Healing Icons</span>
       </Link>
       <nav className="flex items-center gap-4 text-sm text-muted sm:gap-5">
-        <Link href={`${homePath(lang)}#usage`} className={NAV_LINK}>
-          {t("usage")}
+        <Link href={docsPath(lang)} className={NAV_LINK}>
+          {t("docs")}
         </Link>
         <Link href={lang === "vi" ? "/vi/whats-new" : "/whats-new"} className={`${NAV_LINK} hidden sm:inline`}>
           {t("whatsNew")}
@@ -53,7 +56,7 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
         <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
           npm
         </a>
-        <Link href={homePath(other)} hrefLang={other} lang={other} className={NAV_LINK} title={t("switchLangLabel")}>
+        <Link href={alternate ?? homePath(other)} hrefLang={other} lang={other} className={NAV_LINK} title={t("switchLangLabel")}>
           {t("switchLang")}
         </Link>
         <ThemeToggle />
@@ -70,6 +73,12 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
       <span className="flex gap-5">
         <Link href={homePath(lang)} className={NAV_LINK}>
           {t("allIconsLink")}
+        </Link>
+        <Link href={docsPath(lang)} className={NAV_LINK}>
+          {t("docs")}
+        </Link>
+        <Link href={lang === "vi" ? "/vi/showcase" : "/showcase"} className={NAV_LINK}>
+          {t("showcase")}
         </Link>
         <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
           npm
