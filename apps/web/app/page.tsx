@@ -66,9 +66,6 @@ export default function Home() {
             <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
               npm
             </a>
-            <a href="https://github.com/hoanghuilinh/Healing-Icons" className={NAV_LINK}>
-              GitHub
-            </a>
           </nav>
         </header>
 
@@ -133,9 +130,6 @@ export default function Home() {
           <span className="flex gap-5">
             <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
               npm
-            </a>
-            <a href="https://github.com/hoanghuilinh/Healing-Icons" className={NAV_LINK}>
-              GitHub
             </a>
           </span>
         </footer>

@@ -20,7 +20,7 @@
   <a href="https://healing-icons.vercel.app"><b>Browse all icons →</b></a>
 </p>
 
-- [Install](#install) · [React](#react) · [Vue 3](#vue-3) · [Plain SVG](#plain-svg) · [Changelog](./CHANGELOG.md) · [License](#license)
+- [Install](#install) · [React](#react) · [Vue 3](#vue-3) · [Plain SVG](#plain-svg) · [Changelog](https://unpkg.com/healing-icons/CHANGELOG.md) · [License](#license)
 
 ## Install
 
@@ -134,4 +134,4 @@ import heartUrl from "healing-icons/svg/outline/heart.svg";
 
 ## License
 
-[MIT](./LICENSE) © Hoang Huy Linh. Free for personal and commercial use.
+[MIT](https://unpkg.com/healing-icons/LICENSE) © Hoang Huy Linh. Free for personal and commercial use.
