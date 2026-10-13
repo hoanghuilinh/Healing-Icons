@@ -13,6 +13,7 @@
 
 ## Lưu ý kỹ thuật
 - `apps/web` dùng Next.js 16 (Cache Components bật). Đọc `node_modules/next/dist/docs/` trước khi sửa code Next.
+- Dev server đôi khi giữ CSS cũ (cache Turbopack + loader Tailwind): sửa `globals.css` mà không thấy đổi thì dừng dev, xóa `apps/web/.next/dev`, chạy lại. Build production không bị.
 - `packages/healing-icons/scripts/build.mjs` sinh `dist/`, `svg/`, `icons.json` (không commit các file này).
 - Web đọc dữ liệu icon từ `healing-icons/icons.json`, nên phải build package trước.
 - Tag tìm kiếm ở `icons/tags.json` (dùng chung mọi style); admin sửa được.

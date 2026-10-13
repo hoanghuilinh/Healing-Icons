@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const NAV_LINK =
   "relative py-1 transition-colors hover:text-foreground after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100";
@@ -36,13 +37,14 @@ export function SiteHeader() {
         />
         Healing Icons
       </Link>
-      <nav className="flex gap-5 text-sm text-muted">
+      <nav className="flex items-center gap-5 text-sm text-muted">
         <Link href="/#usage" className={NAV_LINK}>
           Usage
         </Link>
         <a href="https://www.npmjs.com/package/healing-icons" className={NAV_LINK}>
           npm
         </a>
+        <ThemeToggle />
       </nav>
     </header>
   );
