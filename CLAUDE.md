@@ -35,5 +35,6 @@
 - npm thường mất 10–20 phút mới hiện bản mới sau khi Release. Web nhắc tới tính năng gói mới thì chỉ push sau khi npm đã có bản đó.
 - npm Publishing access: chỉ cho 2FA + Trusted Publishing (không token). Phát hành: GitHub Actions → Release (hoặc `gh workflow run release.yml -f bump=minor`).
 - `npm audit` báo 5 lỗi high: đều là `braces` trong eslint-config-next (chỉ dev, chưa có bản vá). Không chạy `npm audit fix --force` (hạ eslint-config-next xuống 14).
+- Web UI/animation: thành phần dùng chung ở `components/ui.tsx` (Segmented có pill trượt, `toast()`, `copyText()`, icon nhỏ); keyframes + class `anim-*`, `icon-card`, `press`, `skeleton` trong `globals.css` (tôn trọng prefers-reduced-motion). Dialog: ←/→ chuyển icon, xem trước 16–48px. Tên danh mục hiển thị qua `categoryLabel()` ("AR & VR"). Hero có dải icon trôi (`IconMarquee`).
 - Web: ZIP chọn được nhiều style (chip "Styles" trong thanh chọn; nhiều style → healing-icons/<style>/<name>.svg).
-- Ý tưởng tiếp theo: tên miền riêng; Svelte/Angular nếu có người cần.
+- Ý tưởng tiếp theo: Svelte/Angular nếu có người cần. (Tên miền riêng: chưa làm, không đề xuất.)
