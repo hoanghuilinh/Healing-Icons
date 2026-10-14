@@ -5,6 +5,8 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+## 0.8.0 - 2026-10-14
+
 - **Search from the terminal**: `npx healing-icons search shopping cart` (synonyms, small typos, Vietnamese, old
   names; `--style`, `--limit`, `--json` for scripts and AI assistants). The same ranking is exported as
   `rankIcons()` from `healing-icons/search`, and the website now uses it too.

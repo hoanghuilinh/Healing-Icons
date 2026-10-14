@@ -1,6 +1,6 @@
 {
   "name": "@healing-icons/elements",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Healing Icons: 3,500+ icons in 4 styles as a <healing-icon> web component. Works with any framework or none, from npm or a CDN",
   "license": "MIT",
   "homepage": "https://healing-icons.vercel.app",
