@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SearchIcon } from "@/components/ui";
 import { rankIcons } from "@/lib/search";
-import type { IconRow } from "@/lib/useIconData";
+import { searchable, type IconRow } from "@/lib/useIconData";
 import { useT } from "@/components/I18nProvider";
 
 export type Command = { id: string; label: string; hint?: string; run: () => void };
@@ -69,7 +69,7 @@ export function CommandPalette({
     const cmds = commands
       .filter((c) => !q || c.label.toLowerCase().includes(q))
       .map((command) => ({ kind: "command" as const, command }));
-    const icons = q && rows ? rankIcons(rows, q, ([name, category, , tags]) => ({ name, category, tags })).slice(0, MAX_ICONS) : [];
+    const icons = q && rows ? rankIcons(rows, q, searchable).slice(0, MAX_ICONS) : [];
     return [...icons.map((row) => ({ kind: "icon" as const, row })), ...cmds];
   }, [query, rows, commands]);
 

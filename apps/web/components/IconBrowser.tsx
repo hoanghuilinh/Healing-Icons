@@ -1,9 +1,9 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import { rankIcons } from "@/lib/search";
+import { rankIcons, searchTerms } from "@/lib/search";
 import { categoryLabel, titleCase } from "@/lib/labels";
-import { loadStyle, useIconData, type IconRow } from "@/lib/useIconData";
+import { loadStyle, searchable, useIconData, type IconRow } from "@/lib/useIconData";
 import { addFavorites, clearRecent, useSavedIcons } from "@/lib/saved-icons";
 import { createZip } from "@/lib/zip";
 import Link from "next/link";
@@ -18,7 +18,9 @@ import { docsPath } from "@/lib/i18n";
 
 const PKG = "healing-icons";
 const PAGE = 240;
-const SAVED_LABEL_KEYS = { ":favorites": "inFavorites", ":recent": "inRecent", ":set": "inShared" } as const;
+/** Offered when a search finds nothing. */
+const POPULAR = ["arrow", "user", "home", "settings", "heart", "search", "calendar", "chart"];
+const SAVED_LABEL_KEYS ={ ":favorites": "inFavorites", ":recent": "inRecent", ":set": "inShared" } as const;
 
 type Props = {
   total: number;
@@ -66,8 +68,22 @@ export function IconBrowser({ total, styles, categories }: Props) {
       : category
         ? rows.filter((r) => r[1] === category)
         : rows;
-    return rankIcons(inCategory, deferredQuery, ([name, cat, , tags]) => ({ name, category: cat, tags }));
+    return rankIcons(inCategory, deferredQuery, searchable);
   }, [rows, rowsByName, savedList, category, deferredQuery]);
+
+  // Matches the category filter hides, so a search never dead-ends inside one category.
+  const elsewhere = useMemo(() => {
+    if (!rows || !category || savedList || !searchTerms(deferredQuery).length) return [];
+    const shown = new Set(filtered.map((r) => r[0]));
+    return rankIcons(rows, deferredQuery, searchable).filter((r) => !shown.has(r[0]));
+  }, [rows, category, savedList, deferredQuery, filtered]);
+
+  // Nothing at all: suggest each word of a multi-word search on its own, with its count.
+  const wordHints = useMemo(() => {
+    const terms = searchTerms(deferredQuery);
+    if (!rows || filtered.length || elsewhere.length || terms.length < 2) return [];
+    return terms.map((term) => ({ term, n: rankIcons(rows, term, searchable).length })).filter((h) => h.n > 0);
+  }, [rows, filtered.length, elsewhere.length, deferredQuery]);
 
   // Render in pages; reset to the first page whenever the filters change.
   const filterKey = `${style}|${category}|${deferredQuery}|${savedList?.length ?? ""}`;
@@ -447,12 +463,40 @@ export function IconBrowser({ total, styles, categories }: Props) {
             <p className="mt-1 text-sm text-muted">
               {category ? t("tryAnotherIn", { where: whereLabel(category) }) : t("tryAnother")}
             </p>
-            <button
-              onClick={clearFilters}
-              className="press mt-5 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
-            >
-              {t("clearFilters")}
-            </button>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {elsewhere.length > 0 && (
+                <button
+                  onClick={() => setCategory("")}
+                  className="press rounded-lg bg-accent px-3 py-1.5 text-sm font-medium text-on-accent hover:opacity-90"
+                >
+                  {t("showInAll", { n: elsewhere.length })}
+                </button>
+              )}
+              <button
+                onClick={clearFilters}
+                className="press rounded-lg border border-line bg-surface px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
+              >
+                {t("clearFilters")}
+              </button>
+            </div>
+            {!elsewhere.length && (
+              <div className="mt-6 flex max-w-md flex-wrap items-center justify-center gap-1.5 text-sm text-muted">
+                <span>{wordHints.length ? t("tryOneWord") : t("popularSearches")}</span>
+                {(wordHints.length ? wordHints : POPULAR.map((term) => ({ term, n: 0 }))).map(({ term, n }) => (
+                  <button
+                    key={term}
+                    onClick={() => {
+                      setQuery(term);
+                      setCategory("");
+                    }}
+                    className="press rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs hover:border-accent/50 hover:text-accent"
+                  >
+                    {term}
+                    {n > 0 && <span className="ml-1 tabular-nums opacity-70">{n}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <>
@@ -544,6 +588,29 @@ export function IconBrowser({ total, styles, categories }: Props) {
               })}
             </ul>
             {visibleCount < filtered.length && <div ref={sentinel} className="h-10" />}
+            {visibleCount >= filtered.length && elsewhere.length > 0 && (
+              <section className="anim-rise-in mb-4 rounded-xl border border-dashed border-line p-4" aria-label={t("elsewhereTitle", { n: elsewhere.length })}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-medium">{t("elsewhereTitle", { n: elsewhere.length })}</h2>
+                  <button onClick={() => setCategory("")} className="press text-sm font-medium text-accent underline-offset-2 hover:underline">
+                    {t("searchAllCategories")}
+                  </button>
+                </div>
+                <ul className="mt-3 flex flex-wrap gap-1.5" style={color ? { color } : undefined}>
+                  {elsewhere.slice(0, 12).map(([name, cat, svg]) => (
+                    <li key={name}>
+                      <button
+                        onClick={() => setSelected(name)}
+                        title={`${name} · ${categoryLabel(cat)}`}
+                        aria-label={`${name} (${categoryLabel(cat)})`}
+                        className="icon-card flex h-11 w-11 items-center justify-center rounded-lg border border-transparent bg-surface hover:border-line"
+                        dangerouslySetInnerHTML={{ __html: withSize(svg, 22) }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </>
         )}
         {selecting && <div className="h-36" />}

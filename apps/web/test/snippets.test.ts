@@ -62,3 +62,14 @@ test("install commands", () => {
   assert.equal(installCommand("react-native"), "npm install @healing-icons/react-native react-native-svg");
   assert.equal(installCommand("svg"), "npm install healing-icons");
 });
+
+test("animation: class + stylesheet import, a <link> on the CDN, nothing for React Native", () => {
+  const r = iconSnippet("react", { ...plain, animation: "spin" });
+  assert.equal(r.code, `import "@healing-icons/react/animations.css";\nimport { ArrowLeftIcon } from "@healing-icons/react/fill";\n\n<ArrowLeftIcon className="hi-spin" />`);
+  assert.equal(iconSnippet("vue", { ...plain, animation: "beat" }).tag, `<ArrowLeftIcon class="hi-beat" />`);
+  const cdn = iconSnippet("elements", { ...plain, animation: "beat", cdn: "0.7" });
+  assert.match(cdn.importLine, /^<link rel="stylesheet" href="https:\/\/cdn.jsdelivr.net\/npm\/@healing-icons\/elements@0.7\/dist\/animations.css">\n<script/);
+  assert.match(cdn.tag, /class="hi-beat"/);
+  assert.equal(iconSnippet("react-native", { ...plain, animation: "spin" }).code, iconSnippet("react-native", plain).code);
+  assert.match(iconSnippet("svg", { ...plain, animation: "fade", cdn: "0.7" }).code, /healing-icons@0.7\/dist\/animations.css">\n<img [^>]*class="hi-fade"/);
+});

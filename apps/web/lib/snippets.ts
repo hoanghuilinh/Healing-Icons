@@ -9,6 +9,8 @@ export type SnippetOptions = {
   strokeWidth?: number;
   /** Package version ("0.7"): Web Component and SVG snippets load from the CDN instead of npm. */
   cdn?: string;
+  /** Animation class from animations.css ("spin" -> class "hi-spin"). Ignored for React Native (no CSS). */
+  animation?: string;
 };
 
 export type Snippet = {
@@ -28,19 +30,33 @@ const CDN = "https://cdn.jsdelivr.net/npm";
 /** Frameworks that also work without a build step (plain HTML + CDN). */
 export const CDN_FRAMEWORKS: readonly Framework[] = ["elements", "svg"];
 
-export function iconSnippet(framework: Framework, { name, style, color, secondaryColor, strokeWidth, cdn }: SnippetOptions): Snippet {
+/** Animation classes in animations.css (shipped in every package). */
+export const ANIMATIONS = ["spin", "pulse", "beat", "fade", "bounce", "shake", "wiggle", "float"] as const;
+
+export function iconSnippet(
+  framework: Framework,
+  { name, style, color, secondaryColor, strokeWidth, cdn, animation }: SnippetOptions,
+): Snippet {
   const component = componentName(name);
   const pkg = PACKAGES[framework];
   const attrs = (pairs: [string, string | undefined][]) =>
     pairs.filter(([, v]) => v !== undefined).map(([k, v]) => ` ${k}=${v}`).join("");
   const q = (v: string | undefined) => (v === undefined ? undefined : `"${v}"`);
   const sw = strokeWidth === undefined ? undefined : String(strokeWidth);
+  const cls = animation && framework !== "react-native" ? `hi-${animation}` : undefined;
+  // The stylesheet the animation class needs, as an import or (CDN) a <link>.
+  const css = !cls
+    ? ""
+    : cdn
+      ? `<link rel="stylesheet" href="${CDN}/${pkg}@${cdn}/dist/animations.css">\n`
+      : `import "${pkg}/animations.css";\n`;
 
   switch (framework) {
     case "react":
     case "react-native": {
-      const importLine = `import { ${component} } from "${pkg}/${style}";`;
+      const importLine = `${css}import { ${component} } from "${pkg}/${style}";`;
       const tag = `<${component}${attrs([
+        ["className", q(cls)],
         ["color", q(color)],
         ["secondaryColor", q(secondaryColor)],
         ["strokeWidth", sw && `{${sw}}`],
@@ -48,8 +64,9 @@ export function iconSnippet(framework: Framework, { name, style, color, secondar
       return { importLine, tag, code: `${importLine}\n\n${tag}`, jsx: true };
     }
     case "vue": {
-      const importLine = `import { ${component} } from "${pkg}/${style}";`;
+      const importLine = `${css}import { ${component} } from "${pkg}/${style}";`;
       const tag = `<${component}${attrs([
+        ["class", q(cls)],
         ["color", q(color)],
         ["secondary-color", q(secondaryColor)],
         [":stroke-width", q(sw)],
@@ -57,17 +74,19 @@ export function iconSnippet(framework: Framework, { name, style, color, secondar
       return { importLine, tag, code: `<script setup>\n${importLine}\n</script>\n\n<template>\n  ${tag}\n</template>`, jsx: false };
     }
     case "svelte": {
-      const importLine = `import ${component} from "${pkg}/${style}/${component}";`;
+      const importLine = `${css}import ${component} from "${pkg}/${style}/${component}";`;
       const tag = `<${component}${attrs([
+        ["class", q(cls)],
         ["color", q(color)],
         ["secondaryColor", q(secondaryColor)],
         ["strokeWidth", sw && `{${sw}}`],
       ])} />`;
-      return { importLine, tag, code: `<script>\n  ${importLine}\n</script>\n\n${tag}`, jsx: false };
+      return { importLine, tag, code: `<script>\n  ${importLine.replace(/\n/g, "\n  ")}\n</script>\n\n${tag}`, jsx: false };
     }
     case "angular": {
-      const importLine = `import { HealingIcon } from "${pkg}";\nimport { ${component} } from "${pkg}/${style}";`;
+      const importLine = `${css}import { HealingIcon } from "${pkg}";\nimport { ${component} } from "${pkg}/${style}";`;
       const tag = `<healing-icon [icon]="${component}"${attrs([
+        ["class", q(cls)],
         ["color", q(color)],
         ["secondaryColor", q(secondaryColor)],
         ["[strokeWidth]", q(sw)],
@@ -81,10 +100,11 @@ export function iconSnippet(framework: Framework, { name, style, color, secondar
     }
     case "elements": {
       const importLine = cdn
-        ? `<script type="module" src="${CDN}/${pkg}@${cdn}/dist/lazy.js"></script>`
-        : `import "${pkg}";\nimport "${pkg}/${style}/${name}";`;
+        ? `${css}<script type="module" src="${CDN}/${pkg}@${cdn}/dist/lazy.js"></script>`
+        : `${css}import "${pkg}";\nimport "${pkg}/${style}/${name}";`;
       const tag = `<healing-icon name="${name}"${attrs([
         ["variant", style === DEFAULT_STYLE ? undefined : q(style)],
+        ["class", q(cls)],
         ["color", q(color)],
         ["secondary-color", q(secondaryColor)],
         ["stroke-width", q(sw)],
@@ -96,13 +116,13 @@ export function iconSnippet(framework: Framework, { name, style, color, secondar
         return {
           importLine: "",
           tag: "",
-          code: `<img src="${CDN}/${pkg}@${cdn}/svg/${style}/${name}.svg" width="24" height="24" alt="">`,
+          code: `${css}<img src="${CDN}/${pkg}@${cdn}/svg/${style}/${name}.svg"${cls ? ` class="${cls}"` : ""} width="24" height="24" alt="">`,
           jsx: false,
         };
       return {
         importLine: "",
         tag: "",
-        code: `// any bundler\nimport url from "${pkg}/svg/${style}/${name}.svg";\n\n<img src={url} alt="" />`,
+        code: `// any bundler\n${css}import url from "${pkg}/svg/${style}/${name}.svg";\n\n<img src={url}${cls ? ` className="${cls}"` : ""} alt="" />`,
         jsx: false,
       };
   }

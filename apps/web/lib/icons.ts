@@ -1,6 +1,6 @@
 import meta from "healing-icons/icons.json";
 
-export type IconMeta = { name: string; component: string; category: string; styles: string[] };
+export type IconMeta = { name: string; component: string; category: string; styles: string[]; aliases?: string[] };
 
 const STYLE_ORDER = ["outline", "outline-duo", "fill", "glyph-duo"];
 

@@ -38,6 +38,24 @@ export const TOOLS: Tool[] = [
     install: "code --install-extension hoanghuilinh.healing-icons-vscode",
   },
   {
+    // Installs from the GitHub repo (.claude-plugin/marketplace.json): goes live when the repo is public.
+    id: "claude-code",
+    name: "Claude Code",
+    icon: "terminal",
+    text: {
+      en: "Agent skills: `/healing-icons:suggest-icon` finds the right icon for an idea, `/healing-icons:add-icon` adds it to your code with the package you already use.",
+      vi: "Agent skill: `/healing-icons:suggest-icon` tìm icon hợp với một ý tưởng, `/healing-icons:add-icon` thêm icon vào code bằng gói bạn đang dùng.",
+    },
+    links: [
+      {
+        label: { en: "Plugin on GitHub", vi: "Plugin trên GitHub" },
+        url: "https://github.com/hoanghuilinh/Healing-Icons/tree/main/plugins/healing-icons",
+        live: false,
+      },
+    ],
+    install: "claude plugin marketplace add hoanghuilinh/Healing-Icons && claude plugin install healing-icons@healing-icons",
+  },
+  {
     id: "raycast",
     name: "Raycast",
     icon: "command",

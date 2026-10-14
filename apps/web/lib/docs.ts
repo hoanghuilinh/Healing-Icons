@@ -1,5 +1,6 @@
 // Content of /docs and /vi/docs. Prose is inline markdown (**bold**, `code`, [link](/path));
 // {n} is replaced by the icon count. Code is shared by both languages.
+import pkg from "healing-icons/package.json" with { type: "json" };
 import type { Framework } from "./packages.ts";
 
 export type Text = { en: string; vi: string };
@@ -22,6 +23,8 @@ const code = (title: string, source: string): Block => ({ kind: "code", title, c
 const install = (framework: Framework): Block => ({ kind: "install", framework });
 
 const CDN = "https://cdn.jsdelivr.net/npm";
+// CDN examples pin the current major.minor.
+const V = pkg.version.split(".").slice(0, 2).join(".");
 
 export const DOCS: Section[] = [
   {
@@ -241,13 +244,13 @@ import heartUrl from "healing-icons/svg/outline/heart.svg";
       code(
         "CDN",
         `
-<img src="${CDN}/healing-icons@0.7/svg/outline/heart.svg" width="24" height="24" alt="">
+<img src="${CDN}/healing-icons@${V}/svg/outline/heart.svg" width="24" height="24" alt="">
 
 <style>
   .icon-heart {
     width: 24px; height: 24px;
     background: currentColor;
-    mask: url(${CDN}/healing-icons@0.7/svg/outline/heart.svg) center / contain no-repeat;
+    mask: url(${CDN}/healing-icons@${V}/svg/outline/heart.svg) center / contain no-repeat;
   }
 </style>`,
       ),
@@ -323,6 +326,114 @@ function MenuItem({ icon, label }: { icon: IconName; label: string }) {
     ],
   },
   {
+    id: "defaults",
+    title: { en: "App-wide defaults", vi: "Mặc định cho cả app" },
+    blocks: [
+      p(
+        "Set `size`, `color`, `secondaryColor`, `strokeWidth` or `absoluteStrokeWidth` once for every icon; props on an icon still win. `variant` picks the default style of `DynamicIcon`, so a whole app can switch from outline to fill in one place.",
+        "Đặt `size`, `color`, `secondaryColor`, `strokeWidth` hoặc `absoluteStrokeWidth` một lần cho mọi icon; prop trên từng icon vẫn được ưu tiên. `variant` chọn kiểu mặc định cho `DynamicIcon`, nên cả app có thể đổi từ outline sang fill ở một chỗ.",
+      ),
+      code(
+        "React / React Native",
+        `
+import { HealingIconsProvider } from "@healing-icons/react";
+
+<HealingIconsProvider size={20} strokeWidth={1.75} variant="fill">
+  <App />
+</HealingIconsProvider>`,
+      ),
+      code(
+        "Vue",
+        `
+import { createApp } from "vue";
+import { createHealingIcons } from "@healing-icons/vue";
+
+createApp(App).use(createHealingIcons({ size: 20, strokeWidth: 1.75 })).mount("#app");`,
+      ),
+      note(
+        "In Next.js and other React Server Components setups, the provider applies to icons rendered in client components; icons in Server Components use their own props.",
+        "Với Next.js và các dự án dùng React Server Components, provider áp dụng cho icon trong client component; icon trong Server Component dùng prop của chính nó.",
+      ),
+    ],
+  },
+  {
+    id: "animations",
+    title: { en: "Animations", vi: "Hiệu ứng chuyển động" },
+    blocks: [
+      p(
+        "Every package ships `animations.css`. Import it once, then add a class: `hi-spin`, `hi-spin-reverse`, `hi-pulse` (spins in 8 steps), `hi-beat`, `hi-fade`, `hi-bounce`, `hi-shake`, `hi-wiggle` or `hi-float`. Try them in the icon dialog on the [library](/).",
+        "Gói nào cũng có `animations.css`. Import một lần rồi thêm class: `hi-spin`, `hi-spin-reverse`, `hi-pulse` (xoay 8 nấc), `hi-beat`, `hi-fade`, `hi-bounce`, `hi-shake`, `hi-wiggle` hoặc `hi-float`. Xem thử trong hộp thoại icon ở [thư viện](/vi).",
+      ),
+      code(
+        "React",
+        `
+import "@healing-icons/react/animations.css";
+import { LoaderIcon, BellIcon } from "@healing-icons/react";
+
+<LoaderIcon className="hi-spin" />
+<BellIcon className="hi-wiggle" style={{ "--hi-animation-duration": "2s" }} />`,
+      ),
+      code(
+        "index.html",
+        `
+<link rel="stylesheet" href="${CDN}/@healing-icons/elements@${V}/dist/animations.css">
+<healing-icon name="heart" class="hi-beat"></healing-icon>`,
+      ),
+      p(
+        "Tune them with custom properties on the icon or a parent: `--hi-animation-duration`, `--hi-animation-delay`, `--hi-animation-iteration-count`, `--hi-animation-timing`, plus `--hi-beat-scale`, `--hi-fade-opacity` and `--hi-bounce-height`. Animations stop for people who ask for reduced motion. React Native has no CSS: use `Animated` or Reanimated.",
+        "Tinh chỉnh bằng biến CSS trên icon hoặc thẻ cha: `--hi-animation-duration`, `--hi-animation-delay`, `--hi-animation-iteration-count`, `--hi-animation-timing`, cùng `--hi-beat-scale`, `--hi-fade-opacity` và `--hi-bounce-height`. Hiệu ứng tự tắt với người dùng bật giảm chuyển động. React Native không có CSS: dùng `Animated` hoặc Reanimated.",
+      ),
+    ],
+  },
+  {
+    id: "search",
+    title: { en: "Search from code and the terminal", vi: "Tìm icon từ code và terminal" },
+    blocks: [
+      p(
+        "The website's search (synonyms, small typos, Vietnamese, old names) is also a command and a module:",
+        "Bộ tìm kiếm của website (từ đồng nghĩa, gõ sai nhẹ, tiếng Việt, tên cũ) cũng có dạng lệnh và module:",
+      ),
+      code(
+        "terminal",
+        `
+npx healing-icons search shopping cart
+npx healing-icons search trash --style fill --limit 5 --json`,
+      ),
+      code(
+        "search.js",
+        `
+import { rankIcons } from "healing-icons/search";
+import icons from "healing-icons/icons.json" with { type: "json" };
+
+rankIcons(icons, "giỏ hàng", (icon) => icon).slice(0, 5).map((icon) => icon.name);`,
+      ),
+    ],
+  },
+  {
+    id: "ai",
+    title: { en: "AI coding assistants", vi: "Trợ lý lập trình AI" },
+    blocks: [
+      p(
+        "Point your assistant at [/llms.txt](/llms.txt): it lists these docs as plain markdown ([/docs.md](/docs.md), [/llms-full.txt](/llms-full.txt)), so answers come from the current version instead of stale training data.",
+        "Cho trợ lý AI đọc [/llms.txt](/llms.txt): file này liệt kê tài liệu dạng markdown ([/docs.md](/docs.md), [/llms-full.txt](/llms-full.txt)), nên câu trả lời dựa trên phiên bản hiện tại thay vì dữ liệu huấn luyện cũ.",
+      ),
+      p(
+        "Assistants that can run commands can find icons with `npx healing-icons search <words> --json` (see above), which returns names, component names, styles and tags.",
+        "Trợ lý chạy được lệnh có thể tìm icon bằng `npx healing-icons search <từ khóa> --json` (xem mục trên), kết quả gồm tên, tên component, các kiểu và tag.",
+      ),
+    ],
+  },
+  {
+    id: "renamed",
+    title: { en: "Renamed icons", vi: "Icon đổi tên" },
+    blocks: [
+      p(
+        "When an icon is renamed, its old name keeps working as a deprecated alias: the old component, SVG file, `DynamicIcon` name and web component name all render the new icon, and editors strike through the old import. The icon's page lists its former names, and old links redirect. Aliases are removed only in a major version; the [changelog](/whats-new) lists every rename.",
+        "Khi một icon được đổi tên, tên cũ vẫn chạy dưới dạng bí danh (deprecated): component cũ, file SVG, tên trong `DynamicIcon` và web component đều hiện icon mới, và editor gạch ngang import cũ. Trang của icon ghi các tên cũ, link cũ tự chuyển sang link mới. Bí danh chỉ bị bỏ ở phiên bản major; [nhật ký thay đổi](/vi/whats-new) ghi mọi lần đổi tên.",
+      ),
+    ],
+  },
+  {
     id: "accessibility",
     title: { en: "Accessibility", vi: "Trợ năng" },
     blocks: [
@@ -338,6 +449,58 @@ function MenuItem({ icon, label }: { icon: IconName; label: string }) {
 
 // Icon that stands alone
 <WarningIcon title="Warning" color="#b45309" />`,
+      ),
+      p(
+        "Three rules cover most cases. **Decorative** (next to visible text): leave it as is. **Icon-only control** (a button or link with no text): put the name on the control with `aria-label`, not on the icon. **Status icon** (meaning without text, like a warning in a table cell): give the icon a `title`.",
+        "Ba quy tắc cho hầu hết trường hợp. **Trang trí** (cạnh chữ đã hiển thị): để nguyên. **Nút chỉ có icon** (nút hoặc link không có chữ): đặt tên cho nút bằng `aria-label`, không đặt cho icon. **Icon trạng thái** (mang nghĩa mà không có chữ, như cảnh báo trong ô bảng): đặt `title` cho icon.",
+      ),
+      p(
+        "Keep icons at least 16 px, and give interactive ones a 24 × 24 px target or larger (44 px on touch screens). Icons follow the text color, so text contrast rules apply: 3:1 against the background for icons that carry meaning. Animated icons stop for people who ask for reduced motion.",
+        "Giữ icon tối thiểu 16 px, và vùng bấm của icon tương tác từ 24 × 24 px (44 px trên màn hình cảm ứng). Icon theo màu chữ nên áp dụng quy tắc tương phản: 3:1 so với nền cho icon mang ý nghĩa. Icon có hiệu ứng tự dừng với người dùng bật giảm chuyển động.",
+      ),
+    ],
+  },
+  {
+    id: "design",
+    title: { en: "Icon design guidelines", vi: "Nguyên tắc vẽ icon" },
+    blocks: [
+      p(
+        "For contributors and for checking icons exported from Figma. Every icon is drawn on an **18 × 18** grid (`viewBox=\"0 0 18 18\"`) with about 1.5 units of padding for most shapes. Names are English kebab-case (`arrow-left`), one folder per style and category: `icons/<style>/<category>/<name>.svg`.",
+        "Dành cho người đóng góp và để kiểm tra icon xuất từ Figma. Mọi icon được vẽ trên lưới **18 × 18** (`viewBox=\"0 0 18 18\"`), chừa khoảng 1.5 đơn vị lề cho đa số hình. Tên là tiếng Anh dạng kebab-case (`arrow-left`), mỗi kiểu và danh mục một thư mục: `icons/<style>/<category>/<name>.svg`.",
+      ),
+      p(
+        "**Outline**: strokes only, `stroke-width=\"1.5\"`, round caps and joins, no fills. **Fill**: solid shapes; holes are cut out, not painted white. **Outline duo** and **glyph duo**: the second layer is marked `data-color=\"color-2\"` so `secondaryColor` can recolor it. Use a single color (black) everywhere else: the build turns it into `currentColor`. Avoid masks, filters, embedded images and text; convert text and strokes you want filled to outlines.",
+        "**Outline**: chỉ có nét, `stroke-width=\"1.5\"`, đầu và góc nét bo tròn, không tô. **Fill**: hình đặc; chỗ rỗng phải được khoét, không tô trắng. **Outline duo** và **glyph duo**: lớp phụ gắn `data-color=\"color-2\"` để `secondaryColor` đổi màu được. Ngoài ra chỉ dùng một màu (đen): bản build tự đổi thành `currentColor`. Tránh mask, filter, ảnh nhúng và chữ; chuyển chữ và nét muốn tô thành outline.",
+      ),
+      p(
+        "Every icon should exist in all 4 styles with the same name. The admin's SVG check (and the build) reject scripts, event handlers and missing viewBoxes, and warn about the rest of these rules.",
+        "Mỗi icon nên có đủ 4 kiểu với cùng tên. Phần kiểm tra SVG trong trang admin (và bản build) chặn script, thuộc tính sự kiện và icon thiếu viewBox, đồng thời cảnh báo các quy tắc còn lại.",
+      ),
+    ],
+  },
+  {
+    id: "troubleshooting",
+    title: { en: "Troubleshooting", vi: "Xử lý sự cố" },
+    blocks: [
+      p(
+        "**The icon is black or the wrong color.** Icons use `currentColor`: set `color` on the icon or a parent. An `<img>` can't inherit color; inline the SVG, use the component, or the CSS mask from [SVG files](#svg). React Native has no inherited color: pass `color`.",
+        "**Icon bị đen hoặc sai màu.** Icon dùng `currentColor`: đặt `color` cho icon hoặc thẻ cha. `<img>` không kế thừa màu được; hãy chèn SVG trực tiếp, dùng component, hoặc dùng CSS mask ở mục [File SVG](#svg). React Native không kế thừa màu: truyền `color`.",
+      ),
+      p(
+        "**`Module not found` for an icon.** Check the exact name with `npx healing-icons search <word>`; component names add `Icon` (`arrow-left` → `ArrowLeftIcon`) and each style has its own entry (`…/fill`). If an icon was renamed, the old name still works until the next major version.",
+        "**Báo `Module not found` khi import icon.** Kiểm tra đúng tên bằng `npx healing-icons search <từ>`; tên component thêm `Icon` (`arrow-left` → `ArrowLeftIcon`) và mỗi kiểu có entry riêng (`…/fill`). Nếu icon đã đổi tên, tên cũ vẫn chạy tới phiên bản major tiếp theo.",
+      ),
+      p(
+        "**Strokes look too thick or thin when scaled.** `strokeWidth` is in grid units, so it scales with `size`; add `absoluteStrokeWidth` to keep it in pixels.",
+        "**Nét quá dày hoặc mỏng khi phóng to.** `strokeWidth` tính theo đơn vị lưới nên đổi theo `size`; thêm `absoluteStrokeWidth` để giữ theo pixel.",
+      ),
+      p(
+        "**Web component shows nothing.** With a bundler, import each icon (`@healing-icons/elements/<style>/<name>`) or the lazy build; on a CDN, use `dist/lazy.js` with `type=\"module\"`. Check the browser console for a 404 on the icon file.",
+        "**Web component không hiện gì.** Khi dùng bundler, import từng icon (`@healing-icons/elements/<style>/<name>`) hoặc bản lazy; qua CDN, dùng `dist/lazy.js` với `type=\"module\"`. Xem console của trình duyệt có lỗi 404 file icon không.",
+      ),
+      p(
+        "**Animations don't play.** Import `animations.css` from your package, and check that the operating system isn't set to reduce motion.",
+        "**Hiệu ứng không chạy.** Import `animations.css` từ gói bạn dùng, và kiểm tra hệ điều hành không bật giảm chuyển động.",
       ),
     ],
   },
