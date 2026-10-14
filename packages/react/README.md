@@ -66,6 +66,26 @@ All SVG props, plus:
 <HeartIcon size={48} strokeWidth={1.5} absoluteStrokeWidth />   // 1.5px lines at 48px
 ```
 
+## Defaults for the whole app
+
+```jsx
+import { HealingIconsProvider } from "@healing-icons/react";
+
+<HealingIconsProvider size={20} strokeWidth={1.75} variant="fill">   {/* variant: DynamicIcon's default style */}
+  <App />
+</HealingIconsProvider>
+```
+
+Props on an icon still win. With React Server Components, the provider applies to icons in client components.
+
+## Animations
+
+```jsx
+import "@healing-icons/react/animations.css";
+
+<LoaderIcon className="hi-spin" />   // also hi-pulse, hi-beat, hi-fade, hi-bounce, hi-shake, hi-wiggle, hi-float
+```
+
 ## Import a single icon
 
 Each icon is also available on its own path, which keeps dev servers fast in large apps:

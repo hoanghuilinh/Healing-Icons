@@ -62,6 +62,18 @@ import HeartIcon from "@healing-icons/react-native/outline/HeartIcon";
 
 Other `react-native-svg` props (`style`, `onPress`, `testID`, …) are passed to the `<Svg>`.
 
+## Defaults for the whole app
+
+```jsx
+import { HealingIconsProvider } from "@healing-icons/react-native";
+
+<HealingIconsProvider size={20} color="#14201b" variant="fill">   {/* variant: DynamicIcon's default style */}
+  <App />
+</HealingIconsProvider>
+```
+
+Props on an icon still win.
+
 ## Icon names from data
 
 `IconName` is a union of every icon name. `DynamicIcon` loads one icon by name when it is only known at runtime.

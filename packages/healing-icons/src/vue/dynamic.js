@@ -1,6 +1,6 @@
 // <DynamicIcon name="heart" variant="fill" />: loads one icon on demand, for names that
 // come from data (CMS, config). Prefer static imports when the icon is known: they are smaller.
-import { defineComponent, h, shallowRef, watch } from 'vue';
+import { defineComponent, h, inject, shallowRef, watch } from 'vue';
 import { imports } from './dynamic-imports.js';
 
 const cache = new Map();
@@ -27,21 +27,24 @@ export const DynamicIcon = defineComponent({
   inheritAttrs: false,
   props: {
     name: { type: String, required: true },
-    variant: { type: String, default: 'outline' },
+    // Default: the app-wide `variant` from createHealingIcons(), else "outline".
+    variant: { type: String, default: undefined },
   },
   setup(props, { attrs, slots }) {
+    const defaults = inject(Symbol.for('healing-icons:defaults'), {});
+    const variant = () => props.variant ?? defaults.variant ?? 'outline';
     const icon = shallowRef(null); // { key, Icon }
     watch(
-      () => `${props.variant}/${props.name}`,
+      () => `${variant()}/${props.name}`,
       (key) => {
-        load(props.variant, props.name).then((Icon) => {
-          if (Icon && `${props.variant}/${props.name}` === key) icon.value = { key, Icon };
+        load(variant(), props.name).then((Icon) => {
+          if (Icon && `${variant()}/${props.name}` === key) icon.value = { key, Icon };
         });
       },
       { immediate: true },
     );
     return () =>
-      icon.value?.key === `${props.variant}/${props.name}`
+      icon.value?.key === `${variant()}/${props.name}`
         ? h(icon.value.Icon, attrs, slots)
         : (slots.fallback?.() ?? null);
   },

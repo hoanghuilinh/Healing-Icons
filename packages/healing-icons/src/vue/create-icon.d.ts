@@ -1,4 +1,5 @@
-import type { FunctionalComponent } from 'vue';
+import type { FunctionalComponent, Plugin } from 'vue';
+import type { IconStyle } from './names.js';
 
 export interface IconProps {
   /** Width and height. Default: 24 */
@@ -18,3 +19,11 @@ export interface IconProps {
 export type Icon = FunctionalComponent<IconProps>;
 
 export declare const createIcon: (displayName: string, attrs: object, nodes: unknown[]) => Icon;
+
+export type IconDefaults = Pick<IconProps, 'size' | 'color' | 'secondaryColor' | 'strokeWidth' | 'absoluteStrokeWidth'> & {
+  /** Default style for <DynamicIcon>. Default: "outline". */
+  variant?: IconStyle;
+};
+
+/** App-wide icon defaults: `app.use(createHealingIcons({ size: 20, strokeWidth: 1.75 }))`. Props on an icon still win. */
+export declare const createHealingIcons: (defaults?: IconDefaults) => Plugin;

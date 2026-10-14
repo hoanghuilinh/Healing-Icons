@@ -84,6 +84,14 @@ import { DynamicIcon } from "@healing-icons/angular/dynamic";
 })
 ```
 
+## Animations
+
+Add `@healing-icons/angular/animations.css` to `styles` in `angular.json`, then a class on the icon:
+
+```html
+<healing-icon [icon]="LoaderIcon" class="hi-spin" />   <!-- also hi-pulse, hi-beat, hi-fade, hi-bounce, hi-shake, hi-wiggle, hi-float -->
+```
+
 ## Links
 
 [Docs](https://healing-icons.vercel.app/docs) · [Changelog](https://unpkg.com/@healing-icons/angular/CHANGELOG.md) ·

@@ -1,4 +1,4 @@
-import { createElement as h, forwardRef } from 'react';
+import { createContext, createElement as h, forwardRef, useContext } from 'react';
 import Svg, {
   Circle,
   ClipPath,
@@ -71,11 +71,18 @@ const resolveStrokeWidth = (strokeWidth, absolute, size, viewBoxWidth) => {
   return absolute && px > 0 && viewBoxWidth > 0 ? (Number(strokeWidth) * viewBoxWidth) / px : strokeWidth;
 };
 
+// Defaults from <HealingIconsProvider> (provider.js, shared with @healing-icons/react).
+export const IconContext = createContext(null);
+const NO_DEFAULTS = {};
+
 export const createIcon = (displayName, attrs, nodes) => {
   const viewBoxWidth = Number(String(attrs.viewBox ?? '').split(/[\s,]+/)[2]) || 0;
   const Icon = forwardRef(
     // React Native has no inherited text color, so currentColor resolves to `color` (black by default).
-    ({ size = 24, color = 'black', secondaryColor, strokeWidth, absoluteStrokeWidth, title, children, ...rest }, ref) => {
+    (props, ref) => {
+      // `variant` is a provider default for <DynamicIcon>, not an SVG attribute.
+      const { variant: _variant, ...defaults } = useContext(IconContext) || NO_DEFAULTS;
+      const { size = 24, color = 'black', secondaryColor, strokeWidth, absoluteStrokeWidth, title, children, ...rest } = { ...defaults, ...props };
       const sw = resolveStrokeWidth(strokeWidth, absoluteStrokeWidth, size, viewBoxWidth);
       return h(
         Svg,

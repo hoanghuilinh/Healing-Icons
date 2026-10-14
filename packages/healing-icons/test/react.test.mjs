@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { HeartIcon } from '@healing-icons/react';
+import { HeartIcon, HealingIconsProvider } from '@healing-icons/react';
 import { HeartIcon as HeartFill } from '@healing-icons/react/fill';
 import { AirplayIcon } from '@healing-icons/react/glyph-duo';
 import DeepHeart from '@healing-icons/react/outline/HeartIcon';
@@ -55,4 +55,15 @@ test('DynamicIcon renders the fallback first and its loaders resolve to componen
   const { icons } = await imports.fill();
   const Loaded = (await icons.heart()).default;
   assert.equal(Loaded, HeartFill);
+});
+
+test('HealingIconsProvider sets defaults; props on an icon still win', () => {
+  const out = html(h(HealingIconsProvider, { size: 20, color: 'teal', strokeWidth: 2, variant: 'fill' }, h(HeartIcon), h(HeartFill, { size: 40 })));
+  const [first, second] = out.split('</svg>');
+  assert.match(first, /width="20" height="20"/);
+  assert.match(first, /color="teal"/);
+  assert.match(first, /stroke-width="2"/);
+  assert.doesNotMatch(out, /variant=/);
+  assert.match(second, /width="40"/);
+  assert.match(html(h(HeartIcon)), /width="24"/);
 });

@@ -39,7 +39,8 @@
       "types": "./dist/icon-module.d.ts",
       "default": "./dist/glyph-duo/*.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./animations.css": "./dist/animations.css"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

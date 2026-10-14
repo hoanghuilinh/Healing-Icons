@@ -64,6 +64,16 @@ Icon modules are named like the icons (`<style>/<name>`), for the styles `outlin
 
 The icon renders in a shadow root. Style the inner SVG with `healing-icon::part(svg) { … }`.
 
+## Animations
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@healing-icons/elements@0.8/dist/animations.css">
+<healing-icon name="loader" class="hi-spin" label="Loading"></healing-icon>
+```
+
+Also `hi-pulse`, `hi-beat`, `hi-fade`, `hi-bounce`, `hi-shake`, `hi-wiggle` and `hi-float` (with a bundler:
+`import "@healing-icons/elements/animations.css"`).
+
 ## In frameworks
 
 - **Vue**: tell the compiler it is a custom element: `compilerOptions.isCustomElement = (tag) => tag === "healing-icon"`.
