@@ -33,6 +33,8 @@ const en = {
   usageSvgFiles: "plain SVG files are in",
   usageMore: "Svelte, Angular, React Native, web component, CDN and sprites:",
   readDocs: "read the docs",
+  toolsTitle: "In your editor and design tools",
+  toolsSub: "Find and insert icons without opening the website.",
   installPackage: "Package",
   plainSvg: "Plain SVG",
   // browser
@@ -182,6 +184,8 @@ const vi: Messages = {
   usageSvgFiles: "file SVG thuần nằm ở",
   usageMore: "Svelte, Angular, React Native, web component, CDN và sprite:",
   readDocs: "xem tài liệu",
+  toolsTitle: "Ngay trong editor và công cụ thiết kế",
+  toolsSub: "Tìm và chèn icon mà không cần mở website.",
   installPackage: "Gói",
   plainSvg: "SVG thuần",
   categories: "Danh mục",

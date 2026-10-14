@@ -3,6 +3,7 @@ import { IconBrowser } from "@/components/IconBrowser";
 import { IconMarquee } from "@/components/IconMarquee";
 import { InstallCommand } from "@/components/InstallCommand";
 import { PageShell } from "@/components/SiteChrome";
+import { ToolCards } from "@/components/ToolCards";
 import Link from "next/link";
 import { docsPath, getT, type Lang } from "@/lib/i18n";
 import { categories, icons, styles } from "@/lib/icons";
@@ -108,6 +109,14 @@ export function HomePage({ lang }: { lang: Lang }) {
             {t("readDocs")} →
           </Link>
         </p>
+      </section>
+
+      <section id="tools" aria-labelledby="tools-title" className="scroll-mt-6 border-t border-line py-14">
+        <h2 id="tools-title" className="text-2xl font-semibold tracking-tight">
+          {t("toolsTitle")}
+        </h2>
+        <p className="mt-2 mb-6 text-muted">{t("toolsSub")}</p>
+        <ToolCards lang={lang} />
       </section>
     </PageShell>
   );

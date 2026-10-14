@@ -2,6 +2,7 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { CopyCommand } from "@/components/CopyCommand";
 import { inline } from "@/components/InlineMarkdown";
 import { PageShell } from "@/components/SiteChrome";
+import { ToolCards } from "@/components/ToolCards";
 import { DOCS, PROPS, type Block } from "@/lib/docs";
 import { getIcon } from "@/lib/icon-data";
 import { docsPath, getT, type Lang } from "@/lib/i18n";
@@ -84,6 +85,10 @@ export function DocsPage({ lang }: { lang: Lang }) {
               </figure>
             ))}
           </div>
+        );
+      case "tools":
+        return (
+          <ToolCards key={i} lang={lang} columns={2} />
         );
       case "props":
         return (
