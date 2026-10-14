@@ -28,12 +28,30 @@ export function CommandPalette({
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  // Where focus was before opening (the page, or the icon dialog underneath); it goes back there on dismiss.
+  const opener = useRef<HTMLElement | null>(null);
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = open;
+  });
+
+  const close = () => setOpen(false);
+  const dismiss = () => {
+    close();
+    opener.current?.focus({ preventScroll: true });
+  };
+  const dismissRef = useRef(dismiss);
+  useEffect(() => {
+    dismissRef.current = dismiss;
+  });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((o) => !o);
+        if (isOpen.current) return dismissRef.current();
+        opener.current = document.activeElement as HTMLElement | null;
+        setOpen(true);
         setQuery("");
         setActive(0);
       }
@@ -55,7 +73,6 @@ export function CommandPalette({
     return [...icons.map((row) => ({ kind: "icon" as const, row })), ...cmds];
   }, [query, rows, commands]);
 
-  const close = () => setOpen(false);
   const run = (item: Item | undefined) => {
     if (!item) return;
     close();
@@ -70,7 +87,7 @@ export function CommandPalette({
   if (!open) return null;
 
   return (
-    <div className="anim-fade-in fixed inset-0 z-30 flex items-start justify-center bg-black/40 px-4 pt-[12vh] backdrop-blur-[2px]" onClick={close}>
+    <div className="anim-fade-in fixed inset-0 z-30 flex items-start justify-center bg-black/40 px-4 pt-[12vh] backdrop-blur-[2px]" onClick={dismiss}>
       <div
         role="dialog"
         aria-modal="true"
@@ -88,8 +105,14 @@ export function CommandPalette({
               setActive(0);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") close();
-              else if (e.key === "ArrowDown") {
+              if (e.key === "Escape") {
+                // Stop here so a dialog underneath (the icon details) doesn't close too.
+                e.stopPropagation();
+                dismiss();
+              } else if (e.key === "Tab") {
+                // Modal: the input is the only focusable element, so Tab stays on it.
+                e.preventDefault();
+              } else if (e.key === "ArrowDown") {
                 e.preventDefault();
                 setActive((a) => Math.min(a + 1, items.length - 1));
               } else if (e.key === "ArrowUp") {

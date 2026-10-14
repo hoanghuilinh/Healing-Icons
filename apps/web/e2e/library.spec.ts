@@ -84,6 +84,31 @@ test("command palette opens an icon", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "heart" })).toBeVisible();
 });
 
+test("command palette over the icon dialog: Esc closes only the palette, focus goes back", async ({ page }) => {
+  await cell(page, "accessibility").click();
+  const dialog = page.getByRole("dialog", { name: "accessibility" });
+  const favorite = dialog.getByRole("button", { name: "Save", exact: true });
+  await favorite.focus();
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Command palette" });
+  await expect(palette).toBeVisible();
+  await page.keyboard.press("Tab"); // stays in the modal palette
+  await expect(page.getByRole("combobox", { name: "Search icons or commands" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(palette).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await expect(favorite).toBeFocused();
+  // Closing the dialog then quickly opening another icon from the palette keeps the new one open.
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Search icons or commands" }).fill("heart");
+  await page.keyboard.press("Enter");
+  const heart = page.getByRole("dialog", { name: "heart" });
+  await page.waitForTimeout(400); // longer than the 180 ms exit animation
+  await expect(heart).toBeVisible();
+  await expect(heart).toBeFocused();
+});
+
 test("arrow keys move through the grid", async ({ page }) => {
   await grid(page).locator('a[data-index="0"]').focus();
   await page.keyboard.press("ArrowRight");

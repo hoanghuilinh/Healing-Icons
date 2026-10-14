@@ -640,7 +640,8 @@ export function IconBrowser({ total, styles, categories }: Props) {
           onPrev={neighbour(-1)}
           onNext={neighbour(1)}
           otherStyles={otherStyles}
-          onClose={() => setSelected(null)}
+          // Closing is delayed by the exit animation; if another icon was opened meanwhile (e.g. from Ctrl+K), keep it.
+          onClose={() => setSelected((current) => (current === selectedRow[0] ? null : current))}
         />
       )}
     </div>
@@ -713,11 +714,12 @@ function IconDialog({
 
   const { t } = useT();
 
-  // Play the exit animation before unmounting.
-  const [closing, setClosing] = useState(false);
+  // Play the exit animation before unmounting. Tied to the icon: the dialog stays mounted when another icon opens.
+  const [closingName, setClosingName] = useState<string | null>(null);
+  const closing = closingName === name;
   const requestClose = () => {
     if (closing) return;
-    setClosing(true);
+    setClosingName(name);
     setTimeout(onClose, 180);
   };
 
@@ -753,6 +755,10 @@ function IconDialog({
     dialog.current?.focus();
     return () => opener?.focus?.({ preventScroll: true });
   }, []);
+  // Another icon opened while the dialog was up (Ctrl+K): focus may be outside it. ←/→ keep focus where it is.
+  useEffect(() => {
+    if (dialog.current && !dialog.current.contains(document.activeElement)) dialog.current.focus();
+  }, [name]);
   const trapTab = (e: ReactKeyboardEvent) => {
     if (e.key !== "Tab" || !dialog.current) return;
     const items = dialog.current.querySelectorAll<HTMLElement>("button:not(:disabled), [href], input, [tabindex]:not([tabindex='-1'])");
