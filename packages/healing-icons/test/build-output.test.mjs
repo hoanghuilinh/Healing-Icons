@@ -115,6 +115,36 @@ test('sprite CLI: one <symbol> per icon, helpful errors', () => {
   assert.throws(() => cli('sprite', 'heart', '--style', 'duotone'), /unknown style "duotone"/);
 });
 
+test('search CLI: ranked names, JSON for tools, errors', () => {
+  const cli = (...args) => execFileSync(process.execPath, ['bin/healing-icons.js', ...args], { cwd: coreDir, encoding: 'utf8', stdio: 'pipe' });
+  assert.equal(cli('search', 'hart').split('\n')[0].split(/\s+/)[0], 'heart');
+  const rows = JSON.parse(cli('search', 'trash', '--json', '-n', '3'));
+  assert.equal(rows.length, 3);
+  assert.deepEqual(Object.keys(rows[0]), ['name', 'component', 'category', 'styles', 'tags', 'aliases']);
+  assert.equal(rows[0].name, 'trash');
+  assert.throws(() => cli('search', 'zzqqxx'), /No icons match/);
+  assert.throws(() => cli('search'), /what should I search for/);
+});
+
+test('healing-icons/search: synonyms, Vietnamese, typos, old names', async () => {
+  const { rankIcons } = await import('healing-icons/search');
+  const names = (q, list = icons) => rankIcons(list, q, (i) => i).map((i) => i.name);
+  assert.equal(names('heart')[0], 'heart');
+  assert.ok(names('nhà').includes('house'));
+  assert.ok(names('hart').includes('heart'));
+  const withAlias = icons.map((i) => (i.name === 'heart' ? { ...i, aliases: ['like-old'] } : i));
+  assert.equal(names('like old', withAlias)[0], 'heart');
+});
+
+test('animations.css ships in every package and respects reduced motion', () => {
+  for (const [name, dir] of Object.entries(packages)) {
+    const css = readFileSync(path.join(dir, 'dist/animations.css'), 'utf8');
+    assert.match(css, /\.hi-spin\b/, name);
+    assert.match(css, /prefers-reduced-motion: reduce/, name);
+    assert.equal(readJson(path.join(dir, 'package.json')).exports['./animations.css'], './dist/animations.css', name);
+  }
+});
+
 // Unpacked MB / file count per package.
 const BUDGET = { 'healing-icons': [12, 15000], '@healing-icons/react': [16, 16000], '@healing-icons/vue': [16, 16000], '@healing-icons/svelte': [16, 16000],
   '@healing-icons/elements': [12, 15000],

@@ -65,6 +65,8 @@ jobs:
         run: node --test "apps/vscode-extension/test/*.test.js"
       - name: Figma plugin check
         run: node apps/figma-plugin/check.mjs
+      - name: Claude Code plugin check
+        run: node plugins/check.mjs
       # Same checks the Raycast Store runs on the PR (raycast/extensions)
       - name: Raycast extension (ray lint + build, which type-checks)
         working-directory: apps/raycast-extension

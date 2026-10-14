@@ -1,4 +1,14 @@
-import { h } from 'vue';
+import { h, inject } from 'vue';
+
+// App-wide defaults: app.use(createHealingIcons({ size: 20 })). Props on an icon still win.
+const DEFAULTS = Symbol.for('healing-icons:defaults');
+const NO_DEFAULTS = {};
+
+export const createHealingIcons = (defaults = {}) => ({
+  install(app) {
+    app.provide(DEFAULTS, defaults);
+  },
+});
 
 const recolor = (a, c) => ({
   ...(a.fill !== 'none' ? { fill: c } : null),
@@ -29,8 +39,11 @@ export const createIcon = (displayName, attrs, nodes) => {
   const viewBoxWidth = Number(String(attrs.viewBox ?? '').split(/[\s,]+/)[2]) || 0;
   // Functional component; attributes that aren't props (class, style, listeners, aria-*) fall through to <svg>.
   const Icon = (props, { slots }) => {
-    const size = props.size ?? 24;
-    const sw = resolveStrokeWidth(props.strokeWidth, props.absoluteStrokeWidth, size, viewBoxWidth);
+    const d = inject(DEFAULTS, NO_DEFAULTS);
+    const size = props.size ?? d.size ?? 24;
+    const color = props.color ?? d.color;
+    const secondaryColor = props.secondaryColor ?? d.secondaryColor;
+    const sw = resolveStrokeWidth(props.strokeWidth ?? d.strokeWidth, props.absoluteStrokeWidth ?? d.absoluteStrokeWidth, size, viewBoxWidth);
     return h(
       'svg',
       {
@@ -39,12 +52,12 @@ export const createIcon = (displayName, attrs, nodes) => {
         height: size,
         ...attrs,
         ...(sw != null && attrs['stroke-width'] != null ? { 'stroke-width': sw } : null),
-        ...(props.color ? { color: props.color } : null),
+        ...(color ? { color } : null),
         ...(props.title ? { role: 'img' } : { 'aria-hidden': 'true' }),
       },
       [
         ...(props.title ? [h('title', null, props.title)] : []),
-        ...nodes.map((n) => render(n, { secondary: props.secondaryColor, strokeWidth: sw })),
+        ...nodes.map((n) => render(n, { secondary: secondaryColor, strokeWidth: sw })),
         ...(slots.default?.() ?? []),
       ],
     );
@@ -55,7 +68,8 @@ export const createIcon = (displayName, attrs, nodes) => {
     color: String,
     secondaryColor: String,
     strokeWidth: [Number, String],
-    absoluteStrokeWidth: Boolean,
+    // undefined when absent (not false), so an app-wide default can apply
+    absoluteStrokeWidth: { type: Boolean, default: undefined },
     title: String,
   };
   return Icon;

@@ -89,9 +89,39 @@ import { createSprite } from "healing-icons/sprite";
 createSprite([["heart", heartSvgMarkup]]);   // "<svg …><symbol id=\"heart\" …>…</symbol></svg>"
 ```
 
+## Search
+
+Find icons from the terminal, with the same search as the website (synonyms, small typos, Vietnamese, old names):
+
+```bash
+npx healing-icons search shopping cart
+npx healing-icons search trash --style fill --limit 5 --json
+```
+
+In code:
+
+```js
+import { rankIcons } from "healing-icons/search";
+import icons from "healing-icons/icons.json" with { type: "json" };
+
+rankIcons(icons, "hart", (icon) => icon)[0].name;   // "heart"
+```
+
+## Animations
+
+`healing-icons/animations.css` (also in every component package) adds `hi-spin`, `hi-spin-reverse`, `hi-pulse`,
+`hi-beat`, `hi-fade`, `hi-bounce`, `hi-shake`, `hi-wiggle` and `hi-float`, tunable with `--hi-animation-duration`
+and friends, and off for people who ask for reduced motion:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/healing-icons@0.8/dist/animations.css">
+<img src="https://cdn.jsdelivr.net/npm/healing-icons@0.8/svg/outline/loader.svg" class="hi-spin" alt="Loading">
+```
+
 ## Metadata and types
 
-`healing-icons/icons.json` lists every icon with its component name, category, available styles and search tags.
+`healing-icons/icons.json` lists every icon with its component name, category, available styles and search tags
+(plus `aliases`, the old names of renamed icons; those keep working as deprecated copies until a major version).
 
 ```ts
 import type { IconName, IconStyle } from "healing-icons";

@@ -67,7 +67,8 @@
       "svelte": "./dist/glyph-duo/*.svelte",
       "default": "./dist/glyph-duo/*.svelte"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./animations.css": "./dist/animations.css"
   },
   "types": "./dist/index.d.ts",
   "keywords": [

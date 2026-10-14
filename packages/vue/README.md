@@ -54,6 +54,28 @@ Styles: `@healing-icons/vue/outline`, `/outline-duo`, `/fill`, `/glyph-duo`. Eve
 
 Other attributes (`class`, `style`, `@click`, `aria-*`) are passed to the `<svg>`.
 
+## Defaults for the whole app
+
+```js
+import { createHealingIcons } from "@healing-icons/vue";
+
+app.use(createHealingIcons({ size: 20, strokeWidth: 1.75, variant: "fill" }));   // variant: DynamicIcon's default style
+```
+
+Props on an icon still win.
+
+## Animations
+
+```vue
+<script setup>
+import "@healing-icons/vue/animations.css";
+</script>
+
+<template>
+  <LoaderIcon class="hi-spin" />   <!-- also hi-pulse, hi-beat, hi-fade, hi-bounce, hi-shake, hi-wiggle, hi-float -->
+</template>
+```
+
 ## Import a single icon
 
 ```js

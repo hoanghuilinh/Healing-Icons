@@ -27,6 +27,11 @@
       "types": "./dist/sprite.d.ts",
       "default": "./dist/sprite.js"
     },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "default": "./dist/search.js"
+    },
+    "./animations.css": "./dist/animations.css",
     "./svg/*": "./svg/*",
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"

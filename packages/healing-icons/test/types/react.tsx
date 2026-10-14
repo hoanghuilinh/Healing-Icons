@@ -24,3 +24,13 @@ export const els = [
   <HeartIcon key="f" size={true} />,
 ];
 export { bad, badStyle };
+
+// <HealingIconsProvider>
+import { HealingIconsProvider } from "@healing-icons/react";
+export const provided = (
+  <HealingIconsProvider size={20} strokeWidth={1.75} variant="fill">
+    <HeartIcon />
+  </HealingIconsProvider>
+);
+// @ts-expect-error unknown style
+export const badProvider = <HealingIconsProvider variant="duotone" />;

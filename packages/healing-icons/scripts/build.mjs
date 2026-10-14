@@ -5,6 +5,8 @@
 //     icons.json                   metadata: name, component, category, styles, tags
 //     dist/index.js, names.d.ts    style list + IconName / IconStyle types
 //     dist/sprite.js               createSprite(), used by bin/healing-icons.js (npx healing-icons sprite …) and the website
+//     dist/search.js               rankIcons(): the website's search, also behind npx healing-icons search
+//     dist/animations.css          hi-spin, hi-beat, … classes (also copied into every component package)
 //     data/<style>.json            [name, category, svg, tags][] for the website (not published)
 //   @healing-icons/react, /vue, /svelte, /react-native, /angular (folders ../react, ../vue, …)
 //     dist/<style>/<Component>.js  one component per file (tree-shakable; .svelte for Svelte, icon data for Angular)
@@ -16,6 +18,7 @@
 //     dist/index.js, lazy.js       the custom element (lazy.js loads unknown icons on demand, for CDNs)
 //
 // Search tags live in icons/tags.json: { "<name>": ["tag", ...] }, shared by all styles.
+// Renamed icons: icons/aliases.json { "<old-name>": "<new-name>" } (deprecated re-exports under the old name).
 import { readdir, readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -151,6 +154,20 @@ async function loadTags() {
   return tags;
 }
 
+// Renamed icons keep working under their old name: icons/aliases.json { "<old-name>": "<new-name>" }.
+// Each alias gets deprecated re-exports in every package and a copy of the SVG.
+async function loadAliases() {
+  const raw = await readFile(path.join(iconsDir, 'aliases.json'), 'utf8').catch(() => null);
+  if (raw === null) return {};
+  const aliases = JSON.parse(raw);
+  for (const [from, to] of Object.entries(aliases)) {
+    if (!NAME_RE.test(from) || typeof to !== 'string' || !NAME_RE.test(to)) {
+      throw new Error(`icons/aliases.json: "${from}": "${to}" must map a kebab-case name to another`);
+    }
+  }
+  return aliases;
+}
+
 // writeFile with at most 64 files open: the packages hold ~100k files, written concurrently.
 let writing = 0;
 const waiting = [];
@@ -174,17 +191,28 @@ const createIconModule = (component, attrs, nodes) =>
 const svelteModule = (attrs, nodes) =>
   `<script>\n  import Icon from '../Icon.svelte';\n\n  const attrs = ${json(attrs)};\n  const nodes = ${json(nodes)};\n  let props = $props();\n</script>\n\n<Icon {...props} {attrs} {nodes} />\n`;
 
+// Alias module: the old component name re-exports the renamed icon.
+const aliasModule = (fw, target) =>
+  fw.ext === 'svelte'
+    ? `<script>\n  import Icon from './${target}.svelte';\n\n  let props = $props();\n</script>\n\n<Icon {...props} />\n`
+    : `export { default } from './${target}.${fw.ext}';\n`;
+
 // One module per icon (tree-shakable) plus an index for the style.
-async function writeComponents(distDir, icons, fw) {
+// `aliases` are [old name, new name] pairs whose new name exists in this style.
+async function writeComponents(distDir, icons, fw, aliases) {
   await mkdir(distDir, { recursive: true });
-  await Promise.all(
-    icons.map(([name, icon]) => {
+  await Promise.all([
+    ...icons.map(([name, icon]) => {
       const component = componentName(name);
       return write(path.join(distDir, `${component}.${fw.ext}`), fw.module(component, icon));
     }),
-  );
+    ...aliases.map(([from, to]) => write(path.join(distDir, `${componentName(from)}.${fw.ext}`), aliasModule(fw, componentName(to)))),
+  ]);
 
-  const exportsJs = icons.map(([name]) => `export { default as ${componentName(name)} } from './${componentName(name)}.${fw.ext}';`);
+  const exportsJs = [
+    ...icons.map(([name]) => `export { default as ${componentName(name)} } from './${componentName(name)}.${fw.ext}';`),
+    ...aliases.map(([from, to]) => `export { default as ${componentName(from)} } from './${componentName(to)}.${fw.ext}';`),
+  ];
   await writeFile(path.join(distDir, 'index.js'), exportsJs.join('\n') + '\n');
   await writeFile(
     path.join(distDir, 'index.d.ts'),
@@ -193,6 +221,9 @@ async function writeComponents(distDir, icons, fw) {
       `export type { Icon, IconProps } from '../${fw.types}.js';`,
       ``,
       ...icons.map(([name]) => `export declare const ${componentName(name)}: Icon;`),
+      ...aliases.map(
+        ([from, to]) => `/** @deprecated Renamed to ${componentName(to)} ("${to}"). */\nexport declare const ${componentName(from)}: Icon;`,
+      ),
       ``,
     ].join('\n'),
   );
@@ -201,6 +232,7 @@ async function writeComponents(distDir, icons, fw) {
 async function build() {
   const started = Date.now();
   const tags = await loadTags();
+  const aliases = await loadAliases();
   const styles = await subdirs(iconsDir);
   styles.sort((a, b) => (STYLE_ORDER.indexOf(a) + 1 || 99) - (STYLE_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
   if (!styles.length) {
@@ -244,6 +276,13 @@ async function build() {
     }
   }
 
+  for (const [from, to] of Object.entries(aliases)) {
+    if (meta.has(from)) errors.push(`icons/aliases.json: "${from}" is still an icon; remove the alias or the icon`);
+    else if (!meta.has(to)) errors.push(`icons/aliases.json: "${from}" points to "${to}", which doesn't exist`);
+    else (meta.get(to).aliases ??= []).push(from);
+  }
+  const aliasesIn = (style) => Object.entries(aliases).filter(([, to]) => byStyle[style].has(to)).sort(([a], [b]) => a.localeCompare(b));
+
   if (errors.length) {
     console.error(`\n✖ ${errors.length} problem(s):\n  - ${errors.slice(0, 50).join('\n  - ')}\n`);
     process.exit(1);
@@ -260,8 +299,10 @@ async function build() {
       src: 'react',
       ext: 'js',
       types: 'create-icon',
-      runtime: ['create-icon.js', 'create-icon.d.ts', 'dynamic.js', 'dynamic.d.ts'],
+      runtime: ['create-icon.js', 'create-icon.d.ts', 'dynamic.js', 'dynamic.d.ts', 'provider.js', 'provider.d.ts'],
       module: (component, i) => createIconModule(component, i.attrs, i.nodes),
+      index: [`export { HealingIconsProvider } from './provider.js';`],
+      indexTypes: [`export { HealingIconsProvider, type IconDefaults } from './provider.js';`],
     },
     {
       pkg: '../vue',
@@ -270,6 +311,8 @@ async function build() {
       types: 'create-icon',
       runtime: ['create-icon.js', 'create-icon.d.ts', 'dynamic.js', 'dynamic.d.ts'],
       module: (component, i) => createIconModule(component, i.vueAttrs, i.vueNodes),
+      index: [`export { createHealingIcons } from './create-icon.js';`],
+      indexTypes: [`export { createHealingIcons, type IconDefaults } from './create-icon.js';`],
     },
     {
       pkg: '../svelte',
@@ -285,8 +328,17 @@ async function build() {
       src: 'react-native',
       ext: 'js',
       types: 'create-icon',
-      runtime: ['create-icon.js', 'create-icon.d.ts', ['react/dynamic.js', 'dynamic.js'], 'dynamic.d.ts'],
+      runtime: [
+        'create-icon.js',
+        'create-icon.d.ts',
+        ['react/dynamic.js', 'dynamic.js'],
+        'dynamic.d.ts',
+        ['react/provider.js', 'provider.js'],
+        ['react/provider.d.ts', 'provider.d.ts'],
+      ],
       module: (component, i) => createIconModule(component, i.attrs, i.nodes),
+      index: [`export { HealingIconsProvider } from './provider.js';`],
+      indexTypes: [`export { HealingIconsProvider, type IconDefaults } from './provider.js';`],
     },
     {
       // Icons are plain data for <healing-icon [icon]>; healing-icon.js is compiled by scripts/compile-angular.mjs.
@@ -314,10 +366,14 @@ async function build() {
   const writeStarted = Date.now();
   for (const style of styles) {
     const icons = [...byStyle[style]].sort(([a], [b]) => a.localeCompare(b));
+    const styleAliases = aliasesIn(style);
     const svgDir = path.join(pkgDir, 'svg', style);
     const writeSvgs = async () => {
       await mkdir(svgDir, { recursive: true });
-      await Promise.all(icons.map(([name, icon]) => write(path.join(svgDir, `${name}.svg`), icon.svg + '\n')));
+      await Promise.all([
+        ...icons.map(([name, icon]) => write(path.join(svgDir, `${name}.svg`), icon.svg + '\n')),
+        ...styleAliases.map(([from, to]) => write(path.join(svgDir, `${from}.svg`), byStyle[style].get(to).svg + '\n')),
+      ]);
     };
     // @healing-icons/elements: one data module per icon, named like the SVG; importing it registers the icon.
     const writeElements = async () => {
@@ -330,15 +386,29 @@ async function build() {
           ),
         ),
       );
+      await Promise.all(
+        styleAliases.map(([from, to]) =>
+          write(
+            path.join(elementsDist, style, `${from}.js`),
+            `// Deprecated: renamed to "${to}".\nimport { register } from '../registry.js';\nimport icon from './${to}.js';\n\nregister(${JSON.stringify(style)}, ${JSON.stringify(from)}, icon);\nexport default icon;\n`,
+          ),
+        ),
+      );
     };
     // Packages are independent, so their files are written concurrently.
     await Promise.all([
       writeSvgs(),
       withElements && writeElements(),
-      ...frameworks.map((fw) => writeComponents(path.join(pkgDir, fw.pkg, 'dist', style), icons, fw)),
+      ...frameworks.map((fw) => writeComponents(path.join(pkgDir, fw.pkg, 'dist', style), icons, fw, styleAliases)),
       writeFile(
         path.join(pkgDir, 'data', `${style}.json`),
-        JSON.stringify(icons.map(([name, icon]) => [name, icon.category, icon.svg, tags[name] ?? []])),
+        // A 5th element lists old names, only for renamed icons.
+        JSON.stringify(
+          icons.map(([name, icon]) => {
+            const row = [name, icon.category, icon.svg, tags[name] ?? []];
+            return meta.get(name).aliases ? [...row, meta.get(name).aliases] : row;
+          }),
+        ),
       ),
     ]);
   }
@@ -351,13 +421,17 @@ async function build() {
     `export type IconStyle = ${styles.map((s) => JSON.stringify(s)).join(' | ')};`,
     `export type IconName =`,
     ...metaList.map((m) => `  | ${JSON.stringify(m.name)}`),
+    // Old names of renamed icons still type-check (they render the new icon).
+    ...Object.keys(aliases).sort().map((name) => `  | ${JSON.stringify(name)}`),
     `;`,
     ``,
   ].join('\n');
   await mkdir(path.join(pkgDir, 'dist'), { recursive: true });
   await writeFile(path.join(pkgDir, 'dist/names.d.ts'), namesDts);
   await writeFile(path.join(pkgDir, 'dist/index.js'), `export const styles = ${JSON.stringify(styles)};\n`);
-  for (const file of ['sprite.js', 'sprite.d.ts']) await writeFile(path.join(pkgDir, 'dist', file), await readSrc(file));
+  for (const file of ['sprite.js', 'sprite.d.ts', 'search.js', 'search.d.ts', 'animations.css']) {
+    await writeFile(path.join(pkgDir, 'dist', file), await readSrc(file));
+  }
   await writeFile(
     path.join(pkgDir, 'dist/index.d.ts'),
     `import type { IconStyle } from './names.js';\n\nexport type { IconName, IconStyle } from './names.js';\nexport declare const styles: IconStyle[];\n`,
@@ -373,9 +447,9 @@ async function build() {
     `\n};\n`;
   const dynamicStyleMap = (style, ext) =>
     `export const icons = {\n` +
-    [...byStyle[style].keys()]
-      .sort()
-      .map((name) => `  ${JSON.stringify(name)}: () => import('../${style}/${componentName(name)}.${ext}'),`)
+    [...[...byStyle[style].keys()].map((name) => [name, name]), ...aliasesIn(style)]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, target]) => `  ${JSON.stringify(name)}: () => import('../${style}/${componentName(target)}.${ext}'),`)
       .join('\n') +
     `\n};\n`;
 
@@ -388,6 +462,8 @@ async function build() {
       await writeFile(path.join(root, to), await readSrc(from));
     }
     await writeFile(path.join(root, 'dynamic-imports.js'), dynamicIndex);
+    // Same stylesheet as healing-icons/animations.css, so component users needn't install the core package.
+    await writeFile(path.join(root, 'animations.css'), await readSrc('animations.css'));
     await mkdir(path.join(root, 'dynamic-imports'), { recursive: true });
     for (const style of styles) await writeFile(path.join(root, 'dynamic-imports', `${style}.js`), dynamicStyleMap(style, fw.ext));
     // Types for deep imports: import HeartIcon from "@healing-icons/react/outline/HeartIcon".
@@ -412,6 +488,7 @@ async function build() {
     for (const file of ['registry.js', 'element.js', 'index.js', 'index.d.ts', 'lazy.js', 'lazy.d.ts']) {
       await writeFile(path.join(elementsDist, file), await readSrc(`elements/${file}`));
     }
+    await writeFile(path.join(elementsDist, 'animations.css'), await readSrc('animations.css'));
     await writeFile(
       path.join(elementsDist, 'icon-module.d.ts'),
       `import type { IconData } from './index.js';\n\ndeclare const icon: IconData;\nexport default icon;\n`,

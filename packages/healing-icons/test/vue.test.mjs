@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import { HeartIcon } from '@healing-icons/vue';
+import { HeartIcon, createHealingIcons } from '@healing-icons/vue';
 import { HeartIcon as HeartFill } from '@healing-icons/vue/fill';
 import { AirplayIcon } from '@healing-icons/vue/glyph-duo';
 import DeepHeart from '@healing-icons/vue/outline/HeartIcon';
@@ -41,4 +41,15 @@ test('DynamicIcon shows the fallback slot until the icon has loaded', async () =
   const out = await html(h(DynamicIcon, { name: 'heart' }, { fallback: () => h('i', '…') }));
   // Vue SSR wraps slot fragments in <!--[--> … <!--]--> markers.
   assert.equal(out.replace(/<!--[[\]]-->/g, ''), '<i>…</i>');
+});
+
+test('createHealingIcons sets app-wide defaults; props on an icon still win', async () => {
+  const app = createSSRApp({ render: () => [h(HeartIcon), h(HeartFill, { size: 40, absoluteStrokeWidth: false })] });
+  app.use(createHealingIcons({ size: 20, color: 'teal', strokeWidth: 2 }));
+  const out = await renderToString(app);
+  const [first, second] = out.split('</svg>');
+  assert.match(first, /width="20"/);
+  assert.match(first, /color="teal"/);
+  assert.match(first, /stroke-width="2"/);
+  assert.match(second, /width="40"/);
 });

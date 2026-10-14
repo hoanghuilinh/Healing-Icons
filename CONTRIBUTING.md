@@ -6,6 +6,8 @@ Thanks for helping out! This repo is a small monorepo:
 | --- | --- |
 | `icons/<style>/<category>/<name>.svg` | Source icons (the single source of truth) |
 | `icons/tags.json` | Search tags, shared by all styles |
+| `icons/aliases.json` | Old names of renamed icons: `{ "old-name": "new-name" }` (deprecated aliases in every package; remove only in a major version) |
+| `plugins/healing-icons`, `.claude-plugin/` | Claude Code plugin (skills `suggest-icon`, `add-icon`); checked by `node plugins/check.mjs` |
 | `packages/healing-icons` | Core package (SVGs, metadata, sprite CLI) and the build script that also generates every component package |
 | `packages/{react,vue,svelte,angular,react-native,elements}` | Component packages (`@healing-icons/*`); `dist/` is generated, runtimes live in `packages/healing-icons/src/` |
 | `apps/web` | The website (Next.js): public library at `/`, admin at `/admin` |

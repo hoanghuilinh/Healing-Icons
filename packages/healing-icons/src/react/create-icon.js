@@ -1,4 +1,11 @@
-import { createElement as h, forwardRef } from 'react';
+import * as React from 'react';
+
+const { createElement: h, forwardRef } = React;
+
+// Defaults from <HealingIconsProvider> (provider.js). React Server Components have no context,
+// so icons rendered there just use their own props.
+export const IconContext = typeof React.createContext === 'function' ? React.createContext(null) : null;
+const NO_DEFAULTS = {};
 
 const recolor = (a, c) => ({
   ...(a.fill !== 'none' ? { fill: c } : null),
@@ -33,7 +40,10 @@ export const resolveStrokeWidth = (strokeWidth, absolute, size, viewBoxWidth) =>
 export const createIcon = (displayName, attrs, nodes) => {
   const viewBoxWidth = Number(String(attrs.viewBox ?? '').split(/[\s,]+/)[2]) || 0;
   const Icon = forwardRef(
-    ({ size = 24, color, secondaryColor, strokeWidth, absoluteStrokeWidth, title, children, ...rest }, ref) => {
+    (props, ref) => {
+      // `variant` is a provider default for <DynamicIcon>, not an SVG attribute.
+      const { variant: _variant, ...defaults } = (IconContext && React.useContext(IconContext)) || NO_DEFAULTS;
+      const { size = 24, color, secondaryColor, strokeWidth, absoluteStrokeWidth, title, children, ...rest } = { ...defaults, ...props };
       const sw = resolveStrokeWidth(strokeWidth, absoluteStrokeWidth, size, viewBoxWidth);
       return h(
         'svg',

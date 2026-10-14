@@ -5,6 +5,18 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+- **Search from the terminal**: `npx healing-icons search shopping cart` (synonyms, small typos, Vietnamese, old
+  names; `--style`, `--limit`, `--json` for scripts and AI assistants). The same ranking is exported as
+  `rankIcons()` from `healing-icons/search`, and the website now uses it too.
+- **Animations**: `animations.css` in every package (`healing-icons/animations.css`, `@healing-icons/react/animations.css`, …)
+  with `hi-spin`, `hi-spin-reverse`, `hi-pulse`, `hi-beat`, `hi-fade`, `hi-bounce`, `hi-shake`, `hi-wiggle` and
+  `hi-float`, tunable with CSS custom properties and off under `prefers-reduced-motion`.
+- **App-wide defaults**: `<HealingIconsProvider size strokeWidth color … variant>` in `@healing-icons/react` and
+  `@healing-icons/react-native`, `app.use(createHealingIcons({ … }))` in `@healing-icons/vue`. `variant` sets the
+  default style of `DynamicIcon`.
+- **Renamed icons keep working**: old names listed in `icons/aliases.json` become deprecated aliases (component,
+  SVG file, `DynamicIcon` and web component name, `IconName`), and `icons.json` lists them as `aliases`.
+
 ## 0.7.0 - 2026-10-13
 
 - **New package `@healing-icons/svelte`**: Svelte 5 components with the same props, single-icon imports
