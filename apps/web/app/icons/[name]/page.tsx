@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { IconPageDetails } from "@/components/IconPageDetails";
 import { PageShell } from "@/components/SiteChrome";
-import { getIcon, relatedIcons } from "@/lib/icon-data";
+import { addedIn, getIcon, relatedIcons, renamedTo } from "@/lib/icon-data";
 import { icons, styles } from "@/lib/icons";
 import { componentName } from "@/lib/packages";
 import { categoryLabel, titleCase } from "@/lib/labels";
@@ -68,7 +68,13 @@ function IconPageSkeleton() {
 async function IconPageContent({ params }: { params: PageProps<"/icons/[name]">["params"] }) {
   const { name } = await params;
   const icon = getIcon(name);
-  if (!icon) notFound();
+  if (!icon) {
+    // Old names of renamed icons keep their links working.
+    const current = renamedTo(name);
+    if (current) permanentRedirect(`/icons/${current}`);
+    notFound();
+  }
+  const version = addedIn(name);
   const related = relatedIcons(name, 12);
   const firstStyle = styles.find((s) => icon.svgs[s])!;
 
@@ -93,7 +99,22 @@ async function IconPageContent({ params }: { params: PageProps<"/icons/[name]">[
           <p className="mt-2 text-muted">
             {categoryLabel(icon.category)} · <span className="font-mono">{componentName(name)}</span> ·{" "}
             {styles.filter((s) => icon.svgs[s]).length} styles
+            {version ? (
+              <>
+                {" · "}
+                <Link href="/whats-new" className="hover:text-foreground hover:underline">
+                  Added in v{version}
+                </Link>
+              </>
+            ) : (
+              " · New, not released yet"
+            )}
           </p>
+          {icon.aliases.length > 0 && (
+            <p className="mt-1 text-sm text-muted">
+              Formerly <span className="font-mono">{icon.aliases.join(", ")}</span> (old names still work, but are deprecated)
+            </p>
+          )}
           <div className="mt-6 max-w-2xl rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] sm:p-6">
             <IconPageDetails name={name} category={icon.category} tags={icon.tags} styles={styles} svgs={icon.svgs} />
           </div>

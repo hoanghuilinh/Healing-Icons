@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Icon pages not prerendered at build time read the icon data at runtime: ship it with the function.
   outputFileTracingIncludes: {
-    "/icons/*": ["./public/data/**/*"],
+    "/icons/*": ["./public/data/**/*", "../../packages/healing-icons/history.json", "../../packages/healing-icons/released-icons.txt"],
   },
   partialPrefetching: true,
   turbopack: {

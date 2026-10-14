@@ -5,8 +5,9 @@ import { useEffect, useMemo, useState } from "react";
 import pkg from "healing-icons/package.json";
 import { CheckIcon, CopyIcon, DownloadIcon, MoonIcon, Segmented, StarIcon, SunIcon, copyText, toast } from "@/components/ui";
 import { FRAMEWORKS, type Framework } from "@/lib/packages";
-import { CDN_FRAMEWORKS, iconSnippet } from "@/lib/snippets";
-import { cssMask, customizeSvg, hasStroke, isDuo, svgDataUri, svgToPng } from "@/lib/svg-tools";
+import { ANIMATIONS, CDN_FRAMEWORKS, iconSnippet } from "@/lib/snippets";
+import { BADGES, addBadge, cssMask, customizeSvg, hasStroke, isDuo, svgDataUri, svgToPng, type Badge } from "@/lib/svg-tools";
+import "healing-icons/animations.css";
 import { titleCase } from "@/lib/labels";
 import { useT } from "@/components/I18nProvider";
 import { addRecent, toggleFavorite, useSavedIcons } from "@/lib/saved-icons";
@@ -70,6 +71,8 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
   const [secondaryColor, setSecondaryColor] = useState("");
   const [strokeWidth, setStrokeWidth] = useState<number | null>(null);
   const [exportSize, setExportSize] = useState(24);
+  const [animation, setAnimation] = useState("");
+  const [badge, setBadge] = useState<Badge | "">("");
   const { copied, copy } = useCopied();
   const { t } = useT();
   const favorite = useSavedIcons("favorites").includes(name);
@@ -78,16 +81,17 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
   const stroked = hasStroke(svg);
   const baseStroke = Number(svg.match(/stroke-width="([d.]+)"/)?.[1] ?? 1.5);
   const duo = isDuo(svg);
+  // Badge first, so the color and stroke customization also apply to it.
   const custom = useMemo(
     () =>
-      customizeSvg(svg, {
+      customizeSvg(badge && svg ? addBadge(svg, badge, `${name}-${style}`) : svg, {
         color: color || undefined,
         secondaryColor: duo ? secondaryColor || undefined : undefined,
         strokeWidth: stroked && strokeWidth != null ? strokeWidth : undefined,
       }),
-    [svg, color, secondaryColor, strokeWidth, duo, stroked],
+    [svg, badge, name, style, color, secondaryColor, strokeWidth, duo, stroked],
   );
-  const customized = !!(color || (duo && secondaryColor) || (stroked && strokeWidth != null));
+  const customized = !!(color || (duo && secondaryColor) || (stroked && strokeWidth != null) || animation || badge);
   const withSize = (s: number) => custom.replace("<svg ", `<svg width="${s}" height="${s}" `);
 
   // Code snippet reflects the customization.
@@ -99,6 +103,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
     color: color || undefined,
     secondaryColor: duo && secondaryColor ? secondaryColor : undefined,
     strokeWidth: stroked && strokeWidth != null ? strokeWidth : undefined,
+    animation: animation || undefined,
   });
 
   const fileBase = `${name}${style === styles[0] ? "" : `-${style}`}`;
@@ -198,7 +203,9 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
             {dark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
           </button>
           {svg ? (
-            <span key={`${name}-${style}`} className="anim-check" dangerouslySetInnerHTML={{ __html: withSize(96) }} />
+            <span key={`${name}-${style}`} className="anim-check">
+              <span key={animation} className={`inline-flex ${animation ? `hi-${animation}` : ""}`} dangerouslySetInnerHTML={{ __html: withSize(96) }} />
+            </span>
           ) : (
             <span className="text-sm text-muted">{t("notAvailable", { style: titleCase(style) })}</span>
           )}
@@ -209,7 +216,7 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           >
             {PREVIEW_SIZES.map((s) => (
               <span key={s} className="flex flex-col items-center gap-1" title={`${s}px`}>
-                <span dangerouslySetInnerHTML={{ __html: withSize(s) }} />
+                <span className={`inline-flex ${animation ? `hi-${animation}` : ""}`} dangerouslySetInnerHTML={{ __html: withSize(s) }} />
                 <span className={`text-[10px] tabular-nums ${dark ? "text-white/60" : "text-muted"}`}>{s}px</span>
               </span>
             ))}
@@ -237,6 +244,36 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           </label>
         )}
         <label className="flex items-center gap-2 text-muted">
+          {t("animation")}
+          <select
+            value={animation}
+            onChange={(e) => setAnimation(e.target.value)}
+            className="h-7 rounded-md border border-line bg-surface px-1.5 text-xs text-foreground"
+          >
+            <option value="">{t("none")}</option>
+            {ANIMATIONS.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-muted">
+          {t("badge")}
+          <select
+            value={badge}
+            onChange={(e) => setBadge(e.target.value as Badge | "")}
+            className="h-7 rounded-md border border-line bg-surface px-1.5 text-xs text-foreground"
+          >
+            <option value="">{t("none")}</option>
+            {BADGES.map((b) => (
+              <option key={b} value={b}>
+                {b}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex items-center gap-2 text-muted">
           {t("export")}
           <select
             value={exportSize}
@@ -256,6 +293,8 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
               setColor("");
               setSecondaryColor("");
               setStrokeWidth(null);
+              setAnimation("");
+              setBadge("");
             }}
             className="press anim-fade-in ml-auto text-xs text-muted underline-offset-2 hover:text-foreground hover:underline"
           >
@@ -323,6 +362,8 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
         {snippet}
       </pre>
       {cdn && <p className="anim-fade-in mt-1.5 text-xs text-muted">{t("cdnHint")}</p>}
+      {badge && <p className="anim-fade-in mt-1.5 text-xs text-muted">{t("badgeHint")}</p>}
+      {animation && framework === "react-native" && <p className="anim-fade-in mt-1.5 text-xs text-muted">{t("animationRnHint")}</p>}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {actions.map((a) => {

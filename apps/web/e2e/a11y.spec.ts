@@ -17,6 +17,8 @@ for (const path of ["/", "/vi", "/icons/heart", "/whats-new", "/docs", "/showcas
 test("icon dialog has no serious accessibility issues", async ({ page }) => {
   await page.goto("/?icon=heart");
   await expect(page.getByRole("dialog")).toBeVisible();
+  // The other styles load after the dialog opens; check once their buttons have settled.
+  await page.waitForLoadState("networkidle");
   const results = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2a", "wcag2aa"]).analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
