@@ -1,6 +1,6 @@
 {
   "name": "@healing-icons/angular",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Healing Icons: 3,500+ icons in 4 styles for Angular (standalone component, tree-shakable icon data)",
   "license": "MIT",
   "homepage": "https://healing-icons.vercel.app",
