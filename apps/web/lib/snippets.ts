@@ -7,6 +7,8 @@ export type SnippetOptions = {
   color?: string;
   secondaryColor?: string;
   strokeWidth?: number;
+  /** Package version ("0.7"): Web Component and SVG snippets load from the CDN instead of npm. */
+  cdn?: string;
 };
 
 export type Snippet = {
@@ -21,8 +23,12 @@ export type Snippet = {
 };
 
 const DEFAULT_STYLE = "outline";
+const CDN = "https://cdn.jsdelivr.net/npm";
 
-export function iconSnippet(framework: Framework, { name, style, color, secondaryColor, strokeWidth }: SnippetOptions): Snippet {
+/** Frameworks that also work without a build step (plain HTML + CDN). */
+export const CDN_FRAMEWORKS: readonly Framework[] = ["elements", "svg"];
+
+export function iconSnippet(framework: Framework, { name, style, color, secondaryColor, strokeWidth, cdn }: SnippetOptions): Snippet {
   const component = componentName(name);
   const pkg = PACKAGES[framework];
   const attrs = (pairs: [string, string | undefined][]) =>
@@ -74,7 +80,9 @@ export function iconSnippet(framework: Framework, { name, style, color, secondar
       };
     }
     case "elements": {
-      const importLine = `import "${pkg}";\nimport "${pkg}/${style}/${name}";`;
+      const importLine = cdn
+        ? `<script type="module" src="${CDN}/${pkg}@${cdn}/dist/lazy.js"></script>`
+        : `import "${pkg}";\nimport "${pkg}/${style}/${name}";`;
       const tag = `<healing-icon name="${name}"${attrs([
         ["variant", style === DEFAULT_STYLE ? undefined : q(style)],
         ["color", q(color)],
@@ -84,6 +92,13 @@ export function iconSnippet(framework: Framework, { name, style, color, secondar
       return { importLine, tag, code: `${importLine}\n\n${tag}`, jsx: false };
     }
     case "svg":
+      if (cdn)
+        return {
+          importLine: "",
+          tag: "",
+          code: `<img src="${CDN}/${pkg}@${cdn}/svg/${style}/${name}.svg" width="24" height="24" alt="">`,
+          jsx: false,
+        };
       return {
         importLine: "",
         tag: "",

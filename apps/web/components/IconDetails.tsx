@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CheckIcon, CopyIcon, DownloadIcon, Segmented, StarIcon, copyText, toast } from "@/components/ui";
+import pkg from "healing-icons/package.json";
+import { CheckIcon, CopyIcon, DownloadIcon, MoonIcon, Segmented, StarIcon, SunIcon, copyText, toast } from "@/components/ui";
 import { FRAMEWORKS, type Framework } from "@/lib/packages";
-import { iconSnippet } from "@/lib/snippets";
+import { CDN_FRAMEWORKS, iconSnippet } from "@/lib/snippets";
 import { cssMask, customizeSvg, hasStroke, isDuo, svgDataUri, svgToPng } from "@/lib/svg-tools";
 import { titleCase } from "@/lib/labels";
 import { useT } from "@/components/I18nProvider";
@@ -12,6 +13,10 @@ import { addRecent, toggleFavorite, useSavedIcons } from "@/lib/saved-icons";
 
 const PREVIEW_SIZES = [16, 24, 32, 48];
 const EXPORT_SIZES = [16, 24, 32, 48, 64, 128, 256, 512];
+/** CDN URLs pin major.minor so pages get fixes but not breaking renames. */
+const CDN_VERSION = pkg.version.split(".").slice(0, 2).join(".");
+/** Fixed dark backdrop for "preview on dark background", independent of the site theme. */
+const DARK_PREVIEW = { background: "#0b1310", color: "#ecfdf5", dot: "rgb(255 255 255 / 0.1)" };
 
 export type IconDetailsProps = {
   name: string;
@@ -59,6 +64,8 @@ function useCopied() {
 export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initialColor = "", onTag, tagHref }: IconDetailsProps) {
   const svg = getSvg(style) ?? "";
   const [framework, setFramework] = useState<Framework>("react");
+  const [source, setSource] = useState<"npm" | "cdn">("npm");
+  const [dark, setDark] = useState(false);
   const [color, setColor] = useState(initialColor);
   const [secondaryColor, setSecondaryColor] = useState("");
   const [strokeWidth, setStrokeWidth] = useState<number | null>(null);
@@ -84,7 +91,9 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
   const withSize = (s: number) => custom.replace("<svg ", `<svg width="${s}" height="${s}" `);
 
   // Code snippet reflects the customization.
+  const cdn = source === "cdn" && CDN_FRAMEWORKS.includes(framework);
   const { importLine, tag, code: snippet, jsx } = iconSnippet(framework, {
+    cdn: cdn ? CDN_VERSION : undefined,
     name,
     style,
     color: color || undefined,
@@ -168,11 +177,26 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
         </button>
       </div>
 
-      <div className="my-4 overflow-hidden rounded-xl border border-line bg-background">
+      <div
+        className="my-4 overflow-hidden rounded-xl border border-line bg-background transition-colors"
+        style={dark ? { background: DARK_PREVIEW.background, color: DARK_PREVIEW.color } : undefined}
+      >
         <div
-          className="flex h-40 items-center justify-center"
-          style={{ backgroundImage: "radial-gradient(circle, var(--line) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+          className="relative flex h-40 items-center justify-center"
+          style={{
+            backgroundImage: `radial-gradient(circle, ${dark ? DARK_PREVIEW.dot : "var(--line)"} 1px, transparent 1px)`,
+            backgroundSize: "16px 16px",
+          }}
         >
+          <button
+            onClick={() => setDark((d) => !d)}
+            aria-pressed={dark}
+            aria-label={t("darkBg")}
+            title={dark ? t("lightBg") : t("darkBg")}
+            className={`press absolute top-2 right-2 rounded-md p-1.5 ${dark ? "text-white/70 hover:bg-white/10 hover:text-white" : "text-muted hover:bg-surface hover:text-foreground"}`}
+          >
+            {dark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
+          </button>
           {svg ? (
             <span key={`${name}-${style}`} className="anim-check" dangerouslySetInnerHTML={{ __html: withSize(96) }} />
           ) : (
@@ -180,11 +204,13 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
           )}
         </div>
         {svg && (
-          <div className="flex items-end justify-center gap-6 border-t border-line bg-surface/60 px-4 py-2.5">
+          <div
+            className={`flex items-end justify-center gap-6 border-t px-4 py-2.5 ${dark ? "border-white/10 bg-white/5" : "border-line bg-surface/60"}`}
+          >
             {PREVIEW_SIZES.map((s) => (
               <span key={s} className="flex flex-col items-center gap-1" title={`${s}px`}>
                 <span dangerouslySetInnerHTML={{ __html: withSize(s) }} />
-                <span className="text-[10px] text-muted tabular-nums">{s}px</span>
+                <span className={`text-[10px] tabular-nums ${dark ? "text-white/60" : "text-muted"}`}>{s}px</span>
               </span>
             ))}
           </div>
@@ -265,18 +291,38 @@ export function IconDetails({ name, tags, style, styles, getSvg, onStyle, initia
             options={FRAMEWORKS.map((f) => ({ value: f.id, label: <span title={f.label}>{f.short}</span> }))}
           />
         </div>
-        {framework !== "svg" && (
-          <button
-            onClick={() => copy("import", importLine, t("importCopied"))}
-            className="press text-xs text-muted underline-offset-2 hover:text-foreground hover:underline"
-          >
-            {copied === "import" ? t("copied") : t("copyImport")}
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          {CDN_FRAMEWORKS.includes(framework) && (
+            <Segmented
+              size="sm"
+              label={t("source")}
+              value={source}
+              onChange={setSource}
+              options={[
+                { value: "npm", label: "npm" },
+                { value: "cdn", label: "CDN" },
+              ]}
+            />
+          )}
+          {importLine && (
+            <button
+              onClick={() => copy("import", importLine, cdn ? t("scriptCopied") : t("importCopied"))}
+              className="press text-xs text-muted underline-offset-2 hover:text-foreground hover:underline"
+            >
+              {copied === "import" ? t("copied") : cdn ? t("copyScript") : t("copyImport")}
+            </button>
+          )}
+        </div>
       </div>
-      <pre key={framework} tabIndex={0} aria-label={t("framework")} className="anim-fade-in overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs leading-relaxed">
+      <pre
+        key={`${framework}-${cdn}`}
+        tabIndex={0}
+        aria-label={t("framework")}
+        className="anim-fade-in overflow-x-auto rounded-lg bg-background p-3 font-mono text-xs leading-relaxed"
+      >
         {snippet}
       </pre>
+      {cdn && <p className="anim-fade-in mt-1.5 text-xs text-muted">{t("cdnHint")}</p>}
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {actions.map((a) => {

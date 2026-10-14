@@ -45,6 +45,18 @@ test("Web component: kebab attributes, variant omitted for the default style", (
   assert.equal(s.tag, `<healing-icon name="arrow-left" variant="fill" color="#ff0000" secondary-color="#00ff00" stroke-width="2"></healing-icon>`);
 });
 
+test("CDN: Web Component loads the lazy build, SVG becomes a versioned <img>", () => {
+  const s = iconSnippet("elements", { ...custom, cdn: "0.7" });
+  assert.equal(s.importLine, `<script type="module" src="https://cdn.jsdelivr.net/npm/@healing-icons/elements@0.7/dist/lazy.js"></script>`);
+  assert.equal(s.tag, iconSnippet("elements", custom).tag);
+  assert.equal(
+    iconSnippet("svg", { ...plain, cdn: "0.7" }).code,
+    `<img src="https://cdn.jsdelivr.net/npm/healing-icons@0.7/svg/fill/arrow-left.svg" width="24" height="24" alt="">`,
+  );
+  // Frameworks that need a build ignore the option.
+  assert.equal(iconSnippet("react", { ...plain, cdn: "0.7" }).code, iconSnippet("react", plain).code);
+});
+
 test("install commands", () => {
   assert.equal(installCommand("svelte"), "npm install @healing-icons/svelte");
   assert.equal(installCommand("react-native"), "npm install @healing-icons/react-native react-native-svg");

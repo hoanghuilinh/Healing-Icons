@@ -183,6 +183,17 @@ export const StarIcon = ({ className, filled }: SvgProps & { filled?: boolean })
     <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />
   </svg>
 );
+export const MoonIcon = ({ className }: SvgProps) => (
+  <svg {...base} className={className}>
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+  </svg>
+);
+export const SunIcon = ({ className }: SvgProps) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+  </svg>
+);
 export const Spinner = ({ className }: SvgProps) => (
   <svg {...base} className={`anim-spin ${className ?? ""}`}>
     <path d="M12 3a9 9 0 1 0 9 9" />
