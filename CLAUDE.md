@@ -58,7 +58,7 @@
 - Open VSX: tạm gác (xem Backlog).
 - Website: mục "In your editor and design tools" (trang chủ `#tools` + /docs#tools) đọc từ `apps/web/lib/integrations.ts`; Raycast/Figma đang `live: false` → khi Store duyệt thì đổi thành `true` (URL đã điền sẵn: raycast.com/hoang_huy_linh/healing-icons, figma.com/community/plugin/1691872209571203513).
 - Trình đọc màn hình: checklist ở `apps/web/SCREEN-READER.md`; CHỜ người dùng chạy NVDA và gửi kết quả. Lúc chuẩn bị đã sửa lỗi Ctrl+K trên hộp thoại icon (Esc đóng cả 2 lớp, focus rơi về body, Tab lọt ra ngoài, đóng trễ 180 ms đóng nhầm icon mới) + e2e.
-- Máy công ty: Node 24.14.1 → Angular 22 cảnh báo EBADENGINE (cần ≥24.15), vẫn chạy được; nên nâng Node.
+- Node: cài qua winget (`winget upgrade --id OpenJS.NodeJS.LTS --exact`). Máy công ty đã lên 24.20.0 (14/10/2026), hết cảnh báo EBADENGINE của Angular 22 (cần ≥24.15) — máy nhà cũng nên ≥24.15. npm 11.19 cảnh báo `install-scripts` cho `unrs-resolver` (gói của eslint-import-resolver) — chỉ là cảnh báo, lint vẫn chạy; không cần approve.
 
 ## Backlog (tạm gác 14/10/2026 — chỉ làm khi người dùng nhắc)
 - **Open VSX** (đã có tài khoản open-vsx.org, đăng nhập GitHub "hoanghuilinh"; chưa có namespace). Còn lại: (1) người dùng ký Publisher Agreement: Profile → Log in with Eclipse (tài khoản Eclipse, ô GitHub Username = `hoanghuilinh`) → Agree; (2) tạo namespace `hoanghuilinh` (nút + ở NAMESPACES); (3) Trusted Publishers: repo `hoanghuilinh/Healing-Icons`, workflow `release-vscode.yml`, không environment. Sau đó Claude: sửa release-vscode.yml dùng `ovsx publish --trusted-publishing` + `permissions: id-token: write`, bỏ OVSX_PAT/create-namespace; chạy `gh workflow run release-vscode.yml -f bump=patch` (→ 0.1.1, upload .vsix lên Marketplace); đổi `live: true` link Open VSX trong `apps/web/lib/integrations.ts`. Nếu form Trusted Publisher không như trên thì dùng Access Token → secret `OVSX_PAT` (workflow hiện tại đã hỗ trợ). Thông tin trusted publishing chỉ từ nguồn thứ ba — đối chiếu form thật.
@@ -66,7 +66,6 @@
 - **Raycast PR** (raycast/extensions#32299): chờ Raycast duyệt; khi có góp ý của người review thì sửa trong apps/raycast-extension + đẩy lên PR. Chưa quyết: trả lời/Resolve 3 luồng góp ý của Greptile. Khi được merge: đổi `live: true` cho Raycast trong integrations.ts.
 - **Figma Community** (plugin 1691872209571203513): chờ email duyệt; khi duyệt đổi `live: true` cho Figma trong integrations.ts.
 - **Repo GitHub private**: chờ người dùng quyết public hay không (link GitHub trên npm/Marketplace/Figma/website đang 404 với người ngoài).
-- **Node máy công ty** 24.14.1 → nâng ≥24.15 (Angular 22 cảnh báo EBADENGINE).
 - Số icon lệch giữa style (fill 3503, glyph-duo 3504, outline 3503, outline-duo 3502) — chỉ báo, thuộc nhóm "nội dung bộ icon" người dùng đã gạt.
 
 ## Lộ trình cải tiến (đã duyệt 13/10/2026)
