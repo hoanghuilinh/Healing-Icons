@@ -27,7 +27,6 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test   # package + website unit tests
-      - run: node --test "apps/vscode-extension/test/*.test.js"
       # End-to-end + accessibility tests against the production build (apps/web/e2e)
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e -w web
@@ -51,3 +50,25 @@ jobs:
           name: lighthouse
           path: apps/web/lighthouse
           retention-days: 14
+
+  # The editor/launcher extensions live outside the npm workspaces, so they get their own job.
+  extensions:
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/raycast-extension/package-lock.json
+      - name: VS Code extension tests
+        run: node --test "apps/vscode-extension/test/*.test.js"
+      - name: Figma plugin check
+        run: node apps/figma-plugin/check.mjs
+      # Same checks the Raycast Store runs on the PR (raycast/extensions)
+      - name: Raycast extension (ray lint + build, which type-checks)
+        working-directory: apps/raycast-extension
+        run: |
+          npm ci
+          npx ray lint
+          npx ray build -e dist
