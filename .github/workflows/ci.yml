@@ -4,10 +4,17 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run by hand on another runner image, e.g. before GitHub moves ubuntu-latest:
+  # gh workflow run ci.yml -f runner=ubuntu-26.04
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner image
+        default: ubuntu-latest
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
