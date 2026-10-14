@@ -34,7 +34,7 @@ jobs:
         env:
           # dummy value so the read-only admin e2e tests can sign in (local storage mode in CI)
           ADMIN_PASSWORD: ci-e2e-only
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-traces
@@ -45,7 +45,7 @@ jobs:
       - name: Lighthouse
         working-directory: apps/web
         run: npx --yes @lhci/cli@0.15.1 autorun
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse
