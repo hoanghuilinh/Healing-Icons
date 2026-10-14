@@ -42,6 +42,11 @@ GitHub → Actions → **Release** → Run workflow (or `gh workflow run release
 It bumps the version, updates the changelog, publishes to npm via Trusted Publishing, tags the commit
 and creates a GitHub Release.
 
+VS Code extension: Actions → **Release VS Code extension** (`gh workflow run release-vscode.yml -f bump=patch`;
+add `-f dry_run=true` to only test and package). It publishes to Open VSX (secret `OVSX_PAT`), tags
+`vscode-vX.Y.Z` and attaches the `.vsix` to a GitHub Release; upload that file to the VS Code Marketplace at
+marketplace.visualstudio.com/manage.
+
 ## License
 
 By contributing you agree that your contributions are licensed under the [MIT License](./LICENSE).

@@ -1,0 +1,80 @@
+# Release the VS Code extension (apps/vscode-extension).
+# Run manually: GitHub > Actions > Release VS Code extension > Run workflow
+# (or `gh workflow run release-vscode.yml -f bump=patch`).
+# - Open VSX (Cursor, Windsurf, VSCodium): published here when the OVSX_PAT secret is set
+#   (token from open-vsx.org > Settings > Access Tokens).
+# - VS Code Marketplace: Azure DevOps retires the global PATs vsce needs on 1/12/2026, so the .vsix is
+#   attached to the GitHub Release and uploaded by hand at marketplace.visualstudio.com/manage.
+name: Release VS Code extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      dry_run:
+        description: Dry run (test + package only; the .vsix is a workflow artifact)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/vscode-extension
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm test
+      - name: Bump version
+        id: version
+        run: |
+          npm version ${{ inputs.bump }} --no-git-tag-version > /dev/null
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "vsix=healing-icons-vscode-$V.vsix" >> "$GITHUB_OUTPUT"
+      - name: Package
+        run: npx --yes @vscode/vsce@3 package --no-dependencies -o "${{ steps.version.outputs.vsix }}"
+      - name: Publish to Open VSX
+        if: env.OVSX_PAT != '' && !inputs.dry_run
+        run: |
+          # The namespace only has to be created once; afterwards this says it already exists.
+          npx --yes ovsx@1 create-namespace hoanghuilinh || true
+          npx --yes ovsx@1 publish "${{ steps.version.outputs.vsix }}"
+      - name: Dry run artifact
+        if: inputs.dry_run
+        uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: apps/vscode-extension/${{ steps.version.outputs.vsix }}
+      - name: Commit version and tag
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add package.json
+          git commit -m "release: VS Code extension v${{ steps.version.outputs.version }}"
+          git tag -a "vscode-v${{ steps.version.outputs.version }}" -m "VS Code extension v${{ steps.version.outputs.version }}"
+          git push --follow-tags
+      - name: GitHub Release (with the .vsix)
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+          OPEN_VSX: ${{ env.OVSX_PAT != '' && 'Published to Open VSX.' || 'Not published to Open VSX (no OVSX_PAT secret).' }}
+        # --latest=false: "Latest" stays on the npm package release
+        run: |
+          gh release create "vscode-v$V" "${{ steps.version.outputs.vsix }}" --latest=false \
+            --title "VS Code extension v$V" \
+            --notes "$OPEN_VSX VS Code Marketplace: download the .vsix below and upload it at https://marketplace.visualstudio.com/manage/publishers/hoanghuilinh."
