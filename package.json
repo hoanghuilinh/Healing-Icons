@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "build:icons": "npm run build -w healing-icons",
+    "build:font": "npm run build -w @healing-icons/font",
     "build": "npm run build:icons && npm run build -w web",
     "build:web": "npm run build -w healing-icons -- --only=react && npm run build -w web",
     "dev": "npm run build -w healing-icons -- --only=react && npm run dev -w web",

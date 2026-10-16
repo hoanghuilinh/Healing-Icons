@@ -1,0 +1,36 @@
+{
+  "name": "@healing-icons/font",
+  "version": "0.8.0",
+  "description": "Healing Icons: 3,500+ icons in 4 styles as icon fonts (TTF + WOFF2) with ligatures, for the web, Figma, Office and Windows apps",
+  "license": "MIT",
+  "homepage": "https://healing-icons.vercel.app/docs#font",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoanghuilinh/Healing-Icons.git",
+    "directory": "packages/font"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "style": "./dist/healing-icons.css",
+  "exports": {
+    ".": "./dist/healing-icons.css",
+    "./css": "./dist/healing-icons.css",
+    "./codepoints.json": "./dist/codepoints.json",
+    "./*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "icons",
+    "icon-font",
+    "font",
+    "ligatures",
+    "figma",
+    "healing-icons"
+  ],
+  "scripts": {
+    "build": "node scripts/fonts.mjs build",
+    "test": "node scripts/fonts.mjs check"
+  }
+}

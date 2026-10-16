@@ -1,0 +1,4 @@
+# Python packages for scripts/fonts (installed into .venv-fonts by scripts/fonts.mjs)
+fonttools[woff]==4.67.0
+numpy==2.5.4
+skia-pathops==0.9.2
