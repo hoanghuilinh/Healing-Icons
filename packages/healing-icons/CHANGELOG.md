@@ -5,6 +5,16 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+- **New package `@healing-icons/font`**: all 4 styles as icon fonts, `.ttf` and `.woff2` (families "Healing Icons
+  Outline", "Outline Duo", "Fill", "Glyph Duo"). Type an icon's name in the font and it turns into the icon
+  (ligatures), so they work in Figma, Word or PowerPoint after installing the `.ttf`; in Windows apps (WinUI, WPF, …)
+  use the code point. On the web: `import "@healing-icons/font"`, then `<i class="hi-font-outline hi-heart"></i>` or
+  `<i class="hi-font-outline">heart</i>`. The duo styles' faded layer is a COLRv1 color layer in the text color;
+  apps without color fonts show a one-color fallback. Strokes are fixed at the 1.5 width. The GitHub Release has
+  the fonts as a ZIP.
+- `icons.json` lists each icon's font `codepoint`. Code points are fixed (`icons/codepoints.json`), shared by all
+  styles and never reused.
+
 ## 0.8.0 - 2026-10-14
 
 - **Search from the terminal**: `npx healing-icons search shopping cart` (synonyms, small typos, Vietnamese, old

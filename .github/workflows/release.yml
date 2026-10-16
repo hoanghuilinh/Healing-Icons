@@ -16,7 +16,7 @@ on:
 
 env:
   # Component packages, published before the core package and kept on its version.
-  COMPONENT_PACKAGES: react vue svelte elements angular react-native
+  COMPONENT_PACKAGES: react vue svelte elements angular react-native font
 
 permissions:
   contents: write
@@ -32,8 +32,11 @@ jobs:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
+      # @healing-icons/font is built with Python (packages/font/scripts/fonts)
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
       - run: npm ci
-      - run: npm run build:icons
       - name: Bump version
         id: version
         # healing-icons and every component package are released together with one version.
@@ -44,6 +47,12 @@ jobs:
           V=$(node -p "require('./package.json').version")
           for p in $COMPONENT_PACKAGES; do (cd ../$p && npm version "$V" --no-git-tag-version --allow-same-version > /dev/null); done
           echo "version=v$V" >> "$GITHUB_OUTPUT"
+      # Fonts first: they give new icons a code point in icons/codepoints.json, which icons.json lists.
+      - name: Build icon fonts
+        run: |
+          npm run build -w @healing-icons/font
+          npm test -w @healing-icons/font
+      - run: npm run build:icons
       - name: Update changelog
         working-directory: packages/healing-icons
         run: |
@@ -60,7 +69,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add packages/*/package.json packages/healing-icons/CHANGELOG.md packages/healing-icons/history.json packages/healing-icons/released-icons.txt package-lock.json
+          git add packages/*/package.json packages/healing-icons/CHANGELOG.md packages/healing-icons/history.json packages/healing-icons/released-icons.txt package-lock.json icons/codepoints.json
           git commit -m "release: healing-icons ${{ steps.version.outputs.version }}"
           # annotated tag: --follow-tags only pushes annotated tags
           git tag -a "${{ steps.version.outputs.version }}" -m "healing-icons ${{ steps.version.outputs.version }}"
@@ -68,4 +77,7 @@ jobs:
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ steps.version.outputs.version }}" --title "healing-icons ${{ steps.version.outputs.version }}" --notes-file "$RUNNER_TEMP/notes.md"
+        # the fonts as a ZIP for designers who don't use npm (install the .ttf files)
+        run: |
+          zip -qj "$RUNNER_TEMP/healing-icons-fonts-${{ steps.version.outputs.version }}.zip" packages/font/dist/* packages/font/LICENSE packages/font/README.md
+          gh release create "${{ steps.version.outputs.version }}" --title "healing-icons ${{ steps.version.outputs.version }}" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP/healing-icons-fonts-${{ steps.version.outputs.version }}.zip"

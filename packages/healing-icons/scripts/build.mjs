@@ -415,6 +415,10 @@ async function build() {
   console.log(`  files written in ${((Date.now() - writeStarted) / 1000).toFixed(1)}s`);
 
   const metaList = [...meta.values()].sort((a, b) => a.name.localeCompare(b.name));
+  // Icon font code points (icons/codepoints.json, kept by packages/font); icons added since the last
+  // release don't have one yet.
+  const codepoints = JSON.parse(await readFile(path.join(iconsDir, 'codepoints.json'), 'utf8').catch(() => '{}'));
+  for (const m of metaList) if (codepoints[m.name]) m.codepoint = codepoints[m.name];
 
   // IconName / IconStyle unions (types only), shipped in every package.
   const namesDts = [

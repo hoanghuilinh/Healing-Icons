@@ -26,6 +26,7 @@
 | [`@healing-icons/angular`](https://www.npmjs.com/package/@healing-icons/angular) | Angular standalone component |
 | [`@healing-icons/react-native`](https://www.npmjs.com/package/@healing-icons/react-native) | React Native (react-native-svg) |
 | [`@healing-icons/elements`](https://www.npmjs.com/package/@healing-icons/elements) | `<healing-icon>` web component: any framework, plain HTML, CDN |
+| [`@healing-icons/font`](https://www.npmjs.com/package/@healing-icons/font) | Icon fonts (TTF + WOFF2) with ligatures: Figma, Office, Windows apps, web |
 | `healing-icons` (this one) | Optimized SVG files, sprites, metadata and types, for any framework or tool |
 
 Guides for each: [healing-icons.vercel.app/docs](https://healing-icons.vercel.app/docs).
@@ -118,10 +119,17 @@ and friends, and off for people who ask for reduced motion:
 <img src="https://cdn.jsdelivr.net/npm/healing-icons@0.8/svg/outline/loader.svg" class="hi-spin" alt="Loading">
 ```
 
+## Icon font
+
+Every style is also an icon font (TTF + WOFF2) in
+[`@healing-icons/font`](https://www.npmjs.com/package/@healing-icons/font). Type an icon's name in the font and it
+becomes the icon, so after installing the `.ttf` it works in **Figma**, Word and PowerPoint. On the web:
+`<i class="hi-font-outline hi-heart"></i>`; in Windows apps, the fixed `codepoint` listed in `icons.json`.
+
 ## Metadata and types
 
-`healing-icons/icons.json` lists every icon with its component name, category, available styles and search tags
-(plus `aliases`, the old names of renamed icons; those keep working as deprecated copies until a major version).
+`healing-icons/icons.json` lists every icon with its component name, category, available styles, search tags,
+icon-font `codepoint` (plus `aliases`, the old names of renamed icons; those keep working as deprecated copies until a major version).
 
 ```ts
 import type { IconName, IconStyle } from "healing-icons";
