@@ -105,3 +105,51 @@ export function addBadge(svg: string, badge: Badge, id: string) {
     `</svg>`
   );
 }
+
+// --- Geometry (web app editor): padding, rotation and flips, baked into the SVG ---
+
+export type Geometry = {
+  /** Output size in px; padding is measured against it. */
+  size: number;
+  /** Empty space on each side, in px of `size`. */
+  padding?: number;
+  /** Degrees, clockwise. */
+  rotate?: number;
+  flipX?: boolean;
+  flipY?: boolean;
+};
+
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * Sets width/height to `size` and applies padding (by growing the viewBox), rotation and flips
+ * (one transform around the center). Markup without a viewBox only gets the size.
+ */
+export function transformSvg(svg: string, { size, padding = 0, rotate = 0, flipX, flipY }: Geometry) {
+  const match = svg.match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/);
+  const box = match?.[1].match(/viewBox="([^"]+)"/)?.[1].split(/[\s,]+/).map(Number);
+  if (!match || !box || box.length !== 4) return customizeSvg(svg, { size });
+  let [x, y, w, h] = box;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const inner = Math.max(size - 2 * padding, 1);
+  const pad = padding > 0 ? (padding * w) / inner : 0;
+  const ops = [
+    rotate % 360 ? `rotate(${round(rotate)} ${round(cx)} ${round(cy)})` : "",
+    flipX || flipY ? `translate(${flipX ? round(2 * cx) : 0} ${flipY ? round(2 * cy) : 0}) scale(${flipX ? -1 : 1} ${flipY ? -1 : 1})` : "",
+  ].filter(Boolean);
+  if (pad) [x, y, w, h] = [x - pad, y - pad, w + 2 * pad, h + 2 * pad];
+  const attrs = match[1]
+    .replace(/\s(width|height)="[^"]*"/g, "")
+    .replace(/viewBox="[^"]*"/, `viewBox="${[x, y, w, h].map(round).join(" ")}"`);
+  const body = ops.length ? `<g transform="${ops.join(" ")}">${match[2]}</g>` : match[2];
+  return `<svg width="${size}" height="${size}"${attrs}>${body}</svg>`;
+}
+
+/** SVG markup as JSX: camelCase attributes (data-* and aria-* stay), class -> className. */
+export const svgToJsx = (svg: string) =>
+  svg
+    .replace(/\sclass="/g, ' className="')
+    .replace(/\s(?!data-|aria-)([a-z]+(?:-[a-z]+)+)(?==")/g, (_, attr: string) => ` ${attr.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase())}`)
+    .replace(/\sxlink:href=/g, " href=")
+    .replace(/\sxmlns:xlink="[^"]*"/g, "");

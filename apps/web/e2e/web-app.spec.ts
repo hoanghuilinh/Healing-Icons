@@ -1,0 +1,48 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const grid = (page: Page) => page.getByRole("list", { name: "Icons" });
+const card = (page: Page, name: string) => grid(page).locator(`[data-name="${name}"]`);
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/app");
+  await expect(card(page, "accessibility")).toBeVisible();
+});
+
+test("editor bakes size, padding and rotation into the exported SVG", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await card(page, "accessibility").click();
+  const editor = page.getByRole("region", { name: "accessibility" });
+  await expect(editor).toBeVisible();
+  await expect(page).toHaveURL(/\?icon=accessibility/);
+  await editor.getByLabel("Size").fill("48");
+  await editor.getByLabel("Padding").fill("6");
+  await editor.getByLabel("Rotate").fill("90");
+  await editor.getByRole("button", { name: "Copy" }).click();
+  const svg = await page.evaluate(() => navigator.clipboard.readText());
+  expect(svg).toMatch(/^<svg width="48" height="48"/);
+  expect(svg).toContain('viewBox="-3 -3 24 24"');
+  expect(svg).toContain('transform="rotate(90 9 9)"');
+  await page.keyboard.press("Escape");
+  await expect(editor).toHaveCount(0);
+});
+
+test("arrow keys move the selection; C collects; collection downloads as ZIP", async ({ page }) => {
+  await card(page, "accessibility").click();
+  await page.keyboard.press("c");
+  await page.keyboard.press("ArrowRight");
+  await expect(page).not.toHaveURL(/icon=accessibility/);
+  await page.keyboard.press("c");
+  await expect(page.getByRole("button", { name: /2 in collection/ })).toBeVisible();
+  await page.getByRole("button", { name: /2 in collection/ }).click();
+  await expect(grid(page).getByRole("listitem")).toHaveCount(2);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download ZIP" }).first().click();
+  expect((await download).suggestedFilename()).toBe("healing-icons.zip");
+});
+
+test("search and Ctrl+F", async ({ page }) => {
+  await page.keyboard.press("Control+f");
+  await expect(page.getByRole("searchbox", { name: "Search icons" })).toBeFocused();
+  await page.keyboard.type("hart");
+  await expect(grid(page).locator("[data-name]").first()).toHaveAttribute("data-name", "heart");
+});

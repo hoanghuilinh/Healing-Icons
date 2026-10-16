@@ -47,6 +47,9 @@ export function SiteHeader({ lang = "en", alternate }: { lang?: Lang; alternate?
         <span className="hidden min-[400px]:inline">Healing Icons</span>
       </Link>
       <nav className="flex items-center gap-4 text-sm text-muted sm:gap-5">
+        <Link href={lang === "vi" ? "/vi/app" : "/app"} className={NAV_LINK}>
+          {t("webApp")}
+        </Link>
         <Link href={docsPath(lang)} className={NAV_LINK}>
           {t("docs")}
         </Link>
@@ -76,6 +79,9 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
         </Link>
         <Link href={docsPath(lang)} className={NAV_LINK}>
           {t("docs")}
+        </Link>
+        <Link href={lang === "vi" ? "/vi/app" : "/app"} className={NAV_LINK}>
+          {t("webApp")}
         </Link>
         <Link href={lang === "vi" ? "/vi/showcase" : "/showcase"} className={NAV_LINK}>
           {t("showcase")}

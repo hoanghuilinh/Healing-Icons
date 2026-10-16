@@ -1,7 +1,7 @@
 // Unit tests for lib/svg-tools.ts: customization and badges in the icon dialog.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addBadge, customizeSvg } from "../lib/svg-tools.ts";
+import { addBadge, customizeSvg, svgToJsx, transformSvg } from "../lib/svg-tools.ts";
 
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="currentColor"><path d="M1 1h16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
@@ -27,4 +27,30 @@ test("badge follows color and stroke customization, but the slash cut-out keeps 
 
 test("markup without a viewBox is returned unchanged", () => {
   assert.equal(addBadge("<svg></svg>", "dot", "a"), "<svg></svg>");
+});
+
+test("geometry: size only keeps the viewBox", () => {
+  assert.equal(
+    transformSvg(ICON, { size: 24 }),
+    '<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="currentColor"><path d="M1 1h16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  );
+});
+
+test("geometry: padding grows the viewBox so the icon fills size - 2 * padding", () => {
+  // 24px with 3px padding: the 18-unit icon is drawn at 18px, so the box grows by 3 units per side.
+  assert.match(transformSvg(ICON, { size: 24, padding: 3 }), /viewBox="-3 -3 24 24"/);
+});
+
+test("geometry: rotation and flips become one transform around the center", () => {
+  const out = transformSvg(ICON, { size: 18, rotate: 90, flipX: true });
+  assert.match(out, /<g transform="rotate\(90 9 9\) translate\(18 0\) scale\(-1 1\)"><path/);
+  assert.match(out, /<\/g><\/svg>$/);
+  assert.doesNotMatch(transformSvg(ICON, { size: 18, rotate: 360 }), /<g/);
+});
+
+test("svg to JSX", () => {
+  assert.equal(
+    svgToJsx('<svg class="a" viewBox="0 0 18 18"><path stroke-width="1.5" stroke-linecap="round" data-color="color-2"/></svg>'),
+    '<svg className="a" viewBox="0 0 18 18"><path strokeWidth="1.5" strokeLinecap="round" data-color="color-2"/></svg>',
+  );
 });
