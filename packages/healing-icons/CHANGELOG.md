@@ -5,6 +5,8 @@ the Release workflow turns that section into the new version and the GitHub Rele
 
 ## Unreleased
 
+## 0.9.0 - 2026-10-16
+
 - **New package `@healing-icons/font`**: all 4 styles as icon fonts, `.ttf` and `.woff2` (families "Healing Icons
   Outline", "Outline Duo", "Fill", "Glyph Duo"). Type an icon's name in the font and it turns into the icon
   (ligatures), so they work in Figma, Word or PowerPoint after installing the `.ttf`; in Windows apps (WinUI, WPF, …)
