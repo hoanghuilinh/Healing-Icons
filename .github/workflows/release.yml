@@ -60,11 +60,23 @@ jobs:
           for p in $COMPONENT_PACKAGES; do cp CHANGELOG.md ../$p/CHANGELOG.md; done
       # Components first: if a publish fails, the core package isn't left ahead of them.
       # Everything was built above, so lifecycle scripts are skipped.
+      # A version already on npm is skipped, so a run that failed halfway can simply be started again.
       - name: Publish @healing-icons/*
-        run: for p in $COMPONENT_PACKAGES; do (cd packages/$p && npm publish --access public --ignore-scripts); done
+        run: |
+          for p in $COMPONENT_PACKAGES; do
+            (cd packages/$p
+              if npm view "$(node -p "require('./package.json').name")@${V#v}" version > /dev/null 2>&1; then echo "skip $p (already on npm)"
+              else npm publish --access public --ignore-scripts; fi)
+          done
+        env:
+          V: ${{ steps.version.outputs.version }}
       - name: Publish healing-icons
         working-directory: packages/healing-icons
-        run: npm publish --access public --ignore-scripts
+        run: |
+          if npm view "healing-icons@${V#v}" version > /dev/null 2>&1; then echo "skip healing-icons (already on npm)"
+          else npm publish --access public --ignore-scripts; fi
+        env:
+          V: ${{ steps.version.outputs.version }}
       - name: Commit version and tag
         run: |
           git config user.name "github-actions[bot]"
