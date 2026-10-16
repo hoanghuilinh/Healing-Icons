@@ -1,15 +1,15 @@
 "use client";
-// Favorites and recently viewed icons, kept in this browser (localStorage). Storage can be
+// Favorites, recently viewed icons and the web app collection, kept in this browser (localStorage). Storage can be
 // unavailable (private mode, blocked site data): everything degrades to in-memory lists.
 
 import { useSyncExternalStore } from "react";
 
-const KEYS = { favorites: "hi:favorites", recent: "hi:recent" } as const;
+const KEYS = { favorites: "hi:favorites", recent: "hi:recent", collection: "hi:collection" } as const;
 type List = keyof typeof KEYS;
 const MAX_RECENT = 48;
 
-const memory: Record<List, string[]> = { favorites: [], recent: [] };
-const loaded: Record<List, boolean> = { favorites: false, recent: false };
+const memory: Record<List, string[]> = { favorites: [], recent: [], collection: [] };
+const loaded: Record<List, boolean> = { favorites: false, recent: false, collection: false };
 const listeners = new Set<() => void>();
 
 function read(list: List) {
@@ -39,8 +39,8 @@ function write(list: List, names: string[]) {
 const subscribe = (l: () => void) => {
   listeners.add(l);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === KEYS.favorites || e.key === KEYS.recent) {
-      loaded.favorites = loaded.recent = false;
+    if (e.key && (Object.values(KEYS) as string[]).includes(e.key)) {
+      loaded.favorites = loaded.recent = loaded.collection = false;
       l();
     }
   };
@@ -78,4 +78,16 @@ export function addRecent(name: string) {
 
 export function clearRecent() {
   write("recent", []);
+}
+
+/** Web app collection: icons gathered to download together. Returns whether it is now in it. */
+export function toggleCollected(name: string) {
+  const current = read("collection");
+  const has = current.includes(name);
+  write("collection", has ? current.filter((n) => n !== name) : [...current, name]);
+  return !has;
+}
+
+export function clearCollection() {
+  write("collection", []);
 }
