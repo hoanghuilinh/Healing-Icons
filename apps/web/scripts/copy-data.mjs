@@ -27,4 +27,10 @@ for (const file of (await readdir(src)).filter((f) => f.endsWith('.json'))) {
 await writeFile(path.join(webDir, 'lib/data-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 // Same map, published for other tools (the Figma plugin); see vercel.json for its CORS headers.
 await writeFile(path.join(webDir, 'public/data-manifest.json'), JSON.stringify(manifest) + '\n');
+
+// Icon font code points (name -> hex), for the Font tab of the icon dialog. A separate module so the
+// dialog can import it lazily; icons added since the last release have none yet.
+const meta = JSON.parse(await readFile(path.resolve(src, '../icons.json'), 'utf8'));
+const codepoints = Object.fromEntries(meta.filter((m) => m.codepoint).map((m) => [m.name, m.codepoint]));
+await writeFile(path.join(webDir, 'lib/codepoints.json'), JSON.stringify(codepoints) + '\n');
 console.log(`✔ Copied icon data to public/data (${Object.keys(manifest).length} files, content-hashed)`);

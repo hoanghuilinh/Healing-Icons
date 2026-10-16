@@ -15,7 +15,7 @@ test("every tool has an outline icon from the set, text in both languages and ht
     assert.ok(icon?.styles.includes("outline"), `${tool.id}: no outline icon "${tool.icon}"`);
     assert.ok(tool.text.en && tool.text.vi, tool.id);
     for (const link of tool.links) {
-      assert.match(link.url, /^https:\/\//, tool.id);
+      assert.match(link.url, /^(https:\/\/|\/docs#)/, tool.id);
       assert.ok(link.label.en && link.label.vi, tool.id);
     }
   }

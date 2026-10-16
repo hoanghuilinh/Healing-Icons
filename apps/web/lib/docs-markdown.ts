@@ -1,8 +1,9 @@
 // The docs as plain markdown for AI assistants and other tools: /docs.md, /llms.txt and
 // /llms-full.txt (see https://llmstxt.org). Same content as /docs (English).
-import { DOCS, PROPS, type Block } from "./docs.ts";
+import { DOCS, FONT_DIST, PROPS, fontFileUrl, type Block } from "./docs.ts";
 import { liveTools } from "./integrations.ts";
 import { FRAMEWORKS, installCommand } from "./packages.ts";
+import { FONT_PACKAGE, fontFamily } from "./snippets.ts";
 
 export const SITE = "https://healing-icons.vercel.app";
 
@@ -29,7 +30,10 @@ function block(b: Block, n: string, styles: readonly string[]): string {
         "| Framework | Package |",
         "| --- | --- |",
         ...FRAMEWORKS.map((f) => `| ${f.id === "svg" ? "Plain SVG / sprite" : f.label} | \`${f.pkg}\` |`),
+        `| Icon font | \`${FONT_PACKAGE}\` |`,
       ].join("\n");
+    case "fonts":
+      return [...styles.map((s) => `- [${fontFamily(s)} (.ttf)](${fontFileUrl(s)})`), `- [All font files (TTF, WOFF2, CSS)](${FONT_DIST})`].join("\n");
     case "styles":
       return styles.map((s) => `- \`${s}\``).join("\n");
     case "props":
@@ -38,7 +42,7 @@ function block(b: Block, n: string, styles: readonly string[]): string {
       );
     case "tools":
       return liveTools()
-        .map((tool) => `- **${tool.name}**: ${tool.text.en} ${tool.links.map((l) => `[${l.label.en}](${l.url})`).join(", ")}`)
+        .map((tool) => absolute(`- **${tool.name}**: ${tool.text.en} ${tool.links.map((l) => `[${l.label.en}](${l.url})`).join(", ")}`))
         .join("\n");
   }
 }
@@ -62,6 +66,7 @@ export function llmsTxt(iconCount: number, styles: readonly string[], version: s
 - Import a style entry: \`import { HeartIcon } from "@healing-icons/react/fill"\` (\`outline\` is the default entry).
 - Props everywhere: \`size\`, \`color\`, \`secondaryColor\` (duo styles), \`strokeWidth\`, \`absoluteStrokeWidth\`, \`title\` (without it the icon is aria-hidden).
 - Find a name: \`npx healing-icons search <words> --json\`, or read \`healing-icons/icons.json\` (link below).
+- Icon font: \`${FONT_PACKAGE}\` (TTF/WOFF2 per style, ligatures: \`<i class="hi-font-outline">heart</i>\` or \`<i class="hi-font-outline hi-heart"></i>\`; fixed code points in \`codepoint\` of icons.json). See [Icon font](${SITE}/docs#font).
 - Never invent icon names; search first. Old names of renamed icons still work but are deprecated.
 
 ## Docs
@@ -73,7 +78,7 @@ ${DOCS.map((s) => `- [${s.title.en}](${SITE}/docs#${s.id})`).join("\n")}
 
 - [Icon library](${SITE}/): search and preview every icon
 - [Icon page](${SITE}/icons/heart): one page per icon at /icons/<name>, with code for every framework
-- [icons.json](https://cdn.jsdelivr.net/npm/healing-icons@${version}/icons.json): name, component, category, styles, tags and aliases of every icon
+- [icons.json](https://cdn.jsdelivr.net/npm/healing-icons@${version}/icons.json): name, component, category, styles, tags, aliases and icon font code point of every icon
 
 ## Optional
 

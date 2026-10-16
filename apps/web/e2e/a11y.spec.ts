@@ -22,4 +22,10 @@ test("icon dialog has no serious accessibility issues", async ({ page }) => {
   const results = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2a", "wcag2aa"]).analyze();
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+  // The Font tab adds code point buttons and a docs link.
+  await page.getByRole("dialog").getByRole("radio", { name: "Font" }).click();
+  await expect(page.getByRole("group", { name: "Code point" })).toBeVisible();
+  const font = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(font.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 });

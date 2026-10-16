@@ -127,3 +127,57 @@ export function iconSnippet(
       };
   }
 }
+
+/** npm package of the icon fonts (same version as the other packages). */
+export const FONT_PACKAGE = "@healing-icons/font";
+
+/** Font family of a style's icon font: "outline-duo" -> "Healing Icons Outline Duo". */
+export const fontFamily = (style: string) =>
+  `Healing Icons ${style.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")}`;
+
+export type FontSnippet = {
+  /** Stylesheet import, or a <link> with `cdn`. */
+  importLine: string;
+  /** `<i>` with the icon name as text (ligature). */
+  ligature: string;
+  /** `<i>` with a class per icon. */
+  classTag: string;
+  /** Full example shown in the dialog. */
+  code: string;
+  /** "U+E631" */
+  unicode: string;
+  /** "&#xE631;" (HTML, XAML) */
+  entity: string;
+  /** WinUI 3 <FontIcon> with the .ttf in Assets/. */
+  xaml: string;
+};
+
+/** Icon font snippets for one icon; `codepoint` is its hex code point ("e631"). */
+export function fontSnippet({
+  name,
+  style,
+  codepoint,
+  cdn,
+  color,
+  animation,
+}: Pick<SnippetOptions, "name" | "style" | "cdn" | "color" | "animation"> & { codepoint: string }): FontSnippet {
+  const hex = codepoint.toUpperCase();
+  const entity = `&#x${hex};`;
+  const anim = animation ? ` hi-${animation}` : "";
+  const colorAttr = color ? ` style="color: ${color}"` : "";
+  const sheet = (pkg: string, file: string) => `<link rel="stylesheet" href="${CDN}/${pkg}@${cdn}/dist/${file}">`;
+  const importLine = cdn
+    ? [sheet(FONT_PACKAGE, "healing-icons.css"), animation && sheet(PACKAGES.svg, "animations.css")].filter(Boolean).join("\n")
+    : [`import "${FONT_PACKAGE}";`, animation && `import "${PACKAGES.svg}/animations.css";`].filter(Boolean).join("\n");
+  const ligature = `<i class="hi-font-${style}${anim}"${colorAttr} aria-hidden="true">${name}</i>`;
+  const classTag = `<i class="hi-font-${style} hi-${name}${anim}"${colorAttr} aria-hidden="true"></i>`;
+  return {
+    importLine,
+    ligature,
+    classTag,
+    code: `${importLine}\n\n<!-- type the name (ligature) -->\n${ligature}\n\n<!-- or a class per icon -->\n${classTag}`,
+    unicode: `U+${hex}`,
+    entity,
+    xaml: `<FontIcon FontFamily="/Assets/healing-icons-${style}.ttf#${fontFamily(style)}" Glyph="${entity}" />`,
+  };
+}

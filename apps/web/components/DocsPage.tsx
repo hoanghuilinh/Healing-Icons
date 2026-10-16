@@ -3,11 +3,12 @@ import { CopyCommand } from "@/components/CopyCommand";
 import { inline } from "@/components/InlineMarkdown";
 import { PageShell } from "@/components/SiteChrome";
 import { ToolCards } from "@/components/ToolCards";
-import { DOCS, PROPS, type Block } from "@/lib/docs";
+import { DOCS, FONT_DIST, PROPS, fontFileUrl, type Block } from "@/lib/docs";
 import { getIcon } from "@/lib/icon-data";
 import { docsPath, getT, type Lang } from "@/lib/i18n";
 import { icons, styles } from "@/lib/icons";
 import { FRAMEWORKS, installCommand } from "@/lib/packages";
+import { FONT_PACKAGE, fontFamily } from "@/lib/snippets";
 
 const STYLE_SAMPLES = ["heart", "airplay", "star"];
 
@@ -64,8 +65,44 @@ export function DocsPage({ lang }: { lang: Lang }) {
                     </td>
                   </tr>
                 ))}
+                <tr>
+                  <td className="px-4 py-2.5">
+                    <a href="#font" className="font-medium hover:text-accent">
+                      {t("iconFont")}
+                    </a>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <a href={`https://www.npmjs.com/package/${FONT_PACKAGE}`} className="font-mono text-[13px] text-accent hover:underline">
+                      {FONT_PACKAGE}
+                    </a>
+                  </td>
+                </tr>
               </tbody>
             </table>
+          </div>
+        );
+      case "fonts":
+        return (
+          <div key={i} className="space-y-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {styles.map((s) => (
+                <li key={s}>
+                  <a
+                    href={fontFileUrl(s)}
+                    download
+                    className="press flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <span className="font-medium">{fontFamily(s)}</span>
+                    <span className="shrink-0 text-xs text-accent">{t("downloadTtf")}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="text-sm">
+              <a href={FONT_DIST} className="text-accent underline-offset-2 hover:underline">
+                {t("fontAllFiles")} →
+              </a>
+            </p>
           </div>
         );
       case "styles":

@@ -1,7 +1,7 @@
 // Unit tests for lib/docs-markdown.ts: /docs.md and /llms.txt.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DOCS } from "../lib/docs.ts";
+import { DOCS, fontFileUrl } from "../lib/docs.ts";
 import { SITE, docsMarkdown, llmsTxt } from "../lib/docs-markdown.ts";
 
 const STYLES = ["outline", "outline-duo", "fill", "glyph-duo"];
@@ -22,4 +22,11 @@ test("llms.txt: title, summary, a link per docs section", () => {
   assert.match(txt, /Current version: 0.8.0/);
   for (const s of DOCS) assert.ok(txt.includes(`(${SITE}/docs#${s.id})`), s.id);
   assert.match(txt, /npx healing-icons search/);
+});
+
+test("docs.md: icon font package and TTF downloads for every style", () => {
+  const md = docsMarkdown(3504, STYLES);
+  assert.match(md, /\| Icon font \| `@healing-icons\/font` \|/);
+  for (const s of STYLES) assert.ok(md.includes(`(${fontFileUrl(s)})`), s);
+  assert.match(fontFileUrl("fill"), /^https:\/\/cdn\.jsdelivr\.net\/npm\/@healing-icons\/font@\d+\.\d+\/dist\/healing-icons-fill\.ttf$/);
 });
