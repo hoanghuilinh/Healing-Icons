@@ -69,3 +69,15 @@ test("? opens the shortcuts list", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 });
+
+test("slow data still renders one page of icons, not all of them", async ({ browser }) => {
+  const page = await browser.newPage({ serviceWorkers: "block" });
+  await page.route("**/data/*.json", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.goto("/app");
+  await expect(card(page, "accessibility")).toBeVisible();
+  expect(await grid(page).locator("[data-name]").count()).toBe(240);
+  await page.close();
+});

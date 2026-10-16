@@ -152,16 +152,19 @@ export function WebApp({ lang, total, styles, categories }: Props) {
   const visible = filtered.slice(0, visibleCount);
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
+  const hasMore = !!rows && visibleCount < filtered.length;
   useEffect(() => {
     const el = sentinel.current;
-    if (!el) return;
+    // Only while there is more to show: during loading the sentinel sits right below the skeleton
+    // and would keep raising the count, then render every icon at once.
+    if (!el || !hasMore) return;
     const io = new IntersectionObserver(
       ([entry]) => entry.isIntersecting && setPage({ key: filterKey, count: visibleCount + PAGE }),
       { root: scroller.current, rootMargin: "800px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [filterKey, visibleCount]);
+  }, [filterKey, visibleCount, hasMore]);
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 });
   }, [filterKey]);
