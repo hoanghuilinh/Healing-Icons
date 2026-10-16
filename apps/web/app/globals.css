@@ -133,6 +133,7 @@ body {
 .anim-bar-in { animation: rise-in 320ms var(--ease-spring) both; }
 .anim-check { animation: check-pop 260ms var(--ease-spring) both; }
 .anim-bump { animation: bump 260ms var(--ease-out); }
+.anim-pop-in { animation: pop-in 220ms var(--ease-out) both; }
 .anim-spin { animation: spin 0.8s linear infinite; }
 
 /* Dialog: sheet from the bottom on phones, pop on larger screens. */
