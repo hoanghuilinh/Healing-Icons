@@ -17,7 +17,7 @@ test("editor bakes size, padding and rotation into the exported SVG", async ({ p
   await editor.getByLabel("Size").fill("48");
   await editor.getByLabel("Padding").fill("6");
   await editor.getByLabel("Rotate").fill("90");
-  await editor.getByRole("button", { name: "Copy" }).click();
+  await editor.getByRole("button", { name: "Copy SVG" }).click();
   const svg = await page.evaluate(() => navigator.clipboard.readText());
   expect(svg).toMatch(/^<svg width="48" height="48"/);
   expect(svg).toContain('viewBox="-3 -3 24 24"');
@@ -45,4 +45,27 @@ test("search and Ctrl+F", async ({ page }) => {
   await expect(page.getByRole("searchbox", { name: "Search icons" })).toBeFocused();
   await page.keyboard.type("hart");
   await expect(grid(page).locator("[data-name]").first()).toHaveAttribute("data-name", "heart");
+});
+
+test("edits persist, preview in the grid, and arrow keys don't fill Recently viewed", async ({ page }) => {
+  await card(page, "accessibility").click();
+  const editor = page.getByRole("region", { name: "accessibility" });
+  await editor.getByRole("radio", { name: "2", exact: true }).click();
+  await expect(card(page, "accessibility").locator("[stroke-width]").first()).toHaveAttribute("stroke-width", "2");
+  await expect(page.getByText("Edits applied to every icon")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.reload();
+  await expect(card(page, "accessibility").locator("[stroke-width]").first()).toHaveAttribute("stroke-width", "2");
+  await expect(page.getByRole("button", { name: /Recently viewed\s*1/ })).toBeVisible();
+  await page.locator("p", { hasText: "Edits applied" }).getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByText("Edits applied to every icon")).toHaveCount(0);
+});
+
+test("? opens the shortcuts list", async ({ page }) => {
+  await page.keyboard.press("?");
+  const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
 });
