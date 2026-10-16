@@ -367,7 +367,8 @@ def assign_codepoints(file, names, aliases):
 
 def write_codepoints(file, cps):
     ordered = dict(sorted(cps.items(), key=lambda kv: (kv[1], kv[0])))
-    file.write_text(json.dumps({k: f"{v:04x}" for k, v in ordered.items()}, indent=2) + "\n", encoding="utf-8")
+    file.write_text(json.dumps({k: f"{v:04x}" for k, v in ordered.items()}, indent=2) + "\n",
+                    encoding="utf-8", newline="\n")
 
 
 def ligature_feature(names_to_glyph):
@@ -550,9 +551,9 @@ def main():
         print(f"  {len(STATS['overlapping'])} part(s) kept as overlapping contours (path ops failed): "
               f"{', '.join(sorted(set(STATS['overlapping']))[:20])}")
     (args.out_dir / "healing-icons.css").write_text(
-        css(styles, {s: all_icons[s] for s in styles}, cps, aliases, args.version), encoding="utf-8")
+        css(styles, {s: all_icons[s] for s in styles}, cps, aliases, args.version), encoding="utf-8", newline="\n")
     (args.out_dir / "codepoints.json").write_text(
-        json.dumps({n: f"{cps[n]:04x}" for n in sorted(names)}, indent=1) + "\n", encoding="utf-8")
+        json.dumps({n: f"{cps[n]:04x}" for n in sorted(names)}, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
