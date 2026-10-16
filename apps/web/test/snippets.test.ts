@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FRAMEWORKS, installCommand } from "../lib/packages.ts";
-import { iconSnippet } from "../lib/snippets.ts";
+import { fontSnippet, iconSnippet } from "../lib/snippets.ts";
 
 const plain = { name: "arrow-left", style: "fill" };
 const custom = { ...plain, color: "#ff0000", secondaryColor: "#00ff00", strokeWidth: 2 };
@@ -72,4 +72,25 @@ test("animation: class + stylesheet import, a <link> on the CDN, nothing for Rea
   assert.match(cdn.tag, /class="hi-beat"/);
   assert.equal(iconSnippet("react-native", { ...plain, animation: "spin" }).code, iconSnippet("react-native", plain).code);
   assert.match(iconSnippet("svg", { ...plain, animation: "fade", cdn: "0.7" }).code, /healing-icons@0.7\/dist\/animations.css">\n<img [^>]*class="hi-fade"/);
+});
+
+test("icon font: ligature, class and code point snippets", () => {
+  const s = fontSnippet({ name: "heart", style: "outline-duo", codepoint: "e631" });
+  assert.equal(s.importLine, `import "@healing-icons/font";`);
+  assert.equal(s.ligature, `<i class="hi-font-outline-duo" aria-hidden="true">heart</i>`);
+  assert.equal(s.classTag, `<i class="hi-font-outline-duo hi-heart" aria-hidden="true"></i>`);
+  assert.equal(s.unicode, "U+E631");
+  assert.equal(s.entity, "&#xE631;");
+  assert.equal(s.xaml, `<FontIcon FontFamily="/Assets/healing-icons-outline-duo.ttf#Healing Icons Outline Duo" Glyph="&#xE631;" />`);
+  assert.ok(s.code.includes(s.ligature) && s.code.includes(s.classTag));
+});
+
+test("icon font from the CDN, with color and an animation", () => {
+  const s = fontSnippet({ name: "heart", style: "fill", codepoint: "e631", cdn: "0.9", color: "#ff0000", animation: "beat" });
+  assert.equal(
+    s.importLine,
+    `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@healing-icons/font@0.9/dist/healing-icons.css">\n` +
+      `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/healing-icons@0.9/dist/animations.css">`,
+  );
+  assert.equal(s.classTag, `<i class="hi-font-fill hi-heart hi-beat" style="color: #ff0000" aria-hidden="true"></i>`);
 });

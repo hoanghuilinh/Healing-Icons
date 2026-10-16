@@ -13,7 +13,8 @@ export type Block =
   | { kind: "packages" }
   | { kind: "styles" }
   | { kind: "props" }
-  | { kind: "tools" };
+  | { kind: "tools" }
+  | { kind: "fonts" };
 
 export type Section = { id: string; title: Text; blocks: Block[] };
 
@@ -25,6 +26,10 @@ const install = (framework: Framework): Block => ({ kind: "install", framework }
 const CDN = "https://cdn.jsdelivr.net/npm";
 // CDN examples pin the current major.minor.
 const V = pkg.version.split(".").slice(0, 2).join(".");
+
+/** Icon font files on jsDelivr (@healing-icons/font has the same version as healing-icons). */
+export const FONT_DIST = `${CDN}/@healing-icons/font@${V}/dist/`;
+export const fontFileUrl = (style: string) => `${FONT_DIST}healing-icons-${style}.ttf`;
 
 export const DOCS: Section[] = [
   {
@@ -271,6 +276,58 @@ npx healing-icons sprite heart star arrow-left --style outline --out public/icon
       p(
         "On the [icon library](/), **Select** icons to download them as a ZIP of SVG files or as a sprite.",
         "Trên [thư viện icon](/vi), bấm **Chọn** để tải các icon đã chọn dưới dạng ZIP file SVG hoặc sprite.",
+      ),
+    ],
+  },
+  {
+    id: "font",
+    title: { en: "Icon font", vi: "Icon font" },
+    blocks: [
+      p(
+        "`@healing-icons/font` has every icon as a font, one per style. Type an icon's name and it turns into the icon: in Figma, Word, PowerPoint and anywhere else that supports ligatures. Each icon also has a fixed code point for Windows apps and plain HTML.",
+        "`@healing-icons/font` chứa mọi icon dưới dạng font, mỗi kiểu một font. Gõ tên icon là ra icon: trong Figma, Word, PowerPoint và mọi ứng dụng hỗ trợ ligature. Mỗi icon còn có một mã ký tự cố định để dùng trong ứng dụng Windows và HTML thuần.",
+      ),
+      { kind: "fonts" },
+      p(
+        "**Install.** Windows: right-click the `.ttf` files → **Install for all users**. macOS: open each file → **Install Font**. Restart the apps that should see them; Figma in the browser needs the Figma font helper (desktop app: nothing to add).",
+        "**Cài đặt.** Windows: chuột phải vào các file `.ttf` → **Install for all users**. macOS: mở từng file → **Install Font**. Mở lại các ứng dụng cần dùng; Figma trên trình duyệt cần cài thêm Figma font helper (bản desktop thì không cần).",
+      ),
+      p(
+        "**Figma, Word, PowerPoint.** Pick a font such as **Healing Icons Outline** and type the icon's name in lowercase: `heart`, `arrow-left`, `user-plus`. Nothing shows until the name is complete; then size and color work like any text. In Word, if the name stays as text, turn on **Font → Advanced → Ligatures: Standard Only**, or type the code point (`e631`) and press `Alt` `X`.",
+        "**Figma, Word, PowerPoint.** Chọn font, ví dụ **Healing Icons Outline**, rồi gõ tên icon bằng chữ thường: `heart`, `arrow-left`, `user-plus`. Gõ chưa đủ tên thì chưa hiện gì; khi đủ tên, chỉnh cỡ và màu như chữ bình thường. Trong Word, nếu tên vẫn là chữ, bật **Font → Advanced → Ligatures: Standard Only**, hoặc gõ mã ký tự (`e631`) rồi bấm `Alt` `X`.",
+      ),
+      p("**Web.** Install the package (or use the CDN), then use a class per icon or type the name:", "**Web.** Cài gói (hoặc dùng CDN), rồi dùng class cho từng icon hoặc gõ tên:"),
+      code("terminal", "npm install @healing-icons/font"),
+      code(
+        "index.html",
+        `
+<link rel="stylesheet" href="${CDN}/@healing-icons/font@${V}/dist/healing-icons.css">
+<!-- or, with a bundler: import "@healing-icons/font"; -->
+
+<i class="hi-font-outline hi-heart" aria-hidden="true"></i>   <!-- class per icon -->
+<i class="hi-font-fill" aria-hidden="true">heart</i>          <!-- ligature -->
+<button><i class="hi-font-outline hi-trash" aria-hidden="true"></i> Delete</button>`,
+      ),
+      p(
+        "`hi-font-outline`, `hi-font-outline-duo`, `hi-font-fill` and `hi-font-glyph-duo` pick the style; size and color follow `font-size` and `color`, and the [animation classes](#animations) work too. Font icons are text to a screen reader: keep `aria-hidden=\"true\"` and name icon-only buttons with `aria-label`.",
+        "`hi-font-outline`, `hi-font-outline-duo`, `hi-font-fill` và `hi-font-glyph-duo` chọn kiểu; cỡ và màu theo `font-size` và `color`, dùng được cả [class hiệu ứng](#animations). Với trình đọc màn hình, icon font là chữ: giữ `aria-hidden=\"true\"` và đặt tên cho nút chỉ có icon bằng `aria-label`.",
+      ),
+      p(
+        "**Windows apps (WinUI, WPF, UWP).** Use the code point shown in each icon's **Font** tab (also `codepoint` in `healing-icons/icons.json`). Code points never change, and the same code point is the same icon in all 4 styles.",
+        "**Ứng dụng Windows (WinUI, WPF, UWP).** Dùng mã ký tự ở tab **Font** của từng icon (cũng là `codepoint` trong `healing-icons/icons.json`). Mã ký tự không bao giờ đổi, và cùng một mã là cùng một icon ở cả 4 kiểu.",
+      ),
+      code(
+        "MainWindow.xaml",
+        `
+<!-- WinUI 3: copy the .ttf to Assets/ -->
+<FontIcon FontFamily="/Assets/healing-icons-outline.ttf#Healing Icons Outline" Glyph="&#xE631;" />
+
+<!-- WPF: add the .ttf as a Resource in Fonts/ -->
+<TextBlock FontFamily="pack://application:,,,/Fonts/#Healing Icons Outline" Text="&#xE631;" />`,
+      ),
+      note(
+        "**Limits.** Strokes are fixed at 1.5: use the SVGs or components to change them. The duo styles draw their faded layer as a COLRv1 color layer in the text color (Chrome, Edge, Firefox, Windows 11); Safari and apps without color fonts show the single-color version. A font loads every icon of its style (300–480 KB as WOFF2), so on the web prefer the components when you can.",
+        "**Giới hạn.** Nét cố định 1.5: muốn đổi thì dùng SVG hoặc component. Kiểu duo vẽ lớp mờ bằng lớp màu COLRv1 theo màu chữ (Chrome, Edge, Firefox, Windows 11); Safari và ứng dụng không hỗ trợ font màu hiện bản một màu. Mỗi font tải toàn bộ icon của kiểu đó (300–480 KB dạng WOFF2), nên trên web hãy ưu tiên component khi có thể.",
       ),
     ],
   },

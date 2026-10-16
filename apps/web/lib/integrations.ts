@@ -1,5 +1,6 @@
 // Editor and design tools, shown on the home page and in /docs#tools.
 // A tool (or a link) with live: false is hidden until its store approves it; flip it to true then.
+// Links are https URLs, or "/docs#…" for a docs section (shown in the page's language).
 import type { Text } from "./docs.ts";
 
 export type ToolLink = { label: Text; url: string; live: boolean };
@@ -70,6 +71,16 @@ export const TOOLS: Tool[] = [
         live: false,
       },
     ],
+  },
+  {
+    id: "font",
+    name: "Icon font",
+    icon: "text-a",
+    text: {
+      en: "Install the fonts, then type an icon's name in Figma, Word or PowerPoint and it turns into the icon. Also CSS classes for the web and code points for WinUI and WPF.",
+      vi: "Cài font rồi gõ tên icon trong Figma, Word hay PowerPoint là ra icon. Có cả class CSS cho web và mã ký tự cho WinUI, WPF.",
+    },
+    links: [{ label: { en: "Download and set up", vi: "Tải và cài đặt" }, url: "/docs#font", live: true }],
   },
   {
     id: "figma",

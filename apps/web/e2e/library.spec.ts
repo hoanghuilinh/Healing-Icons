@@ -77,6 +77,30 @@ test("icon dialog shows code for each framework", async ({ page }) => {
   await expect(dialog.locator("pre")).toContainText('<healing-icon name="accessibility"></healing-icon>');
 });
 
+test("icon dialog: Font tab with ligature, class and code point", async ({ page }) => {
+  await cell(page, "accessibility").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("radiogroup", { name: "Framework" }).getByRole("radio", { name: "Font" }).click();
+  const pre = dialog.locator("pre");
+  await expect(pre).toContainText('import "@healing-icons/font";');
+  await expect(pre).toContainText('<i class="hi-font-outline" aria-hidden="true">accessibility</i>');
+  await expect(pre).toContainText('<i class="hi-font-outline hi-accessibility" aria-hidden="true"></i>');
+  const codePoint = dialog.getByRole("group", { name: "Code point" });
+  await expect(codePoint.getByRole("button", { name: "U+E001" })).toBeVisible();
+  await expect(codePoint.getByRole("button", { name: "&#xE001;" })).toBeVisible();
+  await dialog.getByRole("radiogroup", { name: "Install from" }).getByRole("radio", { name: "CDN" }).click();
+  await expect(pre).toContainText(/cdn\.jsdelivr\.net\/npm\/@healing-icons\/font@\d+\.\d+\/dist\/healing-icons\.css/);
+  await expect(dialog.getByRole("link", { name: /Install the font/ })).toHaveAttribute("href", "/docs#font");
+});
+
+test("docs: icon font section with TTF downloads", async ({ page }) => {
+  await page.goto("/docs#font");
+  await expect(page.getByRole("heading", { level: 2, name: "Icon font" })).toBeInViewport();
+  const downloads = page.locator("#font").getByRole("link", { name: /Download \.ttf/ });
+  await expect(downloads).toHaveCount(4);
+  await expect(downloads.first()).toHaveAttribute("href", /@healing-icons\/font@[\d.]+\/dist\/healing-icons-outline\.ttf$/);
+});
+
 test("command palette opens an icon", async ({ page }) => {
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: "Search icons or commands" }).fill("heart");
