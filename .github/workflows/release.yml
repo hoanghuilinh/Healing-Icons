@@ -33,7 +33,7 @@ jobs:
           cache: npm
           registry-url: https://registry.npmjs.org
       # @healing-icons/font is built with Python (packages/font/scripts/fonts)
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
       - run: npm ci
