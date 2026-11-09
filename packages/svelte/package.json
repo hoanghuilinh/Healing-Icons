@@ -78,7 +78,7 @@
     "healing-icons"
   ],
   "peerDependencies": {
-    "svelte": "^5.0.0"
+    "svelte": "^5.57.3"
   },
   "publishConfig": {
     "access": "public"
