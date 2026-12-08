@@ -1,0 +1,28 @@
+{
+  "icon": "thumbs-up",
+  "parts": [
+    "cuff",
+    "hand",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "hand",
+      "cuff"
+    ],
+    "outline-duo": [
+      "tint",
+      "hand",
+      "cuff"
+    ],
+    "fill": [
+      "hand",
+      "cuff"
+    ],
+    "fill-duo": [
+      "hand",
+      "cuff"
+    ]
+  },
+  "options": []
+}

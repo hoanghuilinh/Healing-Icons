@@ -1,0 +1,34 @@
+{
+  "icon": "calendar",
+  "parts": [
+    "body",
+    "rings",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "rings",
+      "rings",
+      "body",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "rings",
+      "rings",
+      "body",
+      "body"
+    ],
+    "fill": [
+      "rings",
+      "rings",
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "rings"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Fill Duo: dải đầu lịch và hai vòng là 1 path."
+}

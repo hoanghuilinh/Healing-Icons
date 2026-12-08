@@ -1,0 +1,56 @@
+{
+  "icon": "sun",
+  "parts": [
+    "core",
+    "ray",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "core"
+    ],
+    "outline-duo": [
+      "tint",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "core"
+    ],
+    "fill": [
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "core"
+    ],
+    "fill-duo": [
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "ray",
+      "core"
+    ]
+  },
+  "options": []
+}

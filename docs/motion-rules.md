@@ -7,6 +7,7 @@ Linh duyệt 08/12/2026 hai hướng: bản đầu làm bằng CSS/SVG (không L
 - Kiểu chuyển động (một animation có thể có nhiều kiểu): phóng to / thu nhỏ 3.509, dịch chuyển 2.545, xoay 1.791, vẽ nét (trim path) 1.423, biến hình (path morph) 1.123, hiện dần 261.
 - Easing gần như toàn bộ là ease-in-out mặc định của After Effects (bezier 0.33, 0, 0.67, 1 và 0.17, 0, 0.83, 1).
 - Style: Light (nét) 3.169, Two-Tone 710.
+- Two-Tone (710): lớp phụ là layer opacity 40%. 535 file có lớp phụ chuyển động, 26 đứng yên, 149 không tách lớp phụ. Lớp phụ chủ yếu phóng to / thu nhỏ, xoay, dịch chuyển, hiện dần; ít biến hình hơn lớp chính. Thời điểm: 50% chạy cùng lúc lớp chính, 33% trễ hơn (trung vị 50 ms), 16% sớm hơn. Thời lượng phần chuyển động thực: lớp phụ 600 ms, lớp chính 650 ms (trong khung 1,5 giây).
 - File gốc: `references/iconly-animations/` (không commit), tải lại bằng `python3 scripts/references-iconly.py animations`. Trang xem mẫu (riêng tư): https://claude.ai/artifact/C56C6LQXNHhmtKz98TxXsS
 
 ## Đề xuất cho Healing
@@ -18,4 +19,5 @@ Linh duyệt 08/12/2026 hai hướng: bản đầu làm bằng CSS/SVG (không L
 | Preset | `draw`, `rotate`, `bounce`, `wiggle`, `pulse`, `slide` (đã khai báo ở `src/lib/motion-types.ts`) | Gán theo danh mục, icon quan trọng mới làm riêng |
 | Không làm | Biến hình đường vẽ (path morph) ở bản đầu | CSS không morph path tốt; cần Lottie hoặc thư viện, để Đợt 3 |
 | Trợ năng | Tắt hết khi `prefers-reduced-motion: reduce` | WCAG 2.3.3 |
-| Duo | Lớp `color-2` có thể chạy trễ 60 đến 120 ms so với lớp chính | Tạo chiều sâu mà không thêm chuyển động mới |
+| Duo | Lớp `tint` (color-2) chạy cùng lúc hoặc trễ 50 ms, chủ yếu phóng to hoặc hiện dần; không biến hình | Theo số đo Two-Tone của Iconly: phần lớn cùng lúc, khi trễ thì khoảng 50 ms |
+| Phân phần | 20 icon thử nghiệm đã có `partMap` ở `motion/` | Xem `motion/README.md` |

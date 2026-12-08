@@ -1,0 +1,28 @@
+{
+  "icon": "eye",
+  "parts": [
+    "body",
+    "pupil",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "pupil",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "pupil",
+      "body"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "pupil"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Fill: con ngươi đục trong mắt (1 path), không chớp / đảo con ngươi riêng được."
+}

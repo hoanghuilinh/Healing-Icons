@@ -1,0 +1,32 @@
+{
+  "icon": "refresh",
+  "parts": [
+    "arrow-a",
+    "arrow-b",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "arrow-a",
+      "arrow-a",
+      "arrow-b",
+      "arrow-b"
+    ],
+    "outline-duo": [
+      "tint",
+      "arrow-a",
+      "arrow-a",
+      "arrow-b",
+      "arrow-b"
+    ],
+    "fill": [
+      "arrow-a",
+      "arrow-b"
+    ],
+    "fill-duo": [
+      "arrow-a",
+      "arrow-b"
+    ]
+  },
+  "options": []
+}
