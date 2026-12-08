@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { compressedPng } from "@/lib/og-png";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { getAllIcons, getIcon } from "@/lib/icons.server";
@@ -22,7 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
   const icon = getIcon((await params).file.replace(/\.png$/, ""))!;
   const body = icon.b["outline-duo"] ?? icon.b.outline ?? Object.values(icon.b)[0]!;
   const ink = "#0A0A0A";
-  return new ImageResponse(
+  return compressedPng(new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#FFFFFF", padding: 64, fontSize: 32, color: ink }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
@@ -43,5 +44,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ file: s
       </div>
     ),
     size,
-  );
+  ));
 }
