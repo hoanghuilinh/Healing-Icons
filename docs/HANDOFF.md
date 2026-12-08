@@ -22,6 +22,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 | 08/12/2026 | Build tĩnh (`output: "export"`), website tiếng Anh | Brief yêu cầu build tĩnh; thư viện cho người dùng quốc tế |
 | 08/12/2026 | Chưa làm gói npm, Skill, Submit, Partners, Icon sets | Ngoài phạm vi Đợt 1 |
 | 08/12/2026 | Đợt 2 bản đầu: animation bằng CSS/SVG (không Lottie), có bộ quy tắc chuyển động riêng (`docs/motion-rules.md`, bản nháp) | Nhẹ, đổi màu được; Healing không giống Iconly |
+| 08/12/2026 | Đợt 2 bám sát Iconly nhất có thể (Linh: "rất đúng kỳ vọng"): học và tái hiện cách chuyển động (phần nào động, kiểu, nhịp, easing, thời lượng) trên hình vẽ của Healing, rồi cải tiến. Thay cho quyết định "Healing không giống Iconly" trước đó | Giới hạn: không đưa file, đường vẽ hay keyframe gốc của Iconly vào Healing (bản quyền Iconly, Healing là MIT công khai); keyframe tự viết lại theo số đo |
 | 08/12/2026 | Tham khảo Iconly (tài khoản Pro của Linh) tải về `references/` bằng `scripts/references-iconly.py`, chỉ để học, không chép | Môi trường cloud giữ Developer API Key của Iconly (network secret cho `mcp.iconly.pro`); key tạo / thu hồi ở https://web.iconly.pro/settings/developer |
 
 ## Việc Linh cần làm
@@ -37,7 +38,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
   - Tách được mà không đổi hình: `paper-plane` (đuôi liền thân: tách đuôi thành path riêng để đuôi chạy trễ khi bay), `calendar` Fill Duo (dải đầu lịch và hai vòng: tách 2 path để vòng lật riêng). Nên làm.
   - Phần là lỗ đục (khoảng trống), không phải hình: `gear` (lỗ giữa), `circle-check` (dấu check), `lock` (lỗ khoá), `eye` (con ngươi), `map-pin` (chấm ghim). Muốn lỗ chuyển động riêng thì phải vẽ lại (ví dụ dấu check thành nét riêng đè lên hình tròn), tức đổi hình Fill so với hiện tại. Đề xuất giữ nguyên: ở Fill các icon này chuyển động cả khối (xoay, nảy), Outline và Duo vẫn chuyển động từng phần.
   - Tách xong: xuất lại, gửi zip như mọi lần; `icons:import` sẽ báo phân phần lệch để Claude cập nhật `motion/`.
-- Iconly đã tải xong (08/12/2026): thu hồi Developer API Key ở https://web.iconly.pro/settings/developer (cần tải lại thì tạo key mới, lưu qua ô bảo mật của Claude).
+- Iconly: Linh đã xoá API key (08/12/2026) và giữ 2 file `iconly-animations.zip` (3.879 Lottie) và `iconly-icons.zip` (41.108 SVG). Máy cloud mất `references/` khi bị thu hồi: phiên mới cần thì Linh gửi lại 2 file, Claude giải nén vào `references/` (không cần key).
 - Ra mắt: chữ viết sẵn và 5 ảnh gallery ở `docs/launch/` (`launch-kit.md`), Linh tự đăng Product Hunt và gửi awesome list. Repo đang private: muốn gửi awesome list thì chuyển Public ở https://github.com/hoanghuilinh/Healing-Icons/settings (lịch sử git đã quét, không có secret).
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 

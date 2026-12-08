@@ -33,9 +33,10 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 }
 ```
 
-## Trên website (đề xuất, chờ Linh chốt kiểu kích hoạt)
-- Lưới icon: rê chuột hoặc chạm vào ô thì icon chạy một lần; công tắc "Animation" trên thanh công cụ (lưu `localStorage`), tắt thì lưới đứng yên.
+## Trên website (đã làm 08/12/2026, mặc định tắt)
+- Nút Animation trên thanh công cụ (cạnh Select), lưu `hi:motion`. Bật thì rê chuột hoặc chạm vào ô, icon chạy một lần theo preset (`presetFor`).
 - `prefers-reduced-motion: reduce`: luôn đứng yên, không phụ thuộc công tắc.
+- Build tự gắn `data-part` theo `partMap` (`tagParts` ở `scripts/icons-build.ts`) cho 20 icon thử nghiệm; animation riêng từng phần chưa bật trên web, chờ chốt hướng giống Iconly.
 
 ## Preset dùng chung (Linh duyệt 08/12/2026)
 Icon chưa có animation riêng dùng 1 trong 6 preset. CSS: `motion/presets.css`; gán preset: `presetFor()` ở `src/lib/motion-presets.ts`. Thử ở trang https://claude.ai/artifact/Ta1uBotGhQkdngibQs7JA6 (mục Preset theo danh mục).

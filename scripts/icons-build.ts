@@ -52,6 +52,26 @@ function optimizeSvg(source: string, name: string, file: string) {
   return r.body;
 }
 
+// Phân phần animation (motion/<tên>.json, partMap): gắn data-part vào phần tử thứ i của file
+// gốc TRƯỚC khi tối ưu, SVGO giữ nguyên data-*. File icon gốc không bị sửa.
+const SHAPE_RE = /<(path|circle|line|rect|polyline|polygon|ellipse)\b/g;
+const partMaps = new Map<string, string[]>();
+for (const f of readdirSync(path.join(ROOT, "motion")).filter((f) => f.endsWith(".json"))) {
+  const spec = readJson<{ icon?: string; partMap?: Record<string, string[]> }>(`motion/${f}`, {});
+  for (const [style, parts] of Object.entries(spec.partMap ?? {})) if (spec.icon) partMaps.set(`${style}/${spec.icon}`, parts);
+}
+function tagParts(source: string, style: string, name: string, file: string) {
+  const parts = partMaps.get(`${style}/${name}`);
+  if (!parts) return source;
+  const count = source.match(SHAPE_RE)?.length ?? 0;
+  if (count !== parts.length) {
+    issues.push({ level: "error", file: rel(file), message: `Có ${count} phần tử, motion/${name}.json ghi ${parts.length}: bỏ qua data-part (vẽ lại thì phân phần lại)` });
+    return source;
+  }
+  let i = 0;
+  return source.replace(SHAPE_RE, (m) => `${m} data-part="${parts[i++]}"`);
+}
+
 const listDirs = (dir: string) =>
   readdirSync(dir).filter((d) => !d.startsWith(".") && statSync(path.join(dir, d)).isDirectory());
 
@@ -92,7 +112,7 @@ for (const style of STYLES) {
       seen.set(name, category);
       let body: string;
       try {
-        body = optimizeSvg(readFileSync(file, "utf8"), name, file);
+        body = optimizeSvg(tagParts(readFileSync(file, "utf8"), style, name, file), name, file);
       } catch (err) {
         issues.push({ level: "error", file: rel(file), message: `Không đọc được SVG: ${(err as Error).message}` });
         continue;
