@@ -18,7 +18,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 | 08/12/2026 | Chưa làm gói npm, Skill, Submit, Partners, Icon sets | Ngoài phạm vi Đợt 1 |
 
 ## Việc Linh cần làm
-- Vercel: Settings, Build and Deployment, **Root Directory** để trống (trước là `apps/web`); xoá biến môi trường cũ `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` và biến OAuth.
+- ~~Vercel Root Directory~~: đã để trống (08/12/2026; ở Project Settings, Build and Deployment). Còn lại: xoá biến môi trường cũ `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` và biến OAuth.
 - GitHub: xoá OAuth App "Healing Icons Admin", token fine-grained cũ, fork `hoanghuilinh/raycast-extensions` (proxy của phiên cloud không cho Claude xoá).
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 - Gửi zip icon (`<style>/<category>/<name>.svg`).
