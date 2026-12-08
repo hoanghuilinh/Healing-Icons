@@ -21,3 +21,21 @@ Linh duyệt 08/12/2026 hai hướng: bản đầu làm bằng CSS/SVG (không L
 | Trợ năng | Tắt hết khi `prefers-reduced-motion: reduce` | WCAG 2.3.3 |
 | Duo | Lớp `tint` (color-2) chạy cùng lúc hoặc trễ 50 ms, chủ yếu phóng to hoặc hiện dần; không biến hình | Theo số đo Two-Tone của Iconly: phần lớn cùng lúc, khi trễ thì khoảng 50 ms |
 | Phân phần | 20 icon thử nghiệm đã có `partMap` ở `motion/` | Xem `motion/README.md` |
+
+## Token CSS (Linh duyệt 08/12/2026)
+Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nhịp. Giá trị hiện là đề xuất; Linh chốt ở trang thử (https://claude.ai/artifact/Ta1uBotGhQkdngibQs7JA6, mục Token CSS, nút Copy token).
+```css
+:root {
+  --hi-motion-duration: 600ms;
+  --hi-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hi-motion-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hi-motion-lag: 50ms; /* lớp màu phụ Duo */
+}
+```
+
+## Trên website (đề xuất, chờ Linh chốt kiểu kích hoạt)
+- Lưới icon: rê chuột hoặc chạm vào ô thì icon chạy một lần; công tắc "Animation" trên thanh công cụ (lưu `localStorage`), tắt thì lưới đứng yên.
+- `prefers-reduced-motion: reduce`: luôn đứng yên, không phụ thuộc công tắc.
+
+## Lưu ý kỹ thuật
+- Animation dùng `transform-box: fill-box` để xoay / co giãn quanh chính phần đó. Phần tử SVG có sẵn thuộc tính `transform` (192 file nguồn, ví dụ khung `envelope` Outline: `translate(18 18) rotate(180)`) bị lệch chỗ khi gắn `fill-box`. Khi build animation: gộp (bake) `transform` vào toạ độ bằng SVGO `convertTransform` cho các file có phân phần, hoặc không gắn `fill-box` cho phần tử có `transform`.
