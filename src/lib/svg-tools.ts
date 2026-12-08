@@ -46,6 +46,15 @@ export function buildSvg(body: string, opts: { size?: number; color?: string | n
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 18 18">${inner}</svg>`;
 }
 
+/** Gộp nhiều icon thành một SVG sprite: mỗi icon là một `<symbol id="hi-<tên>">`, dùng bằng `<svg><use href="#hi-<tên>"/></svg>`. */
+export function buildSprite(items: { name: string; body: string; color?: string | null }[]) {
+  const symbols = items.map(({ name, body, color }) => {
+    const inner = color ? body.replaceAll("currentColor", color) : body;
+    return `  <symbol id="hi-${name}" viewBox="0 0 18 18">${inner}</symbol>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n${symbols.join("\n")}\n</svg>`;
+}
+
 const camel = (a: string) =>
   a === "class" ? "className" : /^(data|aria)-/.test(a) ? a : a.replace(/[-:]([a-z])/g, (_, c: string) => c.toUpperCase());
 

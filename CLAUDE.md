@@ -37,4 +37,5 @@ Next.js 16.5.1 (App Router, Turbopack, `output: "export"`), React 19.3.1, TypeSc
 - Thay đổi giao diện: chụp màn hình 375px và 1280px, sáng và tối.
 - Báo cáo icon cho Linh phải ghi đủ, không tóm tắt mơ hồ: với mỗi icon nêu tên, danh mục, style nào đã có (kèm đường dẫn file), style nào còn thiếu; gọi style bằng tên hiển thị (Outline, Outline Duo, Fill, Fill Duo) và nhắc tên thư mục trong zip nếu khác (`glyph-duo`). Nếu đề xuất danh mục thì kiểm tra icon cùng họ đang ở danh mục nào trước khi nói. (Linh yêu cầu 08/12/2026.)
 - Mỗi lần Linh góp ý: làm xong thì luôn kèm mục **Đề xuất thêm** (2 đến 4 cải tiến hoặc tư vấn liên quan, có lý do ngắn), Linh duyệt rồi mới làm. (Linh yêu cầu 08/12/2026.)
+- Khi cần Linh làm gì trên dịch vụ ngoài (Vercel, GitHub, Figma...): luôn gửi link thẳng tới đúng trang cài đặt, không chỉ mô tả đường đi. Vercel: `https://vercel.com/hoanghuilinhs-projects/healing-icons/<trang>` (ví dụ `/analytics`, `/settings/environment-variables`). (Linh yêu cầu 08/12/2026.)
 - Cuối phiên: cập nhật `docs/HANDOFF.md`.

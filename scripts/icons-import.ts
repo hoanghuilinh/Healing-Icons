@@ -299,6 +299,18 @@ if (apply) {
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, item.raw);
   }
+  // Ghi ngày thêm icon mới (trang chủ hiện mục "Recently added"); icon bị xoá thì bỏ khỏi danh sách.
+  const addedFile = path.join(ROOT, "data/added.json");
+  let addedDates: Record<string, string> = {};
+  try {
+    addedDates = JSON.parse(readFileSync(addedFile, "utf8")) as Record<string, string>;
+  } catch {
+    /* chưa có file */
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  for (const n of brandNew) addedDates[n] = today;
+  for (const n of gone) delete addedDates[n];
+  writeFileSync(addedFile, JSON.stringify(Object.fromEntries(Object.entries(addedDates).sort()), null, 2) + "\n");
   // Dọn thư mục danh mục rỗng.
   for (const style of STYLES) {
     const sdir = path.join(ICONS_DIR, style);

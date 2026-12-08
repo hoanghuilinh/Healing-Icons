@@ -12,7 +12,7 @@ import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "
 import { searchIcons, suggestQueries } from "@/lib/search";
 import { track } from "@vercel/analytics";
 import { useStoredState } from "@/lib/stored-state";
-import { ICON_COLORS, buildSvg, colorValueOf, copyText, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
+import { ICON_COLORS, buildSprite, buildSvg, colorValueOf, copyText, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { UiIcon } from "@/components/UiIcon";
@@ -314,22 +314,38 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
     }
   };
 
-  const downloadZip = async () => {
-    if (!meta) return;
-    const items = meta.filter((i) => selected.has(i.n));
-    const files: Record<string, Uint8Array> = {};
-    let skipped = 0;
+  // Thân SVG của các icon đang chọn theo style hiện tại (icon chưa có style này bị bỏ qua).
+  const selectedBodies = async () => {
+    const items = (meta ?? []).filter((i) => selected.has(i.n));
+    const out: { name: string; body: string; color: string | null }[] = [];
     for (const icon of items) {
       const body = (await loadChunk(style, icon.c))[icon.n];
-      if (!body) {
-        skipped++;
-        continue;
-      }
-      files[`${icon.n}.svg`] = strToU8(buildSvg(body, { size, color: colorValueOf(tintOf(icon.n)) }));
+      if (body) out.push({ name: icon.n, body, color: colorValueOf(tintOf(icon.n)) });
     }
+    return { out, skipped: items.length - out.length };
+  };
+
+  const copySprite = async () => {
+    const { out, skipped } = await selectedBodies();
+    if (!out.length) return;
+    try {
+      await copyText(buildSprite(out));
+      toast.success(`Copied sprite with ${out.length} icons`, {
+        description: skipped ? `${skipped} icons have no ${style} style yet.` : 'Use with <svg><use href="#hi-name"/></svg>',
+      });
+      track("copy_sprite", { count: out.length, style });
+    } catch {
+      toast.error("Could not copy. Check clipboard permission.");
+    }
+  };
+
+  const downloadZip = async () => {
+    const files: Record<string, Uint8Array> = {};
+    const { out, skipped } = await selectedBodies();
+    for (const { name, body, color } of out) files[`${name}.svg`] = strToU8(buildSvg(body, { size, color }));
     downloadBlob(new Blob([zipSync(files) as BlobPart], { type: "application/zip" }), `healing-icons-${style}.zip`);
-    track("download_zip", { count: items.length - skipped, style });
-    toast.success(`Downloaded ${items.length - skipped} icons`, {
+    track("download_zip", { count: out.length, style });
+    toast.success(`Downloaded ${out.length} icons`, {
       description: skipped ? `${skipped} icons have no ${style} style yet.` : undefined,
     });
   };
@@ -500,13 +516,19 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
       {selecting && (
         <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
           <div className="flex items-center gap-2 rounded-2xl border border-border bg-popover p-2 pl-4 text-sm shadow-lg">
-            <span className="tabular-nums">{selected.size} selected</span>
+            <span className="whitespace-nowrap tabular-nums">{selected.size} selected</span>
             <Button variant="ghost" size="sm" disabled={!selected.size} onClick={() => setSelected(new Set())}>
               Clear
             </Button>
+            <Button variant="outline" size="sm" disabled={!selected.size} onClick={copySprite} title="One SVG with a <symbol> per icon">
+              <UiIcon name="copy" data-icon="inline-start" />
+              <span className="sm:hidden">Sprite</span>
+              <span className="hidden sm:inline">Copy sprite</span>
+            </Button>
             <Button size="sm" disabled={!selected.size} onClick={downloadZip}>
               <UiIcon name="download" data-icon="inline-start" />
-              Download ZIP
+              <span className="sm:hidden">ZIP</span>
+              <span className="hidden sm:inline">Download ZIP</span>
             </Button>
           </div>
         </div>

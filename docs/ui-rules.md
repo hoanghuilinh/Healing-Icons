@@ -41,7 +41,9 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
 | Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |
 | Không có kết quả | Gợi ý từ khoá (`suggestQueries` ở `src/lib/search.ts`: từ đồng nghĩa, rồi từ gần đúng chính tả); chỉ gợi ý từ có kết quả |
-| Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `search_no_results` |
+| Chọn nhiều icon | Thanh dưới cùng: Clear, Copy sprite (một SVG gồm các `<symbol id="hi-<tên>">`, `buildSprite`), Download ZIP. Ở 375px nút rút gọn thành Sprite / ZIP |
+| Icon mới (trang chủ) | Mục "Recently added", tối đa 24 icon, lấy từ `data/added.json` (do `icons:import --apply` ghi ngày). Không có icon mới thì ẩn |
+| Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `copy_sprite`, `search_no_results` (kèm từ khoá) |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
 
