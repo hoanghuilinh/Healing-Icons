@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CATEGORY_COUNT, CONTAINER, TOTAL_ICONS } from "@/lib/site";
-import { getIcon } from "@/lib/icons.server";
+import { getIcon, getRecentlyAdded } from "@/lib/icons.server";
 import { buildSvg, svgToJsx } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { UiIcon } from "@/components/UiIcon";
@@ -25,6 +25,7 @@ const FEATURES: { icon: UiIconName; title: string; text: string }[] = [
 
 export default function HomePage() {
   const sample = SAMPLE.map((n) => getIcon(n)).filter((i) => i !== null).map(({ b: _b, ...meta }) => (void _b, meta));
+  const recent = getRecentlyAdded();
   const star = getIcon("star")!;
   const starSvg = buildSvg(star.b.outline!, { size: 24 });
   const snippets = [
@@ -81,6 +82,42 @@ export default function HomePage() {
         </div>
         <HeroGrid icons={sample} />
       </section>
+
+      {recent.length > 0 && (
+        <section className={cn(CONTAINER, "py-12")}>
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-2xl font-semibold tracking-tight">Recently added</h2>
+              <p className="text-sm text-muted-foreground">
+                New icons from {new Date(recent[0].date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+              </p>
+            </div>
+            <Button asChild variant="outline">
+              <Link href="/icons/">
+                All icons
+                <UiIcon name="chevron-right" data-icon="inline-end" />
+              </Link>
+            </Button>
+          </div>
+          <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-12">
+            {recent.map(({ icon }) => {
+              const body = icon.b["outline-duo"] ?? icon.b.outline ?? Object.values(icon.b)[0]!;
+              return (
+                <li key={icon.n}>
+                  <Link
+                    href={`/icons/${icon.n}/`}
+                    title={icon.n}
+                    className="flex aspect-square items-center justify-center rounded-2xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <svg viewBox="0 0 18 18" width={28} height={28} aria-hidden="true" dangerouslySetInnerHTML={{ __html: body }} />
+                    <span className="sr-only">{icon.n}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className={cn(CONTAINER, "py-12")}>
         <h2 className="mb-8 text-2xl font-semibold tracking-tight">Made to fit together</h2>
