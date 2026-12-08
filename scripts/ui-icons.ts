@@ -32,6 +32,7 @@ export const UI_ICONS: Record<string, { name: string; style: StyleId }> = {
   palette: o("palette"),
   layers: o("layers"),
   "arrow-right": o("arrow-right"),
+  "arrow-up": o("arrow-up"),
   docs: o("file-content"),
   image: o("image"),
   code: o("code"),
