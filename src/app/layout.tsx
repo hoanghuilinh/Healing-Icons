@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://healing-icons.vercel.app"),
   title: { default: "Healing Icons", template: "%s · Healing Icons" },
   description: `${TOTAL_ICONS.toLocaleString("en-US")} free icons in 4 styles: outline, outline duo, fill and fill duo. Open source, MIT licensed.`,
-  openGraph: { siteName: "Healing Icons", images: ["/logo.png"] },
+  openGraph: { siteName: "Healing Icons", images: [{ url: "/og/site/home.png", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", images: ["/og/site/home.png"] },
 };
 
 export const viewport: Viewport = {

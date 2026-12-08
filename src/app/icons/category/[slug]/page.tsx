@@ -16,7 +16,14 @@ const find = (slug: string) => dataFiles.categories.find((c) => c.slug === slug)
 
 export async function generateMetadata({ params }: PageProps<"/icons/category/[slug]">): Promise<Metadata> {
   const c = find((await params).slug);
-  return c ? { title: `${c.label} icons`, description: `${c.count} ${c.label} icons in 4 styles, free and open source.` } : {};
+  if (!c) return {};
+  const image = `/og/site/${c.slug}.png`;
+  return {
+    title: `${c.label} icons`,
+    description: `${c.count} ${c.label} icons in 4 styles, free and open source.`,
+    openGraph: { siteName: "Healing Icons", title: `${c.label} icons`, images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", images: [image] },
+  };
 }
 
 export default async function CategoryPage({ params }: PageProps<"/icons/category/[slug]">) {
