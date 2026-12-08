@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-types";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { IconGlyph } from "@/components/IconGlyph";
 
 /** Lưới icon mẫu ở trang chủ, đổi style tại chỗ. */
@@ -13,21 +13,13 @@ export function HeroGrid({ icons }: { icons: IconMeta[] }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
+          ariaLabel="Preview style"
           value={style}
-          onValueChange={(v) => v && setStyle(v as StyleId)}
-          aria-label="Preview style"
-          variant="outline"
-          spacing={0}
-          className="bg-muted/60 p-0.5"
-        >
-          {STYLES.map((s) => (
-            <ToggleGroupItem key={s} value={s} size="sm" className="border-0 px-3 aria-checked:bg-background aria-checked:shadow-sm data-[state=on]:bg-background data-[state=on]:shadow-sm">
-              {STYLE_LABELS[s]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          onValue={setStyle}
+          items={STYLES.map((s) => ({ value: s, label: STYLE_LABELS[s] }))}
+          itemClassName="px-2 sm:px-3"
+        />
       </div>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
         {icons.map((icon, i) => (

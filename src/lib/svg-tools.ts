@@ -4,6 +4,7 @@
  *  không phải màu giao diện, nên được phép dùng hex. "Mặc định" giữ currentColor. */
 export const ICON_COLORS = [
   { id: "default", label: "Default", value: null },
+  { id: "mixed", label: "Mixed", value: null },
   { id: "emerald", label: "Emerald", value: "#059669" },
   { id: "blue", label: "Blue", value: "#2563EB" },
   { id: "violet", label: "Violet", value: "#7C3AED" },
@@ -11,6 +12,19 @@ export const ICON_COLORS = [
   { id: "orange", label: "Orange", value: "#EA580C" },
   { id: "slate", label: "Slate", value: "#475569" },
 ] as const;
+
+/** Màu dùng cho "Mixed": mỗi icon một màu, xoay vòng theo vị trí trong lưới. */
+export const MIXED_COLORS = ["blue", "violet", "pink", "orange", "emerald"] as const;
+export type IconColorId = (typeof ICON_COLORS)[number]["id"];
+
+/** Màu thật của icon thứ `index` khi chọn Mixed (`index` < 0: tính theo tên để luôn ổn định). */
+export function mixedColor(index: number, name = ""): IconColorId {
+  let i = index;
+  if (i < 0) for (const ch of name) i = (Math.abs(i) * 31 + ch.charCodeAt(0)) % 9973;
+  return MIXED_COLORS[Math.abs(i) % MIXED_COLORS.length];
+}
+
+export const colorValueOf = (id: IconColorId) => ICON_COLORS.find((c) => c.id === id)?.value ?? null;
 
 /** Màu PNG khi người dùng giữ màu mặc định (PNG không có currentColor). */
 export const PNG_DEFAULT_COLOR = "#171717";

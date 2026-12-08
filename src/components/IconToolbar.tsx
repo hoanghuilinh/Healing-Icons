@@ -6,16 +6,13 @@ import { STYLES, STYLE_LABELS, type StyleId } from "@/lib/icon-types";
 import { ICON_COLORS } from "@/lib/svg-tools";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
-import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { SegmentedControl } from "@/components/SegmentedControl";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { UiIcon } from "@/components/UiIcon";
 
 export type ColorId = (typeof ICON_COLORS)[number]["id"];
-export const SIZE_PRESETS = [16, 24, 32, 48];
-export const SIZE_MIN = 16;
-export const SIZE_MAX = 64;
+export const SIZE_PRESETS = [16, 24, 32, 48, 56] as const;
 
 type Props = {
   query: string;
@@ -31,22 +28,32 @@ type Props = {
   categoriesButton?: React.ReactNode;
 };
 
-/** Thanh công cụ của lưới: tìm kiếm, màu, style, cỡ, chế độ chọn nhiều. */
+/** Thanh công cụ của lưới: hàng 1 tìm kiếm + Select; hàng 2 màu, style, cỡ. */
 export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconToolbar(p, searchRef) {
   return (
     <div className="space-y-4 rounded-3xl border border-border bg-card p-3 sm:p-4">
-      <div className="relative">
-        <UiIcon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" />
-        <Input
-          ref={searchRef}
-          type="search"
-          value={p.query}
-          onChange={(e) => p.onQuery(e.target.value)}
-          placeholder="Search by name, tag or category"
-          aria-label="Search icons"
-          className="h-11 rounded-xl pr-12 pl-10 text-base sm:text-sm"
-        />
-        <Kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 sm:inline-flex">/</Kbd>
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <UiIcon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" />
+          <Input
+            ref={searchRef}
+            type="search"
+            value={p.query}
+            onChange={(e) => p.onQuery(e.target.value)}
+            placeholder="Search by name, tag or category"
+            aria-label="Search icons"
+            className="h-11 rounded-xl pr-12 pl-10 text-base sm:text-sm"
+          />
+          <Kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 sm:inline-flex">/</Kbd>
+        </div>
+        <Button
+          variant={p.selecting ? "default" : "outline"}
+          className="h-11 shrink-0 rounded-xl px-4"
+          aria-pressed={p.selecting}
+          onClick={() => p.onSelecting(!p.selecting)}
+        >
+          {p.selecting ? "Done" : "Select"}
+        </Button>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -72,55 +79,24 @@ export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconTool
           ))}
         </div>
 
-        <ToggleGroup
-          type="single"
+        <SegmentedControl
+          ariaLabel="Icon style"
           value={p.style}
-          onValueChange={(v) => v && p.onStyle(v as StyleId)}
-          aria-label="Icon style"
-          variant="outline"
-          spacing={0}
-          className="bg-muted/60 p-0.5"
-        >
-          {STYLES.map((s) => (
-            <ToggleGroupItem key={s} value={s} size="sm" className="border-0 px-3 aria-checked:bg-background aria-checked:shadow-sm data-[state=on]:bg-background data-[state=on]:shadow-sm">
-              {STYLE_LABELS[s]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-
-        <div className="ml-auto flex items-center gap-2">
-          {p.categoriesButton}
-          <Button variant={p.selecting ? "default" : "outline"} size="sm" aria-pressed={p.selecting} onClick={() => p.onSelecting(!p.selecting)}>
-            {p.selecting ? "Done" : "Select"}
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <div className="flex items-center gap-0.5" role="group" aria-label="Size presets">
-          {SIZE_PRESETS.map((n) => (
-            <Button
-              key={n}
-              variant="ghost"
-              size="xs"
-              aria-pressed={p.size === n}
-              onClick={() => p.onSize(n)}
-              className="w-9 text-muted-foreground tabular-nums aria-pressed:bg-muted aria-pressed:text-foreground"
-            >
-              {n}
-            </Button>
-          ))}
-        </div>
-        <Slider
-          min={SIZE_MIN}
-          max={SIZE_MAX}
-          step={1}
-          value={[p.size]}
-          onValueChange={([v]) => p.onSize(v)}
-          aria-label="Icon size"
-          className="flex-1"
+          onValue={p.onStyle}
+          items={STYLES.map((s) => ({ value: s, label: STYLE_LABELS[s] }))}
+          className="w-full sm:w-auto"
+          itemClassName="px-2 sm:px-3"
         />
-        <span className="w-12 rounded-lg border border-border py-1 text-center text-sm tabular-nums">{p.size}</span>
+
+        <SegmentedControl
+          ariaLabel="Icon size"
+          value={String(p.size)}
+          onValue={(v) => p.onSize(Number(v))}
+          items={SIZE_PRESETS.map((n) => ({ value: String(n), label: n, title: `${n}px` }))}
+          itemClassName="px-2.5 tabular-nums"
+        />
+
+        {p.categoriesButton && <div className="ml-auto lg:hidden">{p.categoriesButton}</div>}
       </div>
     </div>
   );

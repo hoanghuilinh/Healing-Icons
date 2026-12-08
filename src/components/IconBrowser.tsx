@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { IconMeta, StyleId } from "@/lib/icon-types";
 import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "@/lib/icon-data";
 import { searchIcons } from "@/lib/search";
-import { ICON_COLORS, buildSvg, downloadBlob } from "@/lib/svg-tools";
+import { buildSvg, colorValueOf, downloadBlob, mixedColor } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { UiIcon } from "@/components/UiIcon";
@@ -136,7 +136,9 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
     });
   };
 
-  const colorValue = ICON_COLORS.find((c) => c.id === color)?.value ?? null;
+  // Mixed: mỗi icon một màu theo vị trí trong danh sách đang hiện (icon không có trong danh sách: theo tên).
+  const indexOf = useMemo(() => new Map(list.map((i, k) => [i.n, k])), [list]);
+  const tintOf = (name: string): ColorId => (color === "mixed" ? mixedColor(indexOf.get(name) ?? -1, name) : color);
 
   const downloadZip = async () => {
     if (!meta) return;
@@ -149,7 +151,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
         skipped++;
         continue;
       }
-      files[`${icon.n}.svg`] = strToU8(buildSvg(body, { size, color: colorValue }));
+      files[`${icon.n}.svg`] = strToU8(buildSvg(body, { size, color: colorValueOf(tintOf(icon.n)) }));
     }
     downloadBlob(new Blob([zipSync(files) as BlobPart], { type: "application/zip" }), `healing-icons-${style}.zip`);
     toast.success(`Downloaded ${items.length - skipped} icons`, {
@@ -195,7 +197,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
           categoriesButton={
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
-                <Button variant="outline" size="sm" className="lg:hidden">
+                <Button variant="outline" className="h-10 rounded-xl px-4 lg:hidden">
                   <UiIcon name="menu" data-icon="inline-start" />
                   Categories
                 </Button>
@@ -218,7 +220,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
               : `${list.length.toLocaleString("en-US")} icons${category !== "all" ? ` in ${categoryLabel(category)}` : ""}`}
         </p>
 
-        <div ref={gridRef} data-icon-color={color} className="icon-tint relative">
+        <div ref={gridRef} data-icon-color={color === "mixed" ? undefined : color} className="icon-tint relative">
           {meta && list.length === 0 && (
             <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border py-16 text-center">
               <UiIcon name="search" className="size-10 text-muted-foreground" />
@@ -249,6 +251,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
                           style={style}
                           size={size}
                           cell={cell}
+                          tint={color === "mixed" ? tintOf(icon.n) : undefined}
                           selecting={selecting}
                           selected={selected.has(icon.n)}
                           onClick={() => onCell(icon)}
@@ -282,7 +285,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
         icon={openIcon}
         style={style}
         onStyle={setStyle}
-        color={color}
+        color={openIcon ? tintOf(openIcon.n) : "default"}
         onOpenChange={(open) => !open && setUrl({ icon: null })}
         onPrev={openIndex > 0 ? () => setUrl({ icon: list[openIndex - 1].n }) : undefined}
         onNext={openIndex >= 0 && openIndex < list.length - 1 ? () => setUrl({ icon: list[openIndex + 1].n }) : undefined}
@@ -313,6 +316,7 @@ function IconCell({
   style,
   size,
   cell,
+  tint,
   selecting,
   selected,
   onClick,
@@ -321,6 +325,8 @@ function IconCell({
   style: StyleId;
   size: number;
   cell: number;
+  /** Màu riêng của ô (chế độ Mixed). */
+  tint?: ColorId;
   selecting: boolean;
   selected: boolean;
   onClick: () => void;
@@ -333,7 +339,9 @@ function IconCell({
       aria-pressed={selecting ? selected : undefined}
       aria-label={icon.n}
       title={icon.n}
+      data-icon-color={tint}
       className={cn(
+        tint && "icon-tint",
         "group/cell relative flex shrink-0 items-center justify-center rounded-2xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
         selected && "bg-muted ring-2 ring-foreground",
       )}

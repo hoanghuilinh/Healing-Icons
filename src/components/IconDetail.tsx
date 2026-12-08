@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-types";
 import { categoryLabel, useIconBody } from "@/lib/icon-data";
-import { ICON_COLORS, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
+import { colorValueOf, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -38,7 +38,7 @@ export function IconDetail({
   const activeStyle = icon.s.includes(style) ? style : icon.s[0];
   const body = useIconBody(activeStyle, icon.c, icon.n);
   const [tab, setTab] = useState<CodeTab>("svg");
-  const colorValue = ICON_COLORS.find((c) => c.id === color)?.value ?? null;
+  const colorValue = colorValueOf(color);
   const svg = body ? buildSvg(body, { size: EXPORT_SIZE, color: colorValue }) : "";
   const code = !body ? "" : tab === "svg" ? svg : tab === "react" ? svgToJsx(icon.n, body, { size: EXPORT_SIZE, color: colorValue }) : svgDataUri(svg);
 
