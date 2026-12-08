@@ -42,6 +42,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Ảnh chia sẻ trang chủ, danh mục | `/og/site/home.png`, `/og/site/<slug>.png` (`src/app/og/site/[file]/route.tsx`): tiêu đề + lưới 8 icon màu Mixed |
 | SEO | `/sitemap.xml` (mọi trang, kể cả từng icon) và `/robots.txt` (`src/app/sitemap.ts`, `robots.ts`) |
 | Trang icon trên điện thoại | Khi nút Copy SVG cuộn khỏi màn hình, hiện thanh Copy SVG dính đáy (`stickyCopy` của `IconDetail`, dưới `md`); tới dòng cuối footer thì ẩn |
+| Trang 404 | `src/app/not-found.tsx` + `NotFoundClient`: lấy phần cuối đường dẫn, sửa chính tả (`correctQuery`), gợi ý tối đa 12 icon, ô tìm kiếm sang `/icons/?q=` |
 | Số đếm ở sidebar | Đếm icon có style đang chọn (icon chưa có style đó không tính) |
 | Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
 | Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |

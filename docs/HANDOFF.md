@@ -26,7 +26,8 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - ~~Vercel Root Directory~~: đã để trống (08/12/2026; ở Project Settings, Build and Deployment). Còn lại: xoá biến môi trường cũ `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` và biến OAuth.
 - GitHub: xoá OAuth App "Healing Icons Admin", token fine-grained cũ, fork `hoanghuilinh/raycast-extensions` (proxy của phiên cloud không cho Claude xoá).
 - Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (bấm Enable). Gói Hobby chỉ có lượt xem trang; sự kiện copy/tải/tìm không ra cần Pro.
-- Gửi sitemap cho Google: https://search.google.com/search-console (thêm property `https://healing-icons.vercel.app`, xác minh, rồi Sitemaps nhập `sitemap.xml`).
+- Google Search Console: file xác minh `public/googlee20fee7ccd1d8107.html` đã lên web (08/12/2026), KHÔNG xoá file này. Linh bấm Xác minh rồi vào Sitemaps nhập `sitemap.xml`: https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fhealing-icons.vercel.app%2F
+- Tên miền riêng (khi Linh mua): thêm ở https://vercel.com/hoanghuilinhs-projects/healing-icons/settings/domains, trỏ DNS theo hướng dẫn Vercel hiện ra; sau đó Claude đổi `metadataBase`, `BASE` trong `sitemap.ts`, `robots.ts` và thêm property mới trong Search Console.
 - Thử ảnh chia sẻ: https://www.opengraph.xyz/url/https%3A%2F%2Fhealing-icons.vercel.app%2Ficons%2Fheart%2F
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 
