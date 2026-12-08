@@ -10,7 +10,7 @@ import { relatedIcons } from "@/lib/related";
 import { track } from "@vercel/analytics";
 import { colorValueOf, tintAttrs, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { UiIcon } from "@/components/UiIcon";
 import { IconGlyph } from "@/components/IconGlyph";
@@ -199,21 +199,28 @@ export function IconDetail({
         </div>
 
         <div className="space-y-2">
-          <Tabs value={tab} onValueChange={(v) => setTab(v as CodeTab)}>
+          <Tabs value={tab} onValueChange={(v) => setTab(v as CodeTab)} className="gap-2">
             <TabsList>
               <TabsTrigger value="svg">SVG</TabsTrigger>
               <TabsTrigger value="react">React</TabsTrigger>
               <TabsTrigger value="data-uri">Data URI</TabsTrigger>
             </TabsList>
+            {/* Mỗi tab có vùng nội dung riêng (luôn render, ẩn khi không chọn) để aria-controls trỏ đúng. */}
+            {(["svg", "react", "data-uri"] as const).map((t) => (
+              <TabsContent key={t} value={t} forceMount className="data-[state=inactive]:hidden">
+                {t === tab && (
+                  <div className="relative rounded-xl border border-border bg-muted/40">
+                    <pre tabIndex={0} aria-label="Code" className="rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring max-h-44 overflow-auto p-4 pr-12 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
+                      <code>{code}</code>
+                    </pre>
+                    <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute top-2 right-2" disabled={!code} onClick={() => copy(code, tab === "react" ? "React component" : tab === "svg" ? "SVG" : "data URI")}>
+                      <UiIcon name="copy" />
+                    </Button>
+                  </div>
+                )}
+              </TabsContent>
+            ))}
           </Tabs>
-          <div className="relative rounded-xl border border-border bg-muted/40">
-            <pre className="max-h-44 overflow-auto p-4 pr-12 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
-              <code>{code}</code>
-            </pre>
-            <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute top-2 right-2" disabled={!code} onClick={() => copy(code, tab === "react" ? "React component" : tab === "svg" ? "SVG" : "data URI")}>
-              <UiIcon name="copy" />
-            </Button>
-          </div>
         </div>
 
         <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 text-sm", !icon.t.length && "justify-end")}>
@@ -263,7 +270,7 @@ function RelatedIcons({ icon, style, color, onPick }: { icon: IconMeta; style: S
     "flex size-12 items-center justify-center rounded-xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <section aria-label="Related icons" className="border-t border-border p-6 md:px-8">
-      <h3 className="mb-3 text-sm font-medium">Related icons</h3>
+      <h2 className="mb-3 text-sm font-medium">Related icons</h2>
       <ul {...tintAttrs(color)} className="icon-tint flex flex-wrap gap-2">
         {related.map((m) => {
           const glyph = <IconGlyph name={m.n} category={m.c} style={m.s.includes(style) ? style : m.s[0]} size={20} />;

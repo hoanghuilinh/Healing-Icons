@@ -28,6 +28,8 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (bấm Enable). Gói Hobby chỉ có lượt xem trang; sự kiện copy/tải/tìm không ra cần Pro.
 - Google Search Console: file xác minh `public/googlee20fee7ccd1d8107.html` đã lên web (08/12/2026), KHÔNG xoá file này. Vercel tự bỏ đuôi `.html` nên `vercel.json` có rewrite để đường dẫn đúng `/googlee20fee7ccd1d8107.html` vẫn trả 200. Linh bấm Xác minh rồi vào Sitemaps nhập `sitemap.xml`: https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fhealing-icons.vercel.app%2F
 - Tên miền riêng (khi Linh mua): thêm ở https://vercel.com/hoanghuilinhs-projects/healing-icons/settings/domains, trỏ DNS theo hướng dẫn Vercel hiện ra; sau đó Claude đổi `metadataBase`, `BASE` trong `sitemap.ts`, `robots.ts` và thêm property mới trong Search Console.
+- Search Console đã xác minh và gửi sitemap (08/12/2026; trạng thái "Không thể tìm nạp" lúc đầu là bình thường, sitemap trả 200 cho Googlebot). Khoảng 22/12/2026: Linh chụp báo cáo Trang và Hiệu suất gửi Claude để chỉnh tiêu đề, mô tả theo từ khoá thật.
+- Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN, báo về điện thoại): kiểm tra 12 URL và lưới icon.
 - Thử ảnh chia sẻ: https://www.opengraph.xyz/url/https%3A%2F%2Fhealing-icons.vercel.app%2Ficons%2Fheart%2F
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 

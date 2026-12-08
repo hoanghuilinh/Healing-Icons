@@ -43,6 +43,8 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | SEO | `/sitemap.xml` (mọi trang, kể cả từng icon) và `/robots.txt` (`src/app/sitemap.ts`, `robots.ts`) |
 | Trang icon trên điện thoại | Khi nút Copy SVG cuộn khỏi màn hình, hiện thanh Copy SVG dính đáy (`stickyCopy` của `IconDetail`, dưới `md`); tới dòng cuối footer thì ẩn |
 | Trang 404 | `src/app/not-found.tsx` + `NotFoundClient`: lấy phần cuối đường dẫn, sửa chính tả (`correctQuery`), gợi ý tối đa 12 icon, ô tìm kiếm sang `/icons/?q=` |
+| Changelog | Trang `/changelog/` đọc `data/changelog.json` (mới nhất trước); `icons:import --apply` tự thêm mục (icon mới, vẽ lại, xoá), Linh sửa tiêu đề, tóm tắt trước khi commit. Link ở footer |
+| Ảnh chia sẻ nhẹ | `postbuild` chạy `scripts/og-compress.ts` (sharp, PNG bảng màu): 143 MB còn 40 MB |
 | Số đếm ở sidebar | Đếm icon có style đang chọn (icon chưa có style đó không tính) |
 | Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
 | Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |
@@ -56,6 +58,13 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 ## Kích thước, khoảng cách
 - Spacing bội số 4px. Ô icon trong lưới: tối thiểu 104px, cách nhau 12px, `rounded-2xl bg-muted/60`.
 - Bo góc: khối lớn `rounded-3xl`, ô và ô nhập `rounded-xl` / `rounded-2xl`.
+
+## Trợ năng (WCAG AA)
+- Chữ phụ `text-muted-foreground` phải đạt 4.5:1 trên cả `bg-background` và `bg-muted` (token đã chỉnh 08/12/2026). Không làm nhạt thêm bằng `opacity-*`.
+- Nút trong Popover (có `aria-expanded`) không dùng `role="radio"`: dùng `aria-pressed`.
+- Tabs luôn có `TabsContent` cho mỗi tab (`forceMount`, ẩn bằng `data-[state=inactive]:hidden`) để `aria-controls` trỏ đúng. Khung code cuộn được có `tabIndex={0}`.
+- Thứ tự tiêu đề không nhảy cấp (h1 rồi h2, không h1 rồi h3).
+- Đổi giao diện lớn: chạy axe-core (Playwright) trên `/`, `/icons/`, `/icons/heart/`, `/docs/`, `/changelog/` ở nền sáng và tối, phải 0 lỗi.
 
 ## Kiểm tra trước commit (mọi lệnh phải không ra kết quả)
 ```bash

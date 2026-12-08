@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/`, priority: 1 },
     { url: `${BASE}/icons/`, priority: 0.9 },
     { url: `${BASE}/docs/`, priority: 0.6 },
+    { url: `${BASE}/changelog/`, priority: 0.5 },
     ...dataFiles.categories
       .filter((c) => c.slug !== "no-category")
       .map((c) => ({ url: `${BASE}/icons/category/${c.slug}/`, priority: 0.7 })),
