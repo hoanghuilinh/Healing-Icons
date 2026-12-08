@@ -15,6 +15,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 - `primary` trung tính (đen ở nền sáng, gần trắng ở nền tối) như Kubai: chỉ cho hành động chính.
 - `brand` (emerald 600 sáng / 400 tối, khớp logo): chỉ để trang trí nhỏ (ví dụ icon trong badge hero).
 - Màu icon người dùng chọn: bảng `ICON_COLORS` trong `src/lib/svg-tools.ts` (hex vì phải ghi ra file SVG) và class `.icon-tint[data-icon-color]`, `.swatch[data-swatch]` trong `globals.css` trỏ tới biến Tailwind cùng màu. Thêm màu thì sửa cả hai chỗ.
+- Nền tối: lớp phụ duo của icon có màu được pha sáng (`--hi-c2` trong `globals.css`), chỉ trên web.
 - Sáng / tối: class `.dark` qua `next-themes`, chỉ đổi ở `ThemeToggle`.
 
 ## Icon trong giao diện
@@ -27,9 +28,9 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Hành động chính (Copy SVG, Browse icons) | `Button` default |
 | Hành động phụ (tải SVG/PNG, Documentation) | `Button` outline |
 | Nút icon, link phụ | `Button` ghost `size="icon"` / `icon-sm` |
-| Chọn style | `SegmentedControl` (nút rộng bằng nhau, nền `bg-muted`, nút chọn `bg-background` + shadow) |
-| Chọn màu | nút tròn `role="radio"` + `.swatch`; thứ tự Mixed (mặc định), Emerald, Blue, Violet, Pink, Orange, Black (id `default`, `currentColor`; ở nền tối tên là White). `Mixed` (vòng cầu vồng) tô mỗi icon một màu theo vị trí trong lưới (`mixedColor` ở `src/lib/svg-tools.ts`) |
-| Cỡ icon | `SegmentedControl` 16 / 24 / 32 / 48 / 56, cùng hàng với màu và style (không dùng slider, không ô nhập số) |
+| Chọn style | `SegmentedControl` (mỗi nút ôm theo chữ với padding đều, nền `bg-muted`, nút chọn `bg-background` + shadow) |
+| Chọn màu | nút tròn `role="radio"` + `.swatch`; thứ tự Mixed (mặc định), Emerald, Blue, Violet, Pink, Orange, Black (id `default`, `currentColor`; ở nền tối tên là White). `Mixed` (vòng cầu vồng) tô mỗi icon một màu theo vị trí trong lưới (`mixedColor` ở `src/lib/svg-tools.ts`). Cuối hàng là nút `+` (`CustomColorButton`, react-colorful): chọn màu tự do, giá trị hex đi qua biến `--icon-custom` (ngoại lệ duy nhất được set style màu) |
+| Cỡ icon | `SegmentedControl` 16 / 24 / 32 / 48 / 56, cùng hàng với màu, style và nút Select (không dùng slider, không ô nhập số) |
 | Chi tiết icon | `Dialog` (lưới) hoặc trang `/icons/<tên>` |
 | Danh mục trên mobile | `Sheet` bên trái |
 | Thông báo | `toast` (sonner) |

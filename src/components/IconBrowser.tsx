@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { IconMeta, StyleId } from "@/lib/icon-types";
 import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "@/lib/icon-data";
 import { searchIcons } from "@/lib/search";
-import { buildSvg, colorValueOf, downloadBlob, mixedColor } from "@/lib/svg-tools";
+import { buildSvg, colorValueOf, downloadBlob, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { UiIcon } from "@/components/UiIcon";
@@ -220,7 +220,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
               : `${list.length.toLocaleString("en-US")} icons${category !== "all" ? ` in ${categoryLabel(category)}` : ""}`}
         </p>
 
-        <div ref={gridRef} data-icon-color={color === "mixed" ? undefined : color} className="icon-tint relative">
+        <div ref={gridRef} {...(color === "mixed" ? {} : tintAttrs(color))} className="icon-tint relative">
           {meta && list.length === 0 && (
             <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border py-16 text-center">
               <UiIcon name="search" className="size-10 text-muted-foreground" />
@@ -238,7 +238,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
                   style={{ transform: `translateY(${v.start - virtualizer.options.scrollMargin}px)` }}
                 >
                   {row.kind === "header" ? (
-                    <h2 className="flex h-[52px] items-end gap-2 pb-3 text-sm font-medium">
+                    <h2 className="flex h-[52px] items-end gap-2 pb-3 text-sm font-medium text-foreground">
                       {row.label}
                       <span className="text-muted-foreground tabular-nums">{row.count}</span>
                     </h2>
@@ -339,13 +339,13 @@ function IconCell({
       aria-pressed={selecting ? selected : undefined}
       aria-label={icon.n}
       title={icon.n}
-      data-icon-color={tint}
+      {...(tint ? tintAttrs(tint) : {})}
       className={cn(
         tint && "icon-tint",
         "group/cell relative flex shrink-0 items-center justify-center rounded-2xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
         selected && "bg-muted ring-2 ring-foreground",
       )}
-      style={{ width: cell, height: cell }}
+      style={{ width: cell, height: cell, ...(tint ? tintAttrs(tint).style : {}) }}
     >
       {has ? (
         <IconGlyph name={icon.n} category={icon.c} style={style} size={size} className="icon-glyph" />

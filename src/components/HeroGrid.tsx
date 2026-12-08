@@ -18,7 +18,6 @@ export function HeroGrid({ icons }: { icons: IconMeta[] }) {
           value={style}
           onValue={setStyle}
           items={STYLES.map((s) => ({ value: s, label: STYLE_LABELS[s] }))}
-          itemClassName="px-2 sm:px-3"
         />
       </div>
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-5">
