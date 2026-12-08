@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-types";
-import { categoryLabel, useIconBody } from "@/lib/icon-data";
+import { categoryLabel, useIconBody, useIconMeta } from "@/lib/icon-data";
+import { relatedIcons } from "@/lib/related";
+import { track } from "@vercel/analytics";
 import { colorValueOf, tintAttrs, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,6 +29,7 @@ export function IconDetail({
   color,
   titleAs: Title = "h2",
   showPageLink = true,
+  onPickRelated,
 }: {
   icon: IconMeta;
   style: StyleId;
@@ -34,6 +37,8 @@ export function IconDetail({
   color: ColorId;
   titleAs?: "h1" | "h2";
   showPageLink?: boolean;
+  /** Bấm icon liên quan: trong hộp thoại thì đổi icon tại chỗ; không truyền thì mở trang icon. */
+  onPickRelated?: (name: string) => void;
 }) {
   const activeStyle = icon.s.includes(style) ? style : icon.s[0];
   const body = useIconBody(activeStyle, icon.c, icon.n);
@@ -53,6 +58,7 @@ export function IconDetail({
   const fileBase = `${icon.n}${activeStyle === "outline" ? "" : `-${activeStyle}`}`;
 
   return (
+    <div>
     <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div {...tintAttrs(color)} className="icon-tint flex flex-col items-center justify-between gap-8 bg-muted/60 p-6 md:p-8">
         <div className="flex flex-1 items-center justify-center py-6">
@@ -112,7 +118,10 @@ export function IconDetail({
         </div>
 
         <div className="space-y-2">
-          <Button size="lg" className="h-11 w-full" disabled={!body} onClick={() => copy(svg, "SVG")}>
+          <Button size="lg" className="h-11 w-full" disabled={!body} onClick={() => {
+            copy(svg, "SVG");
+            track("copy_svg", { icon: icon.n, style: activeStyle, from: "detail" });
+          }}>
             <UiIcon name="copy" data-icon="inline-start" />
             Copy SVG
           </Button>
@@ -122,7 +131,10 @@ export function IconDetail({
               size="lg"
               className="h-10"
               disabled={!body}
-              onClick={() => downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${fileBase}.svg`)}
+              onClick={() => {
+                downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${fileBase}.svg`);
+                track("download_svg", { icon: icon.n, style: activeStyle });
+              }}
             >
               <UiIcon name="download" data-icon="inline-start" />
               SVG
@@ -136,6 +148,7 @@ export function IconDetail({
                 if (!body) return;
                 const png = await svgToPng(buildSvg(body, { size: PNG_SIZE, color: colorValue ?? PNG_DEFAULT_COLOR }), PNG_SIZE);
                 downloadBlob(png, `${fileBase}.png`);
+                track("download_png", { icon: icon.n, style: activeStyle });
               }}
             >
               <UiIcon name="download" data-icon="inline-start" />
@@ -181,5 +194,43 @@ export function IconDetail({
         </div>
       </div>
     </div>
+    <RelatedIcons icon={icon} style={activeStyle} color={color} onPick={onPickRelated} />
+    </div>
+  );
+}
+
+function RelatedIcons({ icon, style, color, onPick }: { icon: IconMeta; style: StyleId; color: ColorId; onPick?: (name: string) => void }) {
+  const meta = useIconMeta();
+  const related = useMemo(() => (meta ? relatedIcons(icon, meta) : []), [icon, meta]);
+  if (!related.length) return null;
+  const tile =
+    "flex size-12 items-center justify-center rounded-xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring";
+  return (
+    <section aria-label="Related icons" className="border-t border-border p-6 md:px-8">
+      <h3 className="mb-3 text-sm font-medium">Related icons</h3>
+      <ul {...tintAttrs(color)} className="icon-tint flex flex-wrap gap-2">
+        {related.map((m) => {
+          const glyph = <IconGlyph name={m.n} category={m.c} style={m.s.includes(style) ? style : m.s[0]} size={20} />;
+          return (
+            <li key={m.n}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  {onPick ? (
+                    <button type="button" aria-label={m.n} className={tile} onClick={() => onPick(m.n)}>
+                      {glyph}
+                    </button>
+                  ) : (
+                    <Link href={`/icons/${m.n}/`} aria-label={m.n} className={tile}>
+                      {glyph}
+                    </Link>
+                  )}
+                </TooltipTrigger>
+                <TooltipContent>{m.n}</TooltipContent>
+              </Tooltip>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

@@ -9,9 +9,10 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { STYLES, type IconMeta, type StyleId } from "@/lib/icon-types";
 import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "@/lib/icon-data";
-import { searchIcons } from "@/lib/search";
+import { searchIcons, suggestQueries } from "@/lib/search";
+import { track } from "@vercel/analytics";
 import { useStoredState } from "@/lib/stored-state";
-import { ICON_COLORS, buildSvg, colorValueOf, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
+import { ICON_COLORS, buildSvg, colorValueOf, copyText, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { UiIcon } from "@/components/UiIcon";
@@ -100,6 +101,19 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   }, [meta, category, deferredQuery]);
 
   const searching = deferredQuery.trim().length > 0;
+
+  // Không có kết quả: gợi ý từ khoá khác (đồng nghĩa, gần đúng chính tả) trong toàn bộ thư viện.
+  const suggestions = useMemo(
+    () => (meta && searching && list.length === 0 ? suggestQueries(meta, deferredQuery, categoryLabel) : []),
+    [meta, searching, list.length, deferredQuery],
+  );
+  // Đo từ khoá không ra kết quả (để biết nên vẽ thêm icon gì). Chờ người dùng gõ xong 1,5 giây.
+  useEffect(() => {
+    if (!meta || !searching || list.length) return;
+    const q = deferredQuery.trim().toLowerCase();
+    const t = setTimeout(() => track("search_no_results", { q: q.slice(0, 60) }), 1500);
+    return () => clearTimeout(t);
+  }, [meta, searching, list.length, deferredQuery]);
 
   // Đo số cột theo chiều rộng khung lưới.
   const gridRef = useRef<HTMLDivElement>(null);
@@ -287,6 +301,19 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   const indexOf = useMemo(() => new Map(list.map((i, k) => [i.n, k])), [list]);
   const tintOf = (name: string): ColorId => (color === "mixed" ? mixedColor(indexOf.get(name) ?? -1, name) : color);
 
+  // Copy nhanh từ ô lưới: SVG 24px, đúng style và màu đang chọn.
+  const copyIcon = async (icon: IconMeta) => {
+    const body = (await loadChunk(style, icon.c))[icon.n];
+    if (!body) return;
+    try {
+      await copyText(buildSvg(body, { size: 24, color: colorValueOf(tintOf(icon.n)) }));
+      toast.success(`Copied ${icon.n}`, { description: "SVG, 24px" });
+      track("copy_svg", { icon: icon.n, style, from: "grid" });
+    } catch {
+      toast.error("Could not copy. Check clipboard permission.");
+    }
+  };
+
   const downloadZip = async () => {
     if (!meta) return;
     const items = meta.filter((i) => selected.has(i.n));
@@ -301,6 +328,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
       files[`${icon.n}.svg`] = strToU8(buildSvg(body, { size, color: colorValueOf(tintOf(icon.n)) }));
     }
     downloadBlob(new Blob([zipSync(files) as BlobPart], { type: "application/zip" }), `healing-icons-${style}.zip`);
+    track("download_zip", { count: items.length - skipped, style });
     toast.success(`Downloaded ${items.length - skipped} icons`, {
       description: skipped ? `${skipped} icons have no ${style} style yet.` : undefined,
     });
@@ -408,7 +436,26 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
             <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border py-16 text-center">
               <UiIcon name="search" className="size-10 text-muted-foreground" />
               <p className="font-medium">No icons found</p>
-              <p className="text-sm text-muted-foreground">Try another word, or search in all categories.</p>
+              {suggestions.length > 0 ? (
+                <div className="flex flex-wrap items-center justify-center gap-2 px-4 text-sm text-muted-foreground">
+                  Try
+                  {suggestions.map((q) => (
+                    <Button
+                      key={q}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setQuery(q);
+                        setUrl({ q });
+                      }}
+                    >
+                      {q}
+                    </Button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Try another word, or search in all categories.</p>
+              )}
             </div>
           )}
           <div style={{ height: virtualizer.getTotalSize() }} className="relative w-full">
@@ -438,6 +485,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
                           selecting={selecting}
                           selected={selected.has(icon.n)}
                           onClick={() => onCell(icon)}
+                          onCopy={() => copyIcon(icon)}
                         />
                       ))}
                     </div>
@@ -474,6 +522,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
         onOpenChange={(open) => !open && setUrl({ icon: null })}
         onPrev={openIndex > 0 ? () => setUrl({ icon: list[openIndex - 1].n }) : undefined}
         onNext={openIndex >= 0 && openIndex < list.length - 1 ? () => setUrl({ icon: list[openIndex + 1].n }) : undefined}
+        onPick={(name) => setUrl({ icon: name })}
       />
     </div>
   );
@@ -520,6 +569,7 @@ function IconCell({
   selecting,
   selected,
   onClick,
+  onCopy,
 }: {
   icon: IconMeta;
   style: StyleId;
@@ -530,42 +580,59 @@ function IconCell({
   selecting: boolean;
   selected: boolean;
   onClick: () => void;
+  onCopy: () => void;
 }) {
   const has = icon.s.includes(style);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={selecting ? selected : undefined}
-      aria-label={icon.n}
-      title={icon.n}
+    // Ô là một khung chứa 2 nút anh em (mở chi tiết, copy nhanh): không lồng nút trong nút.
+    <div
       {...(tint ? tintAttrs(tint) : {})}
-      className={cn(
-        tint && "icon-tint",
-        "group/cell relative flex shrink-0 items-center justify-center rounded-2xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-        selected && "bg-muted ring-2 ring-foreground",
-      )}
+      className={cn(tint && "icon-tint", "group/cell relative shrink-0")}
       style={{ width: cell, height: cell, ...(tint ? tintAttrs(tint).style : {}) }}
     >
-      {has ? (
-        <IconGlyph name={icon.n} category={icon.c} style={style} size={size} className="icon-glyph" />
-      ) : (
-        <span className="px-2 text-center text-[11px] leading-tight text-muted-foreground">No {style}</span>
-      )}
-      <span className="pointer-events-none absolute inset-x-2 bottom-2 truncate text-center text-[11px] text-muted-foreground opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100">
-        {icon.n}
-      </span>
-      {selecting && (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={selecting ? selected : undefined}
+        aria-label={icon.n}
+        title={icon.n}
+        className={cn(
+          "flex size-full items-center justify-center rounded-2xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring group-hover/cell:bg-muted",
+          selected && "bg-muted ring-2 ring-foreground",
+        )}
+      >
+        {has ? (
+          <IconGlyph name={icon.n} category={icon.c} style={style} size={size} className="icon-glyph" />
+        ) : (
+          <span className="px-2 text-center text-[11px] leading-tight text-muted-foreground">No {style}</span>
+        )}
+        <span className="pointer-events-none absolute inset-x-2 bottom-2 truncate text-center text-[11px] text-muted-foreground opacity-0 transition-opacity group-focus-within/cell:opacity-100 group-hover/cell:opacity-100">
+          {icon.n}
+        </span>
+      </button>
+      {selecting ? (
         <span
           aria-hidden="true"
           className={cn(
-            "absolute top-2 right-2 flex size-5 items-center justify-center rounded-md border border-border bg-background",
+            "pointer-events-none absolute top-2 right-2 flex size-5 items-center justify-center rounded-md border border-border bg-background",
             selected && "border-foreground bg-foreground text-background",
           )}
         >
           {selected && <UiIcon name="check" className="size-3.5" />}
         </span>
+      ) : (
+        has && (
+          <button
+            type="button"
+            onClick={onCopy}
+            aria-label={`Copy ${icon.n} SVG`}
+            title="Copy SVG"
+            className="absolute top-1.5 right-1.5 flex size-7 items-center justify-center rounded-lg bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity outline-none group-hover/cell:opacity-100 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:hidden"
+          >
+            <UiIcon name="copy" className="size-3.5" />
+          </button>
+        )
       )}
-    </button>
+    </div>
   );
 }

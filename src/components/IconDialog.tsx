@@ -15,6 +15,7 @@ export function IconDialog({
   onOpenChange,
   onPrev,
   onNext,
+  onPick,
 }: {
   icon: IconMeta | null;
   style: StyleId;
@@ -23,6 +24,7 @@ export function IconDialog({
   onOpenChange: (open: boolean) => void;
   onPrev?: () => void;
   onNext?: () => void;
+  onPick?: (name: string) => void;
 }) {
   useEffect(() => {
     if (!icon) return;
@@ -47,7 +49,7 @@ export function IconDialog({
       >
         <DialogTitle className="sr-only">{icon?.n ?? "Icon"}</DialogTitle>
         <DialogDescription className="sr-only">Preview, copy and download this icon.</DialogDescription>
-        {icon && <IconDetail icon={icon} style={style} onStyle={onStyle} color={color} />}
+        {icon && <IconDetail icon={icon} style={style} onStyle={onStyle} color={color} onPickRelated={onPick} />}
       </DialogContent>
     </Dialog>
   );
