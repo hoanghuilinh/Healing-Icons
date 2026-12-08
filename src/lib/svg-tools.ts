@@ -1,16 +1,15 @@
 // Ghép SVG hoàn chỉnh, chuyển sang JSX, PNG, data URI và tải file.
 
 /** Bảng màu cho icon. Đây là dữ liệu xuất ra file SVG của người dùng (cần mã màu thật),
- *  không phải màu giao diện, nên được phép dùng hex. "Mặc định" giữ currentColor. */
+ *  không phải màu giao diện, nên được phép dùng hex. "default" (tên hiển thị Black) giữ currentColor: đen ở nền sáng, sáng ở nền tối. */
 export const ICON_COLORS = [
-  { id: "default", label: "Default", value: null },
   { id: "mixed", label: "Mixed", value: null },
   { id: "emerald", label: "Emerald", value: "#059669" },
   { id: "blue", label: "Blue", value: "#2563EB" },
   { id: "violet", label: "Violet", value: "#7C3AED" },
   { id: "pink", label: "Pink", value: "#DB2777" },
   { id: "orange", label: "Orange", value: "#EA580C" },
-  { id: "slate", label: "Slate", value: "#475569" },
+  { id: "default", label: "Black", value: null },
 ] as const;
 
 /** Màu dùng cho "Mixed": mỗi icon một màu, xoay vòng theo vị trí trong lưới. */

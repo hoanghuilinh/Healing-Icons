@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { STYLES, STYLE_LABELS, type StyleId } from "@/lib/icon-types";
 import { ICON_COLORS } from "@/lib/svg-tools";
@@ -30,6 +31,9 @@ type Props = {
 
 /** Thanh công cụ của lưới: hàng 1 tìm kiếm + Select; hàng 2 màu, style, cỡ. */
 export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconToolbar(p, searchRef) {
+  // "Black" là currentColor: ở nền tối icon hiện màu sáng nên gọi là White cho đúng.
+  const { resolvedTheme } = useTheme();
+  const labelOf = (c: (typeof ICON_COLORS)[number]) => (c.id === "default" && resolvedTheme === "dark" ? "White" : c.label);
   return (
     <div className="space-y-4 rounded-3xl border border-border bg-card p-3 sm:p-4">
       <div className="flex items-center gap-2">
@@ -65,7 +69,7 @@ export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconTool
                   type="button"
                   role="radio"
                   aria-checked={p.color === c.id}
-                  aria-label={c.label}
+                  aria-label={labelOf(c)}
                   onClick={() => p.onColor(c.id)}
                   data-swatch={c.id}
                   className={cn(
@@ -74,7 +78,7 @@ export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconTool
                   )}
                 />
               </TooltipTrigger>
-              <TooltipContent>{c.label}</TooltipContent>
+              <TooltipContent>{labelOf(c)}</TooltipContent>
             </Tooltip>
           ))}
         </div>

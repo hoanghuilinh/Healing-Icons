@@ -138,14 +138,13 @@
   .icon-tint[data-icon-color="violet"] { color: var(--color-violet-600); }
   .icon-tint[data-icon-color="pink"] { color: var(--color-pink-600); }
   .icon-tint[data-icon-color="orange"] { color: var(--color-orange-600); }
-  .icon-tint[data-icon-color="slate"] { color: var(--color-slate-600); }
 
   .swatch { background: var(--foreground); }
-  .swatch[data-swatch="default"] { background: linear-gradient(135deg, var(--foreground) 50%, var(--muted-foreground) 50%); }
+  .swatch[data-swatch="default"] { background: var(--foreground); }
   /* Mixed: vòng cầu vồng như file Mixed.svg của Linh. */
   .swatch[data-swatch="mixed"] {
     background:
-      radial-gradient(circle, var(--color-white) 0 56%, transparent 58%),
+      radial-gradient(circle, var(--color-white) 0 40%, transparent 42%),
       conic-gradient(from 90deg, var(--color-yellow-400), var(--color-orange-400), var(--color-red-500), var(--color-purple-500), var(--color-indigo-500), var(--color-cyan-400), var(--color-green-400), var(--color-lime-400), var(--color-yellow-400));
   }
   .swatch[data-swatch="emerald"] { background: var(--color-emerald-600); }
@@ -153,5 +152,4 @@
   .swatch[data-swatch="violet"] { background: var(--color-violet-600); }
   .swatch[data-swatch="pink"] { background: var(--color-pink-600); }
   .swatch[data-swatch="orange"] { background: var(--color-orange-600); }
-  .swatch[data-swatch="slate"] { background: var(--color-slate-600); }
 }
