@@ -44,7 +44,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Trang icon trên điện thoại | Khi nút Copy SVG cuộn khỏi màn hình, hiện thanh Copy SVG dính đáy (`stickyCopy` của `IconDetail`, dưới `md`); tới dòng cuối footer thì ẩn |
 | Trang 404 | `src/app/not-found.tsx` + `NotFoundClient`: lấy phần cuối đường dẫn, sửa chính tả (`correctQuery`), gợi ý tối đa 12 icon, ô tìm kiếm sang `/icons/?q=` |
 | Changelog | Trang `/changelog/` đọc `data/changelog.json` (mới nhất trước); `icons:import --apply` tự thêm mục (icon mới, vẽ lại, xoá), Linh sửa tiêu đề, tóm tắt trước khi commit. Link ở footer |
-| Ảnh chia sẻ nhẹ | `postbuild` chạy `scripts/og-compress.ts` (sharp, PNG bảng màu): 143 MB còn 40 MB |
+| Ảnh chia sẻ nhẹ | Route `/og/*` nén ngay khi tạo ảnh (`compressedPng` ở `src/lib/og-png.ts`, sharp, PNG bảng màu): 143 MB còn 40 MB. Không dùng `postbuild` vì Vercel lấy file từ kết quả build của Next |
 | Số đếm ở sidebar | Đếm icon có style đang chọn (icon chưa có style đó không tính) |
 | Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
 | Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |
