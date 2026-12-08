@@ -225,6 +225,26 @@ const noTags = brandNew.filter((n) => !tags[n]?.length);
 const categories = JSON.parse(readFileSync(path.join(ROOT, "data/categories.json"), "utf8")) as Record<string, string>;
 const newCategories = [...new Set([...incoming.values()].map((i) => i.category))].filter((c) => !categories[c]).sort();
 
+// Phân phần animation (motion/<tên>.json, partMap): số phần tử SVG của từng style phải khớp,
+// nếu không thì partMap gắn nhầm phần, phải sửa motion/ trước khi --apply.
+const SHAPE = /<(path|circle|line|rect|polyline|polygon|ellipse)\b/g;
+const motionDir = path.join(ROOT, "motion");
+const motionIssues: string[] = [];
+for (const f of readdirSync(motionDir).filter((x) => x.endsWith(".json"))) {
+  const spec = JSON.parse(readFileSync(path.join(motionDir, f), "utf8")) as { icon: string; partMap?: Partial<Record<StyleId, string[]>> };
+  for (const [style, parts] of Object.entries(spec.partMap ?? {}) as [StyleId, string[]][]) {
+    const item = incoming.get(`${style}/${spec.icon}`);
+    if (!item) {
+      motionIssues.push(`\`${spec.icon}\` ${STYLE_LABEL[style]}: có phân phần nhưng không còn trong nguồn`);
+      continue;
+    }
+    const count = item.raw.match(SHAPE)?.length ?? 0;
+    if (count !== parts.length) {
+      motionIssues.push(`\`${spec.icon}\` ${STYLE_LABEL[style]}: ${count} phần tử, \`motion/${f}\` ghi ${parts.length} (vẽ lại đổi số nét, cần phân phần lại)`);
+    }
+  }
+}
+
 // ---- Báo cáo ----
 const lines: string[] = [
   "# Báo cáo nhập icon",
@@ -242,6 +262,7 @@ const lines: string[] = [
   `| File chuyển danh mục | ${moved.length} |`,
   `| File bị xoá (theo style) | ${removed.length} |`,
   `| Lỗi cần xem | ${problems.length + splitCategory.length} |`,
+  `| Phân phần animation lệch | ${motionIssues.length} |`,
   "",
 ];
 const section = (title: string, items: string[], limit = 300) => {
@@ -251,6 +272,7 @@ const section = (title: string, items: string[], limit = 300) => {
   lines.push("");
 };
 section("Lỗi cần xem", problems);
+section("Phân phần animation lệch (sửa motion/ trước khi --apply)", motionIssues);
 section("Danh mục khác nhau giữa các style (website dùng danh mục của outline)", splitCategory);
 section("Nghi đổi tên (hỏi Linh có cần giữ tên cũ không)", renames);
 section("Icon bị xoá hoàn toàn", gone.map((n) => `\`${n}\``));
