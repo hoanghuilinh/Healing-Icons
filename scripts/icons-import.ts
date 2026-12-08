@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, wr
 import os from "node:os";
 import path from "node:path";
 import { unzipSync } from "fflate";
-import { STYLES, type StyleId } from "../src/lib/icon-types.ts";
+import { STYLES, STYLE_LABELS as STYLE_LABEL, type StyleId } from "../src/lib/icon-types.ts";
 import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -200,10 +200,15 @@ for (const name of gone) {
   }
 }
 
-const missingStyles: string[] = [];
+// Thiếu style: ghi đủ icon nào, đã có style nào (ở danh mục nào), còn thiếu style nào.
+const missingRows: string[] = [];
 for (const name of [...newNames].sort()) {
   const miss = STYLES.filter((s) => !incoming.has(`${s}/${name}`));
-  if (miss.length) missingStyles.push(`\`${name}\`: thiếu ${miss.join(", ")}`);
+  if (!miss.length) continue;
+  const has = STYLES.filter((s) => incoming.has(`${s}/${name}`))
+    .map((s) => `${STYLE_LABEL[s]} (\`${incoming.get(`${s}/${name}`)!.from}\`)`)
+    .join("<br>");
+  missingRows.push(`| \`${name}\` | ${has} | **${miss.map((s) => STYLE_LABEL[s]).join(", ")}** |`);
 }
 
 // Cùng một icon nhưng mỗi style nằm một danh mục.
@@ -252,7 +257,9 @@ section("Icon bị xoá hoàn toàn", gone.map((n) => `\`${n}\``));
 section("Icon mới hoàn toàn", brandNew.map((n) => `\`${n}\``));
 section("Icon mới chưa có tag (data/tags.json)", noTags.map((n) => `\`${n}\``));
 section("Danh mục mới chưa có tên hiển thị (data/categories.json)", newCategories.map((c) => `\`${c}\``));
-section("Thiếu style", missingStyles);
+if (missingRows.length) {
+  lines.push(`## Thiếu style (${missingRows.length} icon)`, "", "| Icon | Đã có (đường dẫn trong nguồn) | Còn thiếu |", "|---|---|---|", ...missingRows, "");
+}
 section("Vẽ lại", changed.map(({ item }) => `\`${item.style}/${item.name}\``));
 section("Chuyển danh mục", moved.map(({ item, old }) => `\`${item.style}/${item.name}\`: ${old.category} thành ${item.category}`));
 section("Ghi chú", notes);

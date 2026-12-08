@@ -6,7 +6,9 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Repo làm lại từ đầu (PR #25, đã merge 08/12/2026), web đang chạy ở https://healing-icons.vercel.app. Bản cũ giữ ở nhánh `legacy-final`.
 - Đợt 1 đã lên web: khung Next.js + shadcn, pipeline icon, trang chủ, `/icons` (lưới virtualize, tìm kiếm, màu, style, cỡ, chọn nhiều tải ZIP, hộp thoại), `/icons/<tên>`, `/icons/category/<slug>`, `/docs`.
 - Dữ liệu icon: 3.504 icon, đã đối chiếu với zip của Linh ngày 08/12/2026 (`Healing Icon Zip/<style>/<category>/<name>.svg`, 14.012 SVG): trùng khớp hoàn toàn, không có gì để cập nhật. Tag giữ từ bộ cũ (`data/tags.json`).
-- Icon chưa đủ 4 style: `image-plus-2` (chỉ có fill-duo, nằm trong `no-category`), `video-2` (thiếu outline-duo).
+- Icon chưa đủ 4 style (chi tiết: `reports/icons-report.md`):
+  - `image-plus-2`: chỉ có Fill Duo (`fill-duo/no-category/`, trong zip là `glyph-duo/no-category/`); thiếu Outline, Outline Duo, Fill. Nên xếp vào `editing` (cùng chỗ `image-plus`).
+  - `video-2`: có Outline, Fill, Fill Duo (`photography-video/`); thiếu Outline Duo.
 - Cập nhật sau này: Linh gửi zip cùng cấu trúc, Claude chạy `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo, Linh duyệt rồi `--apply`.
 
 ## Quyết định đã chốt
