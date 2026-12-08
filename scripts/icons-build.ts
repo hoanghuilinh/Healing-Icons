@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
-import { STYLES, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
+import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
 import { UI_ICONS } from "./ui-icons.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -55,7 +55,7 @@ const listDirs = (dir: string) =>
   readdirSync(dir).filter((d) => !d.startsWith(".") && statSync(path.join(dir, d)).isDirectory());
 
 // ---- Đọc toàn bộ icon ----
-type Entry = { name: string; category: string; bodies: Partial<Record<StyleId, string>> };
+type Entry = { name: string; category: string; bodies: Partial<Record<StyleId, string>>; styleCategory: Partial<Record<StyleId, string>> };
 const icons = new Map<string, Entry>();
 const unknownStyles = listDirs(ICONS_DIR).filter((s) => !STYLES.includes(s as StyleId));
 for (const s of unknownStyles) {
@@ -96,11 +96,12 @@ for (const style of STYLES) {
         issues.push({ level: "error", file: rel(file), message: `Không đọc được SVG: ${(err as Error).message}` });
         continue;
       }
-      const entry = icons.get(name) ?? { name, category, bodies: {} };
+      const entry = icons.get(name) ?? { name, category, bodies: {}, styleCategory: {} };
       if (entry.category !== category) {
         issues.push({ level: "warning", file: rel(file), message: `Khác danh mục với style khác (${entry.category}), dùng ${entry.category}` });
       }
       entry.bodies[style] = body;
+      entry.styleCategory[style] = category;
       icons.set(name, entry);
     }
   }
@@ -189,7 +190,7 @@ const lines: string[] = [
   "File sinh tự động bởi `npm run icons`. Không sửa tay.",
   "",
   `- Tổng số icon: **${sorted.length}**, ${categories.length} danh mục`,
-  ...STYLES.map((s) => `- ${s}: ${sorted.length - missing[s].length} icon, thiếu ${missing[s].length}`),
+  ...STYLES.map((s) => `- ${STYLE_LABELS[s]} (\`${s}\`): có ${sorted.length - missing[s].length} icon, thiếu ${missing[s].length}`),
   `- Lỗi: ${errors.length}, cảnh báo: ${warnings.length}, icon chưa có tag: ${noTags.length}`,
   "",
 ];
@@ -198,7 +199,17 @@ const section = (title: string, items: string[]) => {
   lines.push(`## ${title} (${items.length})`, "", ...items.map((x) => `- ${x}`), "");
 };
 section("Lỗi", errors.map((i) => `\`${i.file}\`: ${i.message}`));
-for (const s of STYLES) section(`Thiếu style ${s}`, missing[s].map((n) => `\`${n}\``));
+// Thiếu style: mỗi icon một dòng, ghi đủ đã có style nào (ở danh mục nào) và còn thiếu style nào.
+const incomplete = sorted.filter((i) => STYLES.some((s) => !i.bodies[s]));
+if (incomplete.length) {
+  lines.push(`## Thiếu style (${incomplete.length} icon)`, "", "| Icon | Đã có | Còn thiếu |", "|---|---|---|");
+  for (const i of incomplete) {
+    const has = STYLES.filter((s) => i.bodies[s]).map((s) => `${STYLE_LABELS[s]} (\`icons/${s}/${i.styleCategory[s]}/${i.name}.svg\`)`);
+    const miss = STYLES.filter((s) => !i.bodies[s]).map((s) => STYLE_LABELS[s]);
+    lines.push(`| \`${i.name}\` | ${has.join("<br>")} | **${miss.join(", ")}** |`);
+  }
+  lines.push("");
+}
 section("Danh mục chưa có tên hiển thị (data/categories.json)", unknownCategoryLabels.map((c) => `\`${c}\``));
 section("Cảnh báo", warnings.map((i) => `\`${i.file}\`: ${i.message}`));
 section("Icon chưa có tag (data/tags.json)", noTags.map((n) => `\`${n}\``));
