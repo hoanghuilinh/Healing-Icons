@@ -3,8 +3,8 @@
 Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 
 ## Trạng thái (08/12/2026)
-- Repo làm lại từ đầu trên nhánh `claude/fresh-start`. Bản cũ giữ ở nhánh `legacy-final`.
-- Đợt 1 đang làm: khung Next.js + shadcn, pipeline icon, trang chủ, `/icons` (lưới virtualize, tìm kiếm, màu, style, cỡ, chọn nhiều tải ZIP, hộp thoại), `/icons/<tên>`, `/icons/category/<slug>`, `/docs`.
+- Repo làm lại từ đầu (PR #25, đã merge 08/12/2026), web đang chạy ở https://healing-icons.vercel.app. Bản cũ giữ ở nhánh `legacy-final`.
+- Đợt 1 đã lên web: khung Next.js + shadcn, pipeline icon, trang chủ, `/icons` (lưới virtualize, tìm kiếm, màu, style, cỡ, chọn nhiều tải ZIP, hộp thoại), `/icons/<tên>`, `/icons/category/<slug>`, `/docs`.
 - Dữ liệu icon hiện tại: bộ icon có sẵn từ repo cũ (3.504 icon, `glyph-duo` đã đổi thành `fill-duo`) và tag cũ (`data/tags.json`). Sẽ được thay bằng zip của Linh (mirror: zip là nguồn duy nhất).
 
 ## Quyết định đã chốt
@@ -24,5 +24,6 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Gửi zip icon (`<style>/<category>/<name>.svg`).
 
 ## Việc tiếp theo
-1. Lệnh import zip (`npm run icons:import -- <thư mục>`, dry-run mặc định): báo cáo mới / đổi / xoá / thiếu style, rồi mới ghi.
+1. Khi có zip: chạy `npm run icons:import -- <zip>` (chạy thử), gửi Linh báo cáo + ảnh xem trước, Linh duyệt rồi `--apply`, bổ sung tag cho icon mới, PR.
+   Lệnh đã có (08/12/2026): nhận thư mục hoặc zip, tự hiểu tên thư mục kiểu Figma (`Outline Duo`, `Glyph Duo`, `AR & VR`), so sánh SVG sau chuẩn hoá, báo icon mới / vẽ lại / xoá / đổi danh mục / nghi đổi tên / thiếu style / danh mục khác nhau giữa các style.
 2. Đợt 2: animation (chờ Linh gửi kỳ vọng và tham khảo).

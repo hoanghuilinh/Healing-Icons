@@ -17,17 +17,13 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { optimize, type CustomPlugin } from "svgo";
+import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
 import { STYLES, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
 import { UI_ICONS } from "./ui-icons.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ICONS_DIR = path.join(ROOT, "icons");
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-const BLACK = new Set(["black", "#000", "#000000"]);
-const FORBIDDEN = new Set(["script", "foreignObject", "iframe", "object", "embed", "image"]);
-const ROOT_DROP = ["width", "height", "x", "y", "xmlns:xlink", "version", "style", "class", "id", "xml:space", "enable-background"];
-const VIEWBOX = "0 0 18 18";
 
 type Issue = { level: "error" | "warning"; file: string; message: string };
 const issues: Issue[] = [];
@@ -43,92 +39,16 @@ const readJson = <T,>(file: string, fallback: T): T => {
 const tags = readJson<Record<string, string[]>>("data/tags.json", {});
 const categoryLabels = readJson<Record<string, string>>("data/categories.json", {});
 
-// Plugin chạy TRƯỚC preset-default: đổi màu đen thành currentColor (SVGO sẽ xoá
-// fill="#000" vì là giá trị mặc định), lớp phụ duo dùng biến --hi-c2, kiểm tra an toàn.
-function normalizePlugin(file: string, info: { viewBox?: string; colors: Set<string> }): CustomPlugin {
-  return {
-    name: "healingNormalize",
-    fn: () => ({
-      element: {
-        enter(node, parent) {
-          if (FORBIDDEN.has(node.name)) {
-            issues.push({ level: "error", file: rel(file), message: `Có thẻ <${node.name}> không được phép, đã bỏ` });
-            parent.children = parent.children.filter((c) => c !== node);
-            return;
-          }
-          for (const [k, v] of Object.entries(node.attributes)) {
-            if (/^on/i.test(k) || /^\s*javascript:/i.test(v)) {
-              delete node.attributes[k];
-              issues.push({ level: "error", file: rel(file), message: `Thuộc tính "${k}" không được phép, đã bỏ` });
-            }
-          }
-          if (node.name === "svg" && parent.type === "root") {
-            info.viewBox = node.attributes.viewBox;
-            for (const k of ROOT_DROP) delete node.attributes[k];
-            return;
-          }
-          const secondary = node.attributes["data-color"] === "color-2";
-          for (const key of ["fill", "stroke", "stop-color"] as const) {
-            const raw = node.attributes[key];
-            if (!raw) continue;
-            const v = raw.trim().toLowerCase();
-            if (v === "none" || v === "currentcolor" || v.startsWith("url(")) continue;
-            if (BLACK.has(v)) {
-              if (secondary && key !== "stop-color") {
-                // Lớp phụ: đổi màu riêng qua --hi-c2, mặc định theo màu chữ.
-                delete node.attributes[key];
-                const style = node.attributes.style ? `${node.attributes.style};` : "";
-                node.attributes.style = `${style}${key}:var(--hi-c2,currentColor)`;
-              } else {
-                node.attributes[key] = "currentColor";
-              }
-            } else {
-              info.colors.add(v);
-            }
-          }
-          if (node.name === "stop" && !node.attributes["stop-color"]) node.attributes["stop-color"] = "currentColor";
-        },
-      },
-    }),
-  };
-}
-
 function optimizeSvg(source: string, name: string, file: string) {
-  const info: { viewBox?: string; colors: Set<string> } = { colors: new Set() };
-  const { data } = optimize(source, {
-    path: file,
-    multipass: true,
-    plugins: [
-      normalizePlugin(file, info),
-      {
-        name: "preset-default",
-        params: {
-          overrides: {
-            // Giữ cấu trúc phần để làm animation ở Đợt 2.
-            cleanupIds: false,
-            collapseGroups: false,
-            mergePaths: false,
-            convertShapeToPath: false,
-            moveElemsAttrsToGroup: false,
-            moveGroupAttrsToElems: false,
-            removeUnknownsAndDefaults: { keepDataAttrs: true, keepAriaAttrs: true },
-          },
-        },
-      },
-      "removeDimensions",
-      "removeScripts",
-      { name: "prefixIds", params: { prefix: name, delim: "-", prefixClassNames: false } },
-    ],
-  });
-  if (info.viewBox !== VIEWBOX) {
-    issues.push({ level: "error", file: rel(file), message: `viewBox là "${info.viewBox ?? "(không có)"}", cần "${VIEWBOX}"` });
+  const r = normalizeSvg(source, name);
+  for (const m of r.problems) issues.push({ level: "error", file: rel(file), message: m });
+  if (r.viewBox !== VIEWBOX) {
+    issues.push({ level: "error", file: rel(file), message: `viewBox là "${r.viewBox ?? "(không có)"}", cần "${VIEWBOX}"` });
   }
-  if (info.colors.size) {
-    issues.push({ level: "warning", file: rel(file), message: `Có màu khác đen, giữ nguyên: ${[...info.colors].join(", ")}` });
+  if (r.colors.length) {
+    issues.push({ level: "warning", file: rel(file), message: `Có màu khác đen, giữ nguyên: ${r.colors.join(", ")}` });
   }
-  // Lấy phần thân bên trong <svg ...>...</svg>.
-  const body = data.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
-  return body;
+  return r.body;
 }
 
 const listDirs = (dir: string) =>

@@ -21,7 +21,3 @@ File sinh tự động bởi `npm run icons`. Không sửa tay.
 ## Thiếu style fill (1)
 
 - `image-plus-2`
-
-## Danh mục chưa có tên hiển thị (data/categories.json) (1)
-
-- `no-category`
