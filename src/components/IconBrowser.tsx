@@ -18,12 +18,15 @@ import { UiIcon } from "@/components/UiIcon";
 import { IconGlyph } from "@/components/IconGlyph";
 import { IconToolbar, SIZE_PRESETS, type ColorId } from "@/components/IconToolbar";
 import { IconDialog } from "@/components/IconDialog";
+import { BackToTop } from "@/components/BackToTop";
 
 const CELL_MIN = 104;
 const SIDEBAR_KEY = "hi:sidebar-scroll";
 const GAP = 12;
 
-type Row = { kind: "header"; label: string; count: number } | { kind: "icons"; items: IconMeta[] };
+type Row = { kind: "header"; slug: string; label: string; count: number } | { kind: "icons"; items: IconMeta[] };
+const HEADER_H = 52;
+const SITE_HEADER_H = 56;
 
 export function IconBrowser({ category = "all" }: { category?: string }) {
   const meta = useIconMeta();
@@ -49,9 +52,9 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
     const box = sidebarRef.current;
     if (!box) return;
     box.scrollTop = Number(sessionStorage.getItem(SIDEBAR_KEY) ?? 0);
-    const active = box.querySelector<HTMLElement>('[aria-current="page"]');
+    const active = box.querySelector<HTMLElement>("[data-active]");
     if (!active) return;
-    const top = active.offsetTop - box.offsetTop;
+    const top = active.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
     if (top < box.scrollTop || top + active.offsetHeight > box.scrollTop + box.clientHeight) {
       box.scrollTop = top - box.clientHeight / 2 + active.offsetHeight / 2;
     }
@@ -62,18 +65,30 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const openName = params.get("icon");
 
-  // Phím "/" để tìm kiếm.
+  // Phím tắt: "/" tìm kiếm, ←/→ đổi style, 1 đến 5 đổi cỡ. Bỏ qua khi đang gõ, khi mở hộp thoại
+  // (←/→ ở đó là icon trước/sau) và khi focus đang trong một nhóm nút (←/→ là di chuyển trong nhóm).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
+      if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return;
+      if (e.key === "/") {
         e.preventDefault();
         searchRef.current?.focus();
+        return;
       }
+      if (document.querySelector('[role="dialog"]')) return;
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !t.closest('[role="group"],[role="radiogroup"],[role="tablist"]')) {
+        e.preventDefault();
+        const i = STYLES.indexOf(style) + (e.key === "ArrowRight" ? 1 : -1);
+        setStyle(STYLES[(i + STYLES.length) % STYLES.length]);
+        return;
+      }
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1 && n <= SIZE_PRESETS.length) setSize(SIZE_PRESETS[n - 1]);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [style, setStyle, setSize]);
 
   const list = useMemo(() => {
     if (!meta) return [];
@@ -119,7 +134,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
       const c = list[start].c;
       let end = start;
       while (end < list.length && list[end].c === c) end++;
-      out.push({ kind: "header", label: categoryLabel(c), count: end - start });
+      out.push({ kind: "header", slug: c, label: categoryLabel(c), count: end - start });
       pushIcons(list.slice(start, end));
       start = end;
     }
@@ -128,11 +143,118 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
 
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: (i) => (rows[i]?.kind === "header" ? 52 : cell + GAP),
+    estimateSize: (i) => (rows[i]?.kind === "header" ? HEADER_H : cell + GAP),
     overscan: 4,
     scrollMargin: offset,
   });
   useEffect(() => virtualizer.measure(), [cell, rows, virtualizer]);
+
+  // ---- Danh mục trong cùng một danh sách (trang All) ----
+  // Vị trí đầu mỗi hàng (chiều cao hàng cố định nên tính trước được) và hàng tiêu đề của từng danh mục.
+  const rowStarts = useMemo(() => {
+    const starts: number[] = [];
+    let y = 0;
+    for (const r of rows) {
+      starts.push(y);
+      y += r.kind === "header" ? HEADER_H : cell + GAP;
+    }
+    return starts;
+  }, [rows, cell]);
+  const headerRows = useMemo(
+    () => rows.flatMap((r, i) => (r.kind === "header" ? [{ slug: r.slug, index: i }] : [])),
+    [rows],
+  );
+
+  // Phần dính trên đầu (header website + thanh công cụ khi sticky) để biết hàng nào đang ở đầu khung nhìn.
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const [stickyH, setStickyH] = useState(SITE_HEADER_H);
+  const [stuck, setStuck] = useState(false);
+  useLayoutEffect(() => {
+    const el = toolbarRef.current;
+    if (!el) return;
+    const measure = () =>
+      setStickyH(SITE_HEADER_H + (getComputedStyle(el).position === "sticky" ? el.offsetHeight : 0));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    const onScroll = () => setStuck(getComputedStyle(el).position === "sticky" && el.getBoundingClientRect().top <= SITE_HEADER_H);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  // Scroll-spy: danh mục của hàng đang ở ngay dưới phần dính.
+  const grouped = category === "all" && !searching;
+  let spyCategory: string | null = null;
+  if (grouped) {
+    const y = (virtualizer.scrollOffset ?? 0) + stickyH + 1 - offset;
+    for (const h of headerRows) {
+      if (rowStarts[h.index] <= y) spyCategory = h.slug;
+      else break;
+    }
+  }
+
+  const pendingJump = useRef<string | null>(null);
+  const hashHandled = useRef(false);
+  const jumpTo = useCallback(
+    (slug: string) => {
+      const h = headerRows.find((x) => x.slug === slug);
+      if (!h) return;
+      window.scrollTo({ top: offset + rowStarts[h.index] - stickyH, behavior: "instant" });
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${slug}`);
+    },
+    [headerRows, offset, rowStarts, stickyH],
+  );
+  // Nhảy khi danh sách đã sẵn sàng: link /icons/#slug (từ trang danh mục, link chia sẻ) hoặc vừa xoá ô tìm kiếm.
+  useEffect(() => {
+    if (!grouped || !width || !headerRows.length) return;
+    if (!hashHandled.current) {
+      hashHandled.current = true;
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      if (hash) jumpTo(hash);
+    }
+    if (pendingJump.current) {
+      jumpTo(pendingJump.current);
+      pendingJump.current = null;
+    }
+  }, [grouped, width, headerRows, jumpTo]);
+
+  const onPickCategory = (slug: string | null, e: React.MouseEvent) => {
+    if (category !== "all") return; // Trang danh mục riêng: để link đưa về /icons/#slug.
+    e.preventDefault();
+    if (slug === null) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      return;
+    }
+    if (searching || query) {
+      setQuery("");
+      setUrl({ q: null });
+      pendingJump.current = slug;
+    } else jumpTo(slug);
+  };
+
+  // Sidebar đi theo mục đang xem: giữ mục đó trong khung nhìn của sidebar.
+  const activeSlug = category !== "all" ? category : spyCategory;
+  // Trang All: hash trên URL theo danh mục đang xem, để chép link là mở đúng chỗ.
+  useEffect(() => {
+    if (category !== "all" || !hashHandled.current) return;
+    const url = window.location.pathname + window.location.search + (spyCategory ? `#${spyCategory}` : "");
+    if (url !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(null, "", url);
+  }, [category, spyCategory]);
+  useEffect(() => {
+    const box = sidebarRef.current;
+    const active = box?.querySelector<HTMLElement>("[data-active]");
+    if (!box || !active) return;
+    const top = active.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    if (top < box.scrollTop) box.scrollTop = top - 8;
+    else if (top + active.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + active.offsetHeight - box.clientHeight + 8;
+  }, [activeSlug]);
 
   const setUrl = useCallback(
     (next: Record<string, string | null>) => {
@@ -186,10 +308,31 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
 
   const categoryNav = (onPick?: () => void) => (
     <nav aria-label="Categories" className="space-y-0.5 text-sm">
-      <CategoryLink href="/icons/" active={category === "all"} label="All" count={TOTAL_ICONS} onPick={onPick} />
+      <CategoryLink
+        href="/icons/"
+        active={category === "all" && !activeSlug}
+        current={category === "all" ? "page" : undefined}
+        label="All"
+        count={TOTAL_ICONS}
+        onClick={(e) => {
+          onPick?.();
+          onPickCategory(null, e);
+        }}
+      />
       <div className="my-3 h-px bg-border" />
       {CATEGORIES.map((c) => (
-        <CategoryLink key={c.slug} href={`/icons/category/${c.slug}/`} active={category === c.slug} label={c.label} count={c.count} onPick={onPick} />
+        <CategoryLink
+          key={c.slug}
+          href={`/icons/#${c.slug}`}
+          active={activeSlug === c.slug}
+          current={category === c.slug ? "page" : activeSlug === c.slug ? "location" : undefined}
+          label={c.label}
+          count={c.count}
+          onClick={(e) => {
+            onPick?.();
+            onPickCategory(c.slug, e);
+          }}
+        />
       ))}
     </nav>
   );
@@ -204,6 +347,8 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
       </aside>
 
       <div className="min-w-0 flex-1 space-y-5">
+        {/* Thanh công cụ dính dưới header khi cuộn (từ lg; mobile thanh quá cao nên không dính). */}
+        <div ref={toolbarRef} data-stuck={stuck || undefined} className="group/toolbar z-30 bg-background lg:sticky lg:top-14 lg:-mx-2 lg:px-2 lg:pt-2 lg:pb-3">
         <IconToolbar
           ref={searchRef}
           query={query}
@@ -237,7 +382,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
                   // Mở sheet thì hiện ngay mục đang chọn thay vì luôn ở đầu danh sách.
                   e.preventDefault();
                   const sheet = e.currentTarget as HTMLElement;
-                  requestAnimationFrame(() => sheet.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "center" }));
+                  requestAnimationFrame(() => sheet.querySelector("[data-active]")?.scrollIntoView({ block: "center" }));
                 }}
               >
                 <SheetHeader>
@@ -248,6 +393,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
             </Sheet>
           }
         />
+        </div>
 
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {!meta
@@ -318,6 +464,8 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
         </div>
       )}
 
+      <BackToTop className={selecting ? "bottom-20 sm:bottom-24" : undefined} />
+
       <IconDialog
         icon={openIcon}
         style={style}
@@ -331,12 +479,27 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   );
 }
 
-function CategoryLink({ href, active, label, count, onPick }: { href: string; active: boolean; label: string; count: number; onPick?: () => void }) {
+function CategoryLink({
+  href,
+  active,
+  current,
+  label,
+  count,
+  onClick,
+}: {
+  href: string;
+  active: boolean;
+  current?: "page" | "location";
+  label: string;
+  count: number;
+  onClick?: (e: React.MouseEvent) => void;
+}) {
   return (
     <Link
       href={href}
-      onClick={onPick}
-      aria-current={active ? "page" : undefined}
+      onClick={onClick}
+      aria-current={current}
+      data-active={active || undefined}
       className={cn(
         "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
         active && "bg-muted font-medium text-foreground",

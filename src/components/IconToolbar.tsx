@@ -36,7 +36,7 @@ export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconTool
   const { resolvedTheme } = useTheme();
   const labelOf = (c: (typeof ICON_COLORS)[number]) => (c.id === "default" && resolvedTheme === "dark" ? "White" : c.label);
   return (
-    <div className="space-y-4 rounded-3xl border border-border bg-card p-3 sm:p-4">
+    <div className="space-y-4 rounded-3xl border border-border bg-card p-3 transition-shadow group-data-[stuck]/toolbar:shadow-md sm:p-4">
       <div className="relative">
         <UiIcon name="search" className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" />
         <Input
@@ -79,14 +79,14 @@ export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconTool
           ariaLabel="Icon style"
           value={p.style}
           onValue={p.onStyle}
-          items={STYLES.map((s) => ({ value: s, label: STYLE_LABELS[s] }))}
+          items={STYLES.map((s) => ({ value: s, label: STYLE_LABELS[s], title: `${STYLE_LABELS[s]} (← → to switch)` }))}
         />
 
         <SegmentedControl
           ariaLabel="Icon size"
           value={String(p.size)}
           onValue={(v) => p.onSize(Number(v))}
-          items={SIZE_PRESETS.map((n) => ({ value: String(n), label: n, title: `${n}px` }))}
+          items={SIZE_PRESETS.map((n, i) => ({ value: String(n), label: n, title: `${n}px (press ${i + 1})` }))}
           itemClassName="px-2.5 tabular-nums"
         />
 
