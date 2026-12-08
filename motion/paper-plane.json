@@ -1,0 +1,32 @@
+{
+  "icon": "paper-plane",
+  "parts": [
+    "body",
+    "fold",
+    "trail",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "trail",
+      "fold",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "trail",
+      "fold",
+      "body"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "fold",
+      "trail"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Fill: đuôi và nếp gấp liền thân (1 path), chỉ bay cả khối."
+}

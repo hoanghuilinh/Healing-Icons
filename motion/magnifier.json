@@ -1,0 +1,28 @@
+{
+  "icon": "magnifier",
+  "parts": [
+    "handle",
+    "lens",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "lens",
+      "handle"
+    ],
+    "outline-duo": [
+      "tint",
+      "handle",
+      "lens"
+    ],
+    "fill": [
+      "handle",
+      "lens"
+    ],
+    "fill-duo": [
+      "lens",
+      "handle"
+    ]
+  },
+  "options": []
+}

@@ -1,0 +1,30 @@
+{
+  "icon": "download",
+  "parts": [
+    "arrow",
+    "base",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "base",
+      "arrow",
+      "arrow"
+    ],
+    "outline-duo": [
+      "tint",
+      "base",
+      "arrow",
+      "arrow"
+    ],
+    "fill": [
+      "base",
+      "arrow"
+    ],
+    "fill-duo": [
+      "base",
+      "arrow"
+    ]
+  },
+  "options": []
+}

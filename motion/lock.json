@@ -1,0 +1,33 @@
+{
+  "icon": "lock",
+  "parts": [
+    "body",
+    "keyhole",
+    "shackle",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "shackle",
+      "keyhole",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "shackle",
+      "keyhole",
+      "body"
+    ],
+    "fill": [
+      "shackle",
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "keyhole",
+      "shackle"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Fill: lỗ khoá đục trong thân (không có phần keyhole riêng)."
+}

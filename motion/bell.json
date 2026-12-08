@@ -1,0 +1,28 @@
+{
+  "icon": "bell",
+  "parts": [
+    "body",
+    "clapper",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "body",
+      "clapper"
+    ],
+    "outline-duo": [
+      "tint",
+      "body",
+      "clapper"
+    ],
+    "fill": [
+      "body",
+      "clapper"
+    ],
+    "fill-duo": [
+      "body",
+      "clapper"
+    ]
+  },
+  "options": []
+}

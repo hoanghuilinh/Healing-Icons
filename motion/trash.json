@@ -1,0 +1,30 @@
+{
+  "icon": "trash",
+  "parts": [
+    "can",
+    "lid",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "can",
+      "lid",
+      "lid"
+    ],
+    "outline-duo": [
+      "tint",
+      "lid",
+      "lid",
+      "can"
+    ],
+    "fill": [
+      "can",
+      "lid"
+    ],
+    "fill-duo": [
+      "can",
+      "lid"
+    ]
+  },
+  "options": []
+}

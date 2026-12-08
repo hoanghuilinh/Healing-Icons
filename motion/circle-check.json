@@ -1,0 +1,28 @@
+{
+  "icon": "circle-check",
+  "parts": [
+    "check",
+    "ring",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "ring",
+      "check"
+    ],
+    "outline-duo": [
+      "tint",
+      "ring",
+      "check"
+    ],
+    "fill": [
+      "ring"
+    ],
+    "fill-duo": [
+      "ring",
+      "check"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Fill: dấu check là phần đục trong hình tròn (1 path), không vẽ dần dấu check được."
+}

@@ -1,0 +1,28 @@
+{
+  "icon": "envelope",
+  "parts": [
+    "body",
+    "flap",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "flap",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "flap",
+      "body"
+    ],
+    "fill": [
+      "flap",
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "flap"
+    ]
+  },
+  "options": []
+}

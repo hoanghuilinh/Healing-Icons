@@ -1,0 +1,29 @@
+{
+  "icon": "user",
+  "parts": [
+    "body",
+    "head",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "head",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "head",
+      "body"
+    ],
+    "fill": [
+      "body",
+      "head"
+    ],
+    "fill-duo": [
+      "body",
+      "head"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Outline Duo: lớp màu phụ chỉ có ở đầu."
+}

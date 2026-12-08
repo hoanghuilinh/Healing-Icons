@@ -1,0 +1,35 @@
+{
+  "icon": "map-pin",
+  "parts": [
+    "dot",
+    "map",
+    "pin",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "map",
+      "pin",
+      "dot"
+    ],
+    "outline-duo": [
+      "tint",
+      "tint",
+      "dot",
+      "pin",
+      "map"
+    ],
+    "fill": [
+      "map",
+      "pin"
+    ],
+    "fill-duo": [
+      "pin",
+      "map",
+      "map",
+      "map"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Outline Duo có 2 lớp màu phụ (bản đồ, ghim). Fill: chấm ghim đục trong ghim."
+}

@@ -1,0 +1,28 @@
+{
+  "icon": "gear",
+  "parts": [
+    "body",
+    "hole",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "hole",
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "hole",
+      "body"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "hole"
+    ]
+  },
+  "options": [],
+  "shapeChanges": "Fill: lỗ giữa đục liền vào bánh răng (1 path), chỉ xoay được cả khối."
+}
