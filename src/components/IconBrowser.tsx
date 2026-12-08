@@ -1,0 +1,363 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { zipSync, strToU8 } from "fflate";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import type { IconMeta, StyleId } from "@/lib/icon-types";
+import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "@/lib/icon-data";
+import { searchIcons } from "@/lib/search";
+import { ICON_COLORS, buildSvg, downloadBlob } from "@/lib/svg-tools";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { UiIcon } from "@/components/UiIcon";
+import { IconGlyph } from "@/components/IconGlyph";
+import { IconToolbar, type ColorId } from "@/components/IconToolbar";
+import { IconDialog } from "@/components/IconDialog";
+
+const CELL_MIN = 104;
+const GAP = 12;
+
+type Row = { kind: "header"; label: string; count: number } | { kind: "icons"; items: IconMeta[] };
+
+export function IconBrowser({ category = "all" }: { category?: string }) {
+  const meta = useIconMeta();
+  const params = useSearchParams();
+  const [query, setQuery] = useState(() => params.get("q") ?? "");
+  const deferredQuery = useDeferredValue(query);
+  const [style, setStyle] = useState<StyleId>("outline");
+  const [color, setColor] = useState<ColorId>("default");
+  const [size, setSize] = useState(32);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const openName = params.get("icon");
+
+  // Phím "/" để tìm kiếm.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const list = useMemo(() => {
+    if (!meta) return [];
+    const inCategory = category === "all" ? meta : meta.filter((i) => i.c === category);
+    if (deferredQuery.trim()) return searchIcons(inCategory, deferredQuery, categoryLabel);
+    // Không tìm kiếm: nhóm theo danh mục (giữ thứ tự danh mục), trong nhóm theo tên.
+    const order = new Map(CATEGORIES.map((c, i) => [c.slug, i]));
+    return [...inCategory].sort((a, b) => order.get(a.c)! - order.get(b.c)! || a.n.localeCompare(b.n));
+  }, [meta, category, deferredQuery]);
+
+  const searching = deferredQuery.trim().length > 0;
+
+  // Đo số cột theo chiều rộng khung lưới.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [offset, setOffset] = useState(0);
+  useLayoutEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const measure = () => {
+      setWidth(el.clientWidth);
+      setOffset(el.getBoundingClientRect().top + window.scrollY);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const columns = Math.max(3, Math.floor((width + GAP) / (CELL_MIN + GAP)));
+  const cell = width ? (width - GAP * (columns - 1)) / columns : CELL_MIN;
+
+  const rows = useMemo<Row[]>(() => {
+    const out: Row[] = [];
+    const pushIcons = (items: IconMeta[]) => {
+      for (let i = 0; i < items.length; i += columns) out.push({ kind: "icons", items: items.slice(i, i + columns) });
+    };
+    if (searching || category !== "all") {
+      pushIcons(list);
+      return out;
+    }
+    let start = 0;
+    while (start < list.length) {
+      const c = list[start].c;
+      let end = start;
+      while (end < list.length && list[end].c === c) end++;
+      out.push({ kind: "header", label: categoryLabel(c), count: end - start });
+      pushIcons(list.slice(start, end));
+      start = end;
+    }
+    return out;
+  }, [list, columns, searching, category]);
+
+  const virtualizer = useWindowVirtualizer({
+    count: rows.length,
+    estimateSize: (i) => (rows[i]?.kind === "header" ? 52 : cell + GAP),
+    overscan: 4,
+    scrollMargin: offset,
+  });
+  useEffect(() => virtualizer.measure(), [cell, rows, virtualizer]);
+
+  const setUrl = useCallback(
+    (next: Record<string, string | null>) => {
+      const sp = new URLSearchParams(window.location.search);
+      for (const [k, v] of Object.entries(next)) {
+        if (v) sp.set(k, v);
+        else sp.delete(k);
+      }
+      const qs = sp.toString();
+      // history API: Next đồng bộ useSearchParams mà không tải lại trang.
+      window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    },
+    [],
+  );
+
+  const openIndex = openName ? list.findIndex((i) => i.n === openName) : -1;
+  const openIcon = openName ? (list[openIndex] ?? meta?.find((i) => i.n === openName) ?? null) : null;
+
+  const onCell = (icon: IconMeta) => {
+    if (!selecting) return setUrl({ icon: icon.n });
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(icon.n)) next.delete(icon.n);
+      else next.add(icon.n);
+      return next;
+    });
+  };
+
+  const colorValue = ICON_COLORS.find((c) => c.id === color)?.value ?? null;
+
+  const downloadZip = async () => {
+    if (!meta) return;
+    const items = meta.filter((i) => selected.has(i.n));
+    const files: Record<string, Uint8Array> = {};
+    let skipped = 0;
+    for (const icon of items) {
+      const body = (await loadChunk(style, icon.c))[icon.n];
+      if (!body) {
+        skipped++;
+        continue;
+      }
+      files[`${icon.n}.svg`] = strToU8(buildSvg(body, { size, color: colorValue }));
+    }
+    downloadBlob(new Blob([zipSync(files) as BlobPart], { type: "application/zip" }), `healing-icons-${style}.zip`);
+    toast.success(`Downloaded ${items.length - skipped} icons`, {
+      description: skipped ? `${skipped} icons have no ${style} style yet.` : undefined,
+    });
+  };
+
+  const categoryNav = (onPick?: () => void) => (
+    <nav aria-label="Categories" className="space-y-0.5 text-sm">
+      <CategoryLink href="/icons/" active={category === "all"} label="All" count={TOTAL_ICONS} onPick={onPick} />
+      <div className="my-3 h-px bg-border" />
+      {CATEGORIES.map((c) => (
+        <CategoryLink key={c.slug} href={`/icons/category/${c.slug}/`} active={category === c.slug} label={c.label} count={c.count} onPick={onPick} />
+      ))}
+    </nav>
+  );
+
+  return (
+    <div className="flex gap-8">
+      <aside className="hidden w-56 shrink-0 lg:block">
+        <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2 pb-6">{categoryNav()}</div>
+      </aside>
+
+      <div className="min-w-0 flex-1 space-y-5">
+        <IconToolbar
+          ref={searchRef}
+          query={query}
+          onQuery={(q) => {
+            setQuery(q);
+            setUrl({ q: q || null });
+          }}
+          style={style}
+          onStyle={setStyle}
+          color={color}
+          onColor={setColor}
+          size={size}
+          onSize={setSize}
+          selecting={selecting}
+          onSelecting={(on) => {
+            setSelecting(on);
+            if (!on) setSelected(new Set());
+          }}
+          categoriesButton={
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="sm" className="lg:hidden">
+                  <UiIcon name="menu" data-icon="inline-start" />
+                  Categories
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Categories</SheetTitle>
+                </SheetHeader>
+                <div className="px-4 pb-6">{categoryNav(() => setSheetOpen(false))}</div>
+              </SheetContent>
+            </Sheet>
+          }
+        />
+
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {!meta
+            ? "Loading icons…"
+            : searching
+              ? `${list.length.toLocaleString("en-US")} results for “${deferredQuery.trim()}”`
+              : `${list.length.toLocaleString("en-US")} icons${category !== "all" ? ` in ${categoryLabel(category)}` : ""}`}
+        </p>
+
+        <div ref={gridRef} data-icon-color={color} className="icon-tint relative">
+          {meta && list.length === 0 && (
+            <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed border-border py-16 text-center">
+              <UiIcon name="search" className="size-10 text-muted-foreground" />
+              <p className="font-medium">No icons found</p>
+              <p className="text-sm text-muted-foreground">Try another word, or search in all categories.</p>
+            </div>
+          )}
+          <div style={{ height: virtualizer.getTotalSize() }} className="relative w-full">
+            {virtualizer.getVirtualItems().map((v) => {
+              const row = rows[v.index];
+              return (
+                <div
+                  key={v.key}
+                  className="absolute top-0 left-0 w-full"
+                  style={{ transform: `translateY(${v.start - virtualizer.options.scrollMargin}px)` }}
+                >
+                  {row.kind === "header" ? (
+                    <h2 className="flex h-[52px] items-end gap-2 pb-3 text-sm font-medium">
+                      {row.label}
+                      <span className="text-muted-foreground tabular-nums">{row.count}</span>
+                    </h2>
+                  ) : (
+                    <div className="flex" style={{ gap: GAP }}>
+                      {row.items.map((icon) => (
+                        <IconCell
+                          key={icon.n}
+                          icon={icon}
+                          style={style}
+                          size={size}
+                          cell={cell}
+                          selecting={selecting}
+                          selected={selected.has(icon.n)}
+                          onClick={() => onCell(icon)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {selecting && (
+        <div className="fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+          <div className="flex items-center gap-2 rounded-2xl border border-border bg-popover p-2 pl-4 text-sm shadow-lg">
+            <span className="tabular-nums">{selected.size} selected</span>
+            <Button variant="ghost" size="sm" disabled={!selected.size} onClick={() => setSelected(new Set())}>
+              Clear
+            </Button>
+            <Button size="sm" disabled={!selected.size} onClick={downloadZip}>
+              <UiIcon name="download" data-icon="inline-start" />
+              Download ZIP
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <IconDialog
+        icon={openIcon}
+        style={style}
+        onStyle={setStyle}
+        color={color}
+        onOpenChange={(open) => !open && setUrl({ icon: null })}
+        onPrev={openIndex > 0 ? () => setUrl({ icon: list[openIndex - 1].n }) : undefined}
+        onNext={openIndex >= 0 && openIndex < list.length - 1 ? () => setUrl({ icon: list[openIndex + 1].n }) : undefined}
+      />
+    </div>
+  );
+}
+
+function CategoryLink({ href, active, label, count, onPick }: { href: string; active: boolean; label: string; count: number; onPick?: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onPick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center justify-between rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+        active && "bg-muted font-medium text-foreground",
+      )}
+    >
+      <span className="truncate">{label}</span>
+      <span className="text-xs tabular-nums opacity-70">{count}</span>
+    </Link>
+  );
+}
+
+function IconCell({
+  icon,
+  style,
+  size,
+  cell,
+  selecting,
+  selected,
+  onClick,
+}: {
+  icon: IconMeta;
+  style: StyleId;
+  size: number;
+  cell: number;
+  selecting: boolean;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  const has = icon.s.includes(style);
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selecting ? selected : undefined}
+      aria-label={icon.n}
+      title={icon.n}
+      className={cn(
+        "group/cell relative flex shrink-0 items-center justify-center rounded-2xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+        selected && "bg-muted ring-2 ring-foreground",
+      )}
+      style={{ width: cell, height: cell }}
+    >
+      {has ? (
+        <IconGlyph name={icon.n} category={icon.c} style={style} size={size} className="icon-glyph" />
+      ) : (
+        <span className="px-2 text-center text-[11px] leading-tight text-muted-foreground">No {style}</span>
+      )}
+      <span className="pointer-events-none absolute inset-x-2 bottom-2 truncate text-center text-[11px] text-muted-foreground opacity-0 transition-opacity group-hover/cell:opacity-100 group-focus-visible/cell:opacity-100">
+        {icon.n}
+      </span>
+      {selecting && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute top-2 right-2 flex size-5 items-center justify-center rounded-md border border-border bg-background",
+            selected && "border-foreground bg-foreground text-background",
+          )}
+        >
+          {selected && <UiIcon name="check" className="size-3.5" />}
+        </span>
+      )}
+    </button>
+  );
+}

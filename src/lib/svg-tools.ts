@@ -1,0 +1,87 @@
+// Ghép SVG hoàn chỉnh, chuyển sang JSX, PNG, data URI và tải file.
+
+/** Bảng màu cho icon. Đây là dữ liệu xuất ra file SVG của người dùng (cần mã màu thật),
+ *  không phải màu giao diện, nên được phép dùng hex. "Mặc định" giữ currentColor. */
+export const ICON_COLORS = [
+  { id: "default", label: "Default", value: null },
+  { id: "emerald", label: "Emerald", value: "#059669" },
+  { id: "blue", label: "Blue", value: "#2563EB" },
+  { id: "violet", label: "Violet", value: "#7C3AED" },
+  { id: "pink", label: "Pink", value: "#DB2777" },
+  { id: "orange", label: "Orange", value: "#EA580C" },
+  { id: "slate", label: "Slate", value: "#475569" },
+] as const;
+
+/** Màu PNG khi người dùng giữ màu mặc định (PNG không có currentColor). */
+export const PNG_DEFAULT_COLOR = "#171717";
+
+export function buildSvg(body: string, opts: { size?: number; color?: string | null } = {}) {
+  const size = opts.size ?? 18;
+  const inner = opts.color ? body.replaceAll("currentColor", opts.color) : body;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 18 18">${inner}</svg>`;
+}
+
+const camel = (a: string) =>
+  a === "class" ? "className" : /^(data|aria)-/.test(a) ? a : a.replace(/[-:]([a-z])/g, (_, c: string) => c.toUpperCase());
+
+const styleToObject = (css: string) =>
+  `{{ ${css
+    .split(";")
+    .filter(Boolean)
+    .map((d) => {
+      const [k, ...v] = d.split(":");
+      return `${camel(k.trim())}: "${v.join(":").trim()}"`;
+    })
+    .join(", ")} }}`;
+
+export const componentName = (name: string) => {
+  const pascal = name
+    .split("-")
+    .map((p) => p[0].toUpperCase() + p.slice(1))
+    .join("");
+  return /^\d/.test(pascal) ? `Icon${pascal}` : `${pascal}Icon`;
+};
+
+/** Component React chép-dán được. */
+export function svgToJsx(name: string, body: string, opts: { size?: number; color?: string | null } = {}) {
+  const jsxBody = body
+    .replace(/\s([a-zA-Z:-]+)="([^"]*)"/g, (_, attr: string, value: string) =>
+      attr === "style" ? ` style=${styleToObject(value)}` : ` ${camel(attr)}="${value}"`,
+    )
+    .replace(/></g, ">\n      <");
+  const color = opts.color ? ` color="${opts.color}"` : "";
+  return `export function ${componentName(name)}(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={${opts.size ?? 18}} height={${opts.size ?? 18}} viewBox="0 0 18 18"${color} {...props}>
+      ${jsxBody}
+    </svg>
+  );
+}`;
+}
+
+export const svgDataUri = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+
+export function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** PNG nét ở cỡ size (vẽ gấp 2 cho màn hình độ phân giải cao khi size nhỏ). */
+export async function svgToPng(svg: string, size: number): Promise<Blob> {
+  const scale = size < 256 ? 2 : 1;
+  const img = new Image();
+  img.src = svgDataUri(svg.replace(/width="\d+" height="\d+"/, `width="${size * scale}" height="${size * scale}"`));
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size * scale;
+  canvas.getContext("2d")!.drawImage(img, 0, 0);
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG"))), "image/png"));
+}
+
+export async function copyText(text: string) {
+  await navigator.clipboard.writeText(text);
+}

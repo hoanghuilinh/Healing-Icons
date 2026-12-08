@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { CATEGORY_COUNT, CONTAINER, TOTAL_ICONS } from "@/lib/site";
+import { getIcon } from "@/lib/icons.server";
+import { buildSvg, svgToJsx } from "@/lib/svg-tools";
+import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/UiIcon";
+import { HeroGrid } from "@/components/HeroGrid";
+import { CodeTabs } from "@/components/CodeTabs";
+import type { UiIconName } from "@/generated/ui-icons";
+
+const SAMPLE = [
+  "folder", "envelope", "calendar", "lock", "gear",
+  "trash", "bell", "camera", "bookmark", "clock",
+  "book", "compass", "download", "upload", "gift",
+  "box", "heart", "star", "key", "mobile",
+];
+
+const FEATURES: { icon: UiIconName; title: string; text: string }[] = [
+  { icon: "layers", title: "Four styles", text: "Outline, Outline Duo, Fill and Fill Duo share the same names, so switching style is one word." },
+  { icon: "palette", title: "Recolor with CSS", text: "Icons use currentColor. Duo styles add a second tone you can set with one CSS variable." },
+  { icon: "shapes", title: "One consistent grid", text: "Drawn on an 18px grid with a 1.5px stroke and rounded joins, so icons sit well together." },
+  { icon: "sparkle", title: "Free for everything", text: "MIT licensed. Use the icons in personal and commercial work, no attribution required." },
+];
+
+export default function HomePage() {
+  const sample = SAMPLE.map((n) => getIcon(n)).filter((i) => i !== null).map(({ b: _b, ...meta }) => (void _b, meta));
+  const star = getIcon("star")!;
+  const starSvg = buildSvg(star.b.outline!, { size: 24 });
+  const snippets = [
+    { id: "svg", label: "SVG", code: starSvg },
+    { id: "react", label: "React", code: svgToJsx("star", star.b.outline!, { size: 24 }) },
+    {
+      id: "css",
+      label: "CSS color",
+      code: `/* Icons follow the text color */\n.icon { color: #059669; }\n\n/* Duo styles: tint the second layer */\n.icon { --hi-c2: #34D399; }`,
+    },
+  ];
+
+  return (
+    <main>
+      <section className={cn(CONTAINER, "grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24")}>
+        <div className="space-y-7">
+          <div className="flex flex-wrap gap-2 text-xs">
+            <Link href="/icons/" className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 hover:bg-muted">
+              <UiIcon name="sparkle-fill" className="size-3.5 text-brand" />
+              <span className="font-medium tabular-nums">{TOTAL_ICONS.toLocaleString("en-US")} icons</span>
+              <span className="h-3 w-px bg-border" />
+              <span className="text-muted-foreground">4 styles</span>
+              <UiIcon name="chevron-right" className="size-3 text-muted-foreground" />
+            </Link>
+            <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5">
+              <span className="font-medium">MIT</span>
+              <span className="h-3 w-px bg-border" />
+              <span className="text-muted-foreground">Free</span>
+            </span>
+          </div>
+          <h1 className="text-5xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-6xl">
+            Calm icons for every interface
+          </h1>
+          <p className="max-w-xl text-lg text-pretty text-muted-foreground">
+            An open source icon library drawn by hand on one grid. Search, recolor and copy any icon as SVG or React in a click.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button asChild size="lg" className="h-11 px-5">
+              <Link href="/icons/">
+                Browse icons
+                <UiIcon name="chevron-right" data-icon="inline-end" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="h-11 px-5">
+              <Link href="/docs/">Documentation</Link>
+            </Button>
+          </div>
+          <CodeTabs snippets={snippets} />
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground tabular-nums">{TOTAL_ICONS.toLocaleString("en-US")}</span> icons ·{" "}
+            <span className="font-medium text-foreground">{CATEGORY_COUNT}</span> categories ·{" "}
+            <span className="font-medium text-foreground">4</span> styles
+          </p>
+        </div>
+        <HeroGrid icons={sample} />
+      </section>
+
+      <section className={cn(CONTAINER, "py-12")}>
+        <h2 className="mb-8 text-2xl font-semibold tracking-tight">Made to fit together</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f) => (
+            <div key={f.title} className="space-y-3 rounded-3xl bg-muted/60 p-6">
+              <div className="flex size-10 items-center justify-center rounded-xl bg-background">
+                <UiIcon name={f.icon} className="size-5" />
+              </div>
+              <h3 className="font-medium">{f.title}</h3>
+              <p className="text-sm text-muted-foreground">{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className={cn(CONTAINER, "py-12")}>
+        <div className="flex flex-col items-start gap-5 rounded-3xl border border-border p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-semibold tracking-tight">Find the icon you need</h2>
+            <p className="text-muted-foreground">Search by name or meaning across {CATEGORY_COUNT} categories.</p>
+          </div>
+          <Button asChild size="lg" className="h-11 px-5">
+            <Link href="/icons/">
+              <UiIcon name="search" data-icon="inline-start" />
+              Search icons
+            </Link>
+          </Button>
+        </div>
+      </section>
+    </main>
+  );
+}

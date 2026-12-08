@@ -1,0 +1,48 @@
+# Quy tắc giao diện
+
+Sửa file này trước khi đổi quy tắc, rồi mới code.
+
+| Thông số | Giá trị |
+|---|---|
+| Bố cục, tương tác | Theo icons.kubai.design (được phép); nội dung chữ tự viết |
+| shadcn | preset `b1HXwyDE8`, style radix-rhea, base Neutral, menu Default, accent Subtle |
+| Font | Inter (`--font-sans`), Geist Mono cho code |
+| Khung trang | `CONTAINER` trong `src/lib/site.ts` (`max-w-7xl px-4 sm:px-6`), mọi trang dùng chung |
+| Ngôn ngữ website | Tiếng Anh |
+
+## Màu
+- Chỉ dùng token shadcn qua class (`bg-background`, `bg-muted`, `text-muted-foreground`, `bg-primary`, `border-border`...). Cấm hex, `oklch()` viết tay, class màu Tailwind có sẵn trong component, `style={{ color }}`.
+- `primary` trung tính (đen ở nền sáng, gần trắng ở nền tối) như Kubai: chỉ cho hành động chính.
+- `brand` (emerald 600 sáng / 400 tối, khớp logo): chỉ để trang trí nhỏ (ví dụ icon trong badge hero).
+- Màu icon người dùng chọn: bảng `ICON_COLORS` trong `src/lib/svg-tools.ts` (hex vì phải ghi ra file SVG) và class `.icon-tint[data-icon-color]`, `.swatch[data-swatch]` trong `globals.css` trỏ tới biến Tailwind cùng màu. Thêm màu thì sửa cả hai chỗ.
+- Sáng / tối: class `.dark` qua `next-themes`, chỉ đổi ở `ThemeToggle`.
+
+## Icon trong giao diện
+- `<UiIcon name="..." />` (mặc định 16px, `size-[18px]` cho nút icon ở header). Danh sách ở `scripts/ui-icons.ts`; outline cho giao diện thường, fill cho trạng thái đang chọn.
+- Icon của thư viện: `<IconGlyph name category style size />` (tự tải dữ liệu danh mục).
+
+## Component dùng cho việc gì
+| Việc | Component |
+|---|---|
+| Hành động chính (Copy SVG, Browse icons) | `Button` default |
+| Hành động phụ (tải SVG/PNG, Documentation) | `Button` outline |
+| Nút icon, link phụ | `Button` ghost `size="icon"` / `icon-sm` |
+| Chọn style | `ToggleGroup` outline `spacing={0}` trong nền `bg-muted/60` |
+| Chọn màu | nút tròn `role="radio"` + `.swatch` |
+| Cỡ icon | nút preset + `Slider` |
+| Chi tiết icon | `Dialog` (lưới) hoặc trang `/icons/<tên>` |
+| Danh mục trên mobile | `Sheet` bên trái |
+| Thông báo | `toast` (sonner) |
+| Gợi ý nút icon | `Tooltip` |
+
+## Kích thước, khoảng cách
+- Spacing bội số 4px. Ô icon trong lưới: tối thiểu 104px, cách nhau 12px, `rounded-2xl bg-muted/60`.
+- Bo góc: khối lớn `rounded-3xl`, ô và ô nhập `rounded-xl` / `rounded-2xl`.
+
+## Kiểm tra trước commit (mọi lệnh phải không ra kết quả)
+```bash
+grep -rnE "#[0-9a-fA-F]{3,8}\b" src/components src/app --include=*.tsx   # trừ chuỗi code mẫu trong trang Docs / trang chủ
+grep -rnE "(text|bg|border)-(red|green|blue|emerald|slate|gray|zinc|amber|orange|pink|violet)-[0-9]" src/components src/app   # trừ chuỗi code mẫu
+grep -rn "lucide-react" src
+grep -rn $'\xe2\x80\x94' src docs README.md CLAUDE.md
+```

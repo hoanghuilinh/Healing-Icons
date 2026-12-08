@@ -1,0 +1,48 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { CONTAINER } from "@/lib/site";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+const NAV = [
+  { href: "/icons/", label: "Icons" },
+  { href: "/docs/", label: "Docs" },
+];
+
+export function SiteHeader() {
+  const pathname = usePathname();
+  return (
+    <header className="sticky top-0 z-40 bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
+      <div className={cn(CONTAINER, "flex h-14 items-center gap-2")}>
+        <Link href="/" className="mr-4 flex items-center gap-2 rounded-lg font-semibold tracking-tight">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={24} height={24} className="size-6" />
+          <span>Healing Icons</span>
+        </Link>
+        <nav className="flex items-center gap-1 text-sm">
+          {NAV.map((item) => {
+            const active = pathname.startsWith(item.href.slice(0, -1));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground",
+                  active && "bg-muted text-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+  );
+}

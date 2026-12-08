@@ -1,9 +1,0 @@
-{
-  "name": "healing-icons",
-  "version": "0.1.0",
-  "description": "Skills to find Healing Icons icons (/healing-icons:suggest-icon) and add them to your code (/healing-icons:add-icon).",
-  "author": { "name": "Hoang Huy Linh" },
-  "homepage": "https://healing-icons.vercel.app/docs#ai",
-  "license": "MIT",
-  "keywords": ["icons", "svg", "react", "vue", "svelte", "angular", "react-native"]
-}
