@@ -14,7 +14,7 @@ const subscribe = (fn: () => void) => {
   };
 };
 
-export function useStoredState<T extends string | number>(key: string, fallback: T, valid: (v: unknown) => v is T) {
+export function useStoredState<T extends string | number | boolean>(key: string, fallback: T, valid: (v: unknown) => v is T) {
   const read = () => {
     try {
       return localStorage.getItem(key);

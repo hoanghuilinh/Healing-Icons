@@ -27,6 +27,8 @@ type Props = {
   onSize: (n: number) => void;
   selecting: boolean;
   onSelecting: (on: boolean) => void;
+  motion: boolean;
+  onMotion: (on: boolean) => void;
   categoriesButton?: React.ReactNode;
 };
 
@@ -92,6 +94,21 @@ export const IconToolbar = forwardRef<HTMLInputElement, Props>(function IconTool
 
         <div className="ml-auto flex items-center gap-2">
           {p.categoriesButton}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={p.motion ? "default" : "outline"}
+                size="icon"
+                className="size-10 rounded-xl"
+                aria-pressed={p.motion}
+                aria-label="Animation on hover"
+                onClick={() => p.onMotion(!p.motion)}
+              >
+                <UiIcon name={p.motion ? "motion-fill" : "motion"} className="size-[18px]" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{p.motion ? "Animation on hover: on" : "Animation on hover: off"}</TooltipContent>
+          </Tooltip>
           <Button
             variant={p.selecting ? "default" : "outline"}
             className="h-10 rounded-xl px-4"

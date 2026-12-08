@@ -37,7 +37,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Lên đầu trang | `BackToTop` góc dưới phải, hiện khi cuộn quá 1200px |
 | Phím tắt | `/` tìm kiếm, ←/→ đổi style, 1 đến 5 đổi cỡ (không chạy khi đang gõ hoặc đang mở hộp thoại) |
 | Footer | Ẩn ở trang duyệt icon (`/icons/`, `/icons/category/*`) qua `FooterGate`; credit Kubai vẫn ở các trang khác |
-| Lựa chọn của người dùng | style / màu / cỡ lưu `localStorage` (`hi:style`, `hi:color`, `hi:size`, qua `useStoredState`), giữ khi đổi danh mục |
+| Lựa chọn của người dùng | style / màu / cỡ / animation lưu `localStorage` (`hi:style`, `hi:color`, `hi:size`, `hi:motion`, qua `useStoredState`), giữ khi đổi danh mục |
 | Chia sẻ icon | Nút Copy link cạnh Copy name trong chi tiết icon; mỗi trang `/icons/<tên>` có ảnh Open Graph 1200x630 (file tĩnh `/og/<tên>.png`, sinh lúc build ở `src/app/og/[file]/route.tsx`; phải có đuôi .png để Vercel trả đúng `image/png`) |
 | Ảnh chia sẻ trang chủ, danh mục | `/og/site/home.png`, `/og/site/<slug>.png` (`src/app/og/site/[file]/route.tsx`): tiêu đề + lưới 8 icon màu Mixed |
 | SEO | `/sitemap.xml` (mọi trang, kể cả từng icon) và `/robots.txt` (`src/app/sitemap.ts`, `robots.ts`) |
@@ -53,6 +53,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Icon mới (trang chủ) | Mục "Recently added", tối đa 24 icon, lấy từ `data/added.json` (do `icons:import --apply` ghi ngày). Không có icon mới thì ẩn |
 | Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `copy_sprite`, `copy_link`, (`copy_svg` có `from`: grid, detail, detail-sticky), `search_no_results` (kèm từ khoá) |
 | Docs song ngữ | Nội dung ở `src/components/DocsArticle.tsx` (`CONTENT.en`, `CONTENT.vi`): sửa Docs thì sửa cả hai ngôn ngữ, cùng id mục. Nút chuyển English / Tiếng Việt ở đầu trang; hai trang khai báo `alternates.languages` (hreflang) |
+| Animation (Đợt 2) | Nút icon `animation-fast` cạnh Select (`aria-pressed`, mặc định tắt, lưu `hi:motion`). Bật thì rê chuột / chạm vào ô, icon chạy một lần (`playMotion` ở `src/lib/motion-play.ts`, preset theo `presetFor`). CSS ở `motion/presets.css` (import trong `globals.css`); máy bật giảm chuyển động luôn đứng yên |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
 

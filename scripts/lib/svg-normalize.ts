@@ -145,10 +145,18 @@ const bakeTransformsPlugin: CustomPlugin = {
           const m = parseTransform(t);
           if (m && bakeRect(node.attributes, m)) return;
         }
-        const wrapped = parent.type === "element" && parent.name === "g" && parent.children.length === 1 && !Object.keys(parent.attributes).length;
+        const wrapped =
+          parent.type === "element" && parent.name === "g" && parent.children.length === 1 &&
+          Object.keys(parent.attributes).every((k) => k === "data-part");
         if (wrapped) return;
         const i = parent.children.indexOf(node);
-        parent.children[i] = { type: "element", name: "g", attributes: {}, children: [node] };
+        // data-part chuyển lên <g> bọc: animation gắn lên <g>, không đụng transform của phần tử.
+        const attributes: Record<string, string> = {};
+        if (node.attributes["data-part"]) {
+          attributes["data-part"] = node.attributes["data-part"];
+          delete node.attributes["data-part"];
+        }
+        parent.children[i] = { type: "element", name: "g", attributes, children: [node] };
       },
     },
   }),

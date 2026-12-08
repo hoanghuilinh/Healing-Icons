@@ -12,6 +12,8 @@ import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "
 import { searchIcons, suggestQueries } from "@/lib/search";
 import { track } from "@vercel/analytics";
 import { useStoredState } from "@/lib/stored-state";
+import { presetFor } from "@/lib/motion-presets";
+import { playMotion } from "@/lib/motion-play";
 import { ICON_COLORS, buildSprite, buildSvg, colorValueOf, copyText, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -42,6 +44,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
     (v): v is ColorId => typeof v === "string" && (isCustomColor(v) || ICON_COLORS.some((c) => c.id === v)),
   );
   const [size, setSize] = useStoredState<number>("hi:size", 32, (v): v is number => (SIZE_PRESETS as readonly unknown[]).includes(v));
+  const [motion, setMotion] = useStoredState<boolean>("hi:motion", false, (v): v is boolean => typeof v === "boolean");
 
   // Sidebar danh mục: đổi danh mục là sang trang khác nên sidebar dựng lại; khôi phục vị trí cuộn cũ
   // và nếu mục đang chọn nằm ngoài khung nhìn thì cuộn sidebar (không cuộn trang) tới đúng mục đó.
@@ -415,6 +418,8 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
           onColor={setColor}
           size={size}
           onSize={setSize}
+          motion={motion}
+          onMotion={setMotion}
           selecting={selecting}
           onSelecting={(on) => {
             setSelecting(on);
@@ -508,6 +513,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
                           cell={cell}
                           tint={color === "mixed" ? tintOf(icon.n) : undefined}
                           selecting={selecting}
+                          motion={motion}
                           selected={selected.has(icon.n)}
                           onClick={() => onCell(icon)}
                           onCopy={() => copyIcon(icon)}
@@ -598,6 +604,7 @@ function IconCell({
   cell,
   tint,
   selecting,
+  motion,
   selected,
   onClick,
   onCopy,
@@ -609,15 +616,23 @@ function IconCell({
   /** Màu riêng của ô (chế độ Mixed). */
   tint?: ColorId;
   selecting: boolean;
+  /** Công tắc Animation: rê chuột / chạm vào ô thì icon chạy một lần. */
+  motion: boolean;
   selected: boolean;
   onClick: () => void;
   onCopy: () => void;
 }) {
   const has = icon.s.includes(style);
+  const onEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!motion || !has) return;
+    const svg = e.currentTarget.querySelector<SVGSVGElement>("svg.icon-glyph");
+    if (svg) playMotion(svg, presetFor(icon.n, icon.c, style));
+  };
   return (
     // Ô là một khung chứa 2 nút anh em (mở chi tiết, copy nhanh): không lồng nút trong nút.
     <div
       {...(tint ? tintAttrs(tint) : {})}
+      onPointerEnter={onEnter}
       className={cn(tint && "icon-tint", "group/cell relative shrink-0")}
       style={{ width: cell, height: cell, ...(tint ? tintAttrs(tint).style : {}) }}
     >
