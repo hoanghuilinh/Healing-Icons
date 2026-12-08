@@ -8,7 +8,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | shadcn | preset `b1HXwyDE8`, style radix-rhea, base Neutral, menu Default, accent Subtle |
 | Font | Inter (`--font-sans`), Geist Mono cho code |
 | Khung trang | `CONTAINER` trong `src/lib/site.ts` (`max-w-7xl px-4 sm:px-6`), mọi trang dùng chung |
-| Ngôn ngữ website | Tiếng Anh |
+| Ngôn ngữ website | Tiếng Anh; riêng Docs có thêm bản tiếng Việt `/docs/vi/` |
 
 ## Màu
 - Chỉ dùng token shadcn qua class (`bg-background`, `bg-muted`, `text-muted-foreground`, `bg-primary`, `border-border`...). Cấm hex, `oklch()` viết tay, class màu Tailwind có sẵn trong component, `style={{ color }}`.
@@ -52,6 +52,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Chọn nhiều icon | Thanh dưới cùng: Clear, Copy sprite (một SVG gồm các `<symbol id="hi-<tên>">`, `buildSprite`), Download ZIP. Ở 375px nút rút gọn thành Sprite / ZIP |
 | Icon mới (trang chủ) | Mục "Recently added", tối đa 24 icon, lấy từ `data/added.json` (do `icons:import --apply` ghi ngày). Không có icon mới thì ẩn |
 | Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `copy_sprite`, `copy_link`, (`copy_svg` có `from`: grid, detail, detail-sticky), `search_no_results` (kèm từ khoá) |
+| Docs song ngữ | Nội dung ở `src/components/DocsArticle.tsx` (`CONTENT.en`, `CONTENT.vi`): sửa Docs thì sửa cả hai ngôn ngữ, cùng id mục. Nút chuyển English / Tiếng Việt ở đầu trang; hai trang khai báo `alternates.languages` (hreflang) |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
 
@@ -64,7 +65,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 - Nút trong Popover (có `aria-expanded`) không dùng `role="radio"`: dùng `aria-pressed`.
 - Tabs luôn có `TabsContent` cho mỗi tab (`forceMount`, ẩn bằng `data-[state=inactive]:hidden`) để `aria-controls` trỏ đúng. Khung code cuộn được có `tabIndex={0}`.
 - Thứ tự tiêu đề không nhảy cấp (h1 rồi h2, không h1 rồi h3).
-- Đổi giao diện lớn: chạy axe-core (Playwright) trên `/`, `/icons/`, `/icons/heart/`, `/docs/`, `/changelog/` ở nền sáng và tối, phải 0 lỗi.
+- Đổi giao diện lớn: chạy axe-core (Playwright) trên `/`, `/icons/`, `/icons/heart/`, `/docs/`, `/docs/vi/`, `/changelog/` ở nền sáng và tối, phải 0 lỗi.
 
 ## Kiểm tra trước commit (mọi lệnh phải không ra kết quả)
 ```bash
