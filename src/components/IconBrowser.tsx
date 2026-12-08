@@ -29,7 +29,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const deferredQuery = useDeferredValue(query);
   const [style, setStyle] = useState<StyleId>("outline");
-  const [color, setColor] = useState<ColorId>("default");
+  const [color, setColor] = useState<ColorId>("mixed");
   const [size, setSize] = useState(32);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
