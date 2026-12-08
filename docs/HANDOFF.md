@@ -21,6 +21,8 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 | 08/12/2026 | Giữ tag tìm kiếm cũ | Khớp theo tên icon |
 | 08/12/2026 | Build tĩnh (`output: "export"`), website tiếng Anh | Brief yêu cầu build tĩnh; thư viện cho người dùng quốc tế |
 | 08/12/2026 | Chưa làm gói npm, Skill, Submit, Partners, Icon sets | Ngoài phạm vi Đợt 1 |
+| 08/12/2026 | Đợt 2 bản đầu: animation bằng CSS/SVG (không Lottie), có bộ quy tắc chuyển động riêng (`docs/motion-rules.md`, bản nháp) | Nhẹ, đổi màu được; Healing không giống Iconly |
+| 08/12/2026 | Tham khảo Iconly (tài khoản Pro của Linh) tải về `references/` bằng `scripts/references-iconly.py`, chỉ để học, không chép | Môi trường cloud giữ Developer API Key của Iconly (network secret cho `mcp.iconly.pro`); key tạo / thu hồi ở https://web.iconly.pro/settings/developer |
 
 ## Việc Linh cần làm
 - ~~Vercel Root Directory~~: đã để trống (08/12/2026; ở Project Settings, Build and Deployment). Còn lại: xoá biến môi trường cũ `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` và biến OAuth.
@@ -37,4 +39,5 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 ## Việc tiếp theo
 1. Khi có zip: chạy `npm run icons:import -- <zip>` (chạy thử), gửi Linh báo cáo + ảnh xem trước, Linh duyệt rồi `--apply`, bổ sung tag cho icon mới, PR.
    Lệnh đã có (08/12/2026): nhận thư mục hoặc zip, tự hiểu tên thư mục kiểu Figma (`Outline Duo`, `Glyph Duo`, `AR & VR`), so sánh SVG sau chuẩn hoá, báo icon mới / vẽ lại / xoá / đổi danh mục / nghi đổi tên / thiếu style / danh mục khác nhau giữa các style.
-2. Đợt 2: animation (chờ Linh gửi kỳ vọng và tham khảo).
+2. Đợt 2: animation. Tham khảo đã có: 3.879 animation Iconly (`references/iconly-animations/`) và trang chọn mẫu https://claude.ai/artifact/C56C6LQXNHhmtKz98TxXsS. Chờ Linh trả lời: (1) chạy lúc nào (hover, bấm, lặp), (2) người dùng nhận dạng gì (CSS, React, Lottie), (3) làm cả bộ hay một nhóm trước, (4) danh sách mẫu thích (Copy danh sách ở trang chọn mẫu). Sau đó đề xuất kế hoạch.
+3. Bộ icon Iconly (khoảng 41.000 SVG) tải về `references/iconly-icons/<danh mục>/<style>/<type>/` cho Linh (chỉ tham khảo). Thư mục `references/` mất khi máy cloud bị thu hồi: tải lại bằng `python3 scripts/references-iconly.py icons`.
