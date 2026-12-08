@@ -1,5 +1,7 @@
 // Ghép SVG hoàn chỉnh, chuyển sang JSX, PNG, data URI và tải file.
 
+import type { CSSProperties } from "react";
+
 /** Bảng màu cho icon. Đây là dữ liệu xuất ra file SVG của người dùng (cần mã màu thật),
  *  không phải màu giao diện, nên được phép dùng hex. "default" (tên hiển thị Black) giữ currentColor: đen ở nền sáng, sáng ở nền tối. */
 export const ICON_COLORS = [
@@ -23,7 +25,17 @@ export function mixedColor(index: number, name = ""): IconColorId {
   return MIXED_COLORS[Math.abs(i) % MIXED_COLORS.length];
 }
 
-export const colorValueOf = (id: IconColorId) => ICON_COLORS.find((c) => c.id === id)?.value ?? null;
+/** Màu đang chọn: một màu có sẵn trong bảng, hoặc mã hex người dùng tự chọn (Custom). */
+export type IconColor = IconColorId | `#${string}`;
+export const isCustomColor = (c: string): c is `#${string}` => c.startsWith("#");
+
+export const colorValueOf = (c: IconColor) => (isCustomColor(c) ? c : (ICON_COLORS.find((x) => x.id === c)?.value ?? null));
+
+/** Thuộc tính tô màu cho phần tử có class `icon-tint`. Màu Custom đi qua biến CSS --icon-custom. */
+export const tintAttrs = (c: IconColor) =>
+  isCustomColor(c)
+    ? { "data-icon-color": "custom", style: { "--icon-custom": c } as CSSProperties }
+    : { "data-icon-color": c };
 
 /** Màu PNG khi người dùng giữ màu mặc định (PNG không có currentColor). */
 export const PNG_DEFAULT_COLOR = "#171717";

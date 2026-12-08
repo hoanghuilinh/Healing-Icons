@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-types";
 import { categoryLabel, useIconBody } from "@/lib/icon-data";
-import { colorValueOf, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
+import { colorValueOf, tintAttrs, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -54,7 +54,7 @@ export function IconDetail({
 
   return (
     <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div data-icon-color={color} className="icon-tint flex flex-col items-center justify-between gap-8 bg-muted/60 p-6 md:p-8">
+      <div {...tintAttrs(color)} className="icon-tint flex flex-col items-center justify-between gap-8 bg-muted/60 p-6 md:p-8">
         <div className="flex flex-1 items-center justify-center py-6">
           <IconGlyph name={icon.n} category={icon.c} style={activeStyle} size={96} />
         </div>
@@ -101,7 +101,7 @@ export function IconDetail({
                 aria-checked={activeStyle === s}
                 disabled={!available}
                 onClick={() => onStyle(s)}
-                data-icon-color={color}
+                {...tintAttrs(color)}
                 className="icon-tint flex flex-col items-center gap-1.5 rounded-xl border border-border px-1 py-2.5 text-[11px] text-muted-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 aria-checked:border-foreground aria-checked:text-foreground"
               >
                 {available ? <IconGlyph name={icon.n} category={icon.c} style={s} size={20} /> : <span className="size-5" />}
