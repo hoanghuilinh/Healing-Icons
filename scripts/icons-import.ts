@@ -1,0 +1,311 @@
+// Nhập bộ icon mới từ thư mục hoặc file zip (xuất từ Figma) vào icons/.
+// Nguồn mới là nguồn DUY NHẤT (mirror): icon không có trong nguồn sẽ bị xoá khỏi icons/.
+//
+// Chạy thử (mặc định, không ghi gì vào icons/):
+//   npm run icons:import -- <thư mục hoặc file .zip>
+// Ghi thật sau khi đã xem báo cáo:
+//   npm run icons:import -- <thư mục hoặc file .zip> --apply
+//
+// So sánh SVG SAU khi chuẩn hoá (cùng cách với build) nên khác biệt do Figma xuất
+// (id, kích thước, khoảng trắng) không bị tính là "vẽ lại".
+// Báo cáo: reports/import-report.md (commit cùng thay đổi) và reports/import-preview.html
+// (xem trước icon cũ / mới, không commit).
+
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { unzipSync } from "fflate";
+import { STYLES, type StyleId } from "../src/lib/icon-types.ts";
+import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const ICONS_DIR = path.join(ROOT, "icons");
+const args = process.argv.slice(2);
+const apply = args.includes("--apply");
+const input = args.find((a) => !a.startsWith("--"));
+if (!input) {
+  console.error("Cách dùng: npm run icons:import -- <thư mục hoặc file .zip> [--apply]");
+  process.exit(1);
+}
+
+/** "AR & VR" -> "ar-vr", "Outline Duo" -> "outline-duo", "Arrow Right 2" -> "arrow-right-2" */
+const slug = (s: string) =>
+  s
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const STYLE_ALIASES: Record<string, StyleId> = {
+  outline: "outline",
+  "outline-duo": "outline-duo",
+  "outline-duotone": "outline-duo",
+  fill: "fill",
+  solid: "fill",
+  "fill-duo": "fill-duo",
+  "fill-duotone": "fill-duo",
+  "glyph-duo": "fill-duo",
+};
+
+// ---- Đọc nguồn (thư mục hoặc zip) ----
+let sourceDir = path.resolve(input);
+let tempDir: string | null = null;
+if (statSync(sourceDir).isFile() && sourceDir.toLowerCase().endsWith(".zip")) {
+  tempDir = mkdtempSync(path.join(os.tmpdir(), "hi-import-"));
+  const files = unzipSync(readFileSync(sourceDir));
+  for (const [name, data] of Object.entries(files)) {
+    if (name.endsWith("/") || name.startsWith("__MACOSX/")) continue;
+    const target = path.resolve(tempDir, name);
+    if (!target.startsWith(tempDir + path.sep)) continue; // chặn đường dẫn thoát khỏi thư mục tạm
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, data);
+  }
+  sourceDir = tempDir;
+}
+
+const dirs = (d: string) => readdirSync(d).filter((x) => !x.startsWith(".") && statSync(path.join(d, x)).isDirectory());
+
+/** Tìm thư mục chứa các thư mục style (zip thường có thêm một lớp thư mục ngoài cùng). */
+function findStyleRoot(dir: string, depth = 0): string | null {
+  if (dirs(dir).some((d) => STYLE_ALIASES[slug(d)])) return dir;
+  if (depth >= 3) return null;
+  for (const d of dirs(dir)) {
+    const found = findStyleRoot(path.join(dir, d), depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
+const styleRoot = findStyleRoot(sourceDir);
+if (!styleRoot) {
+  console.error(`Không tìm thấy thư mục style (${Object.keys(STYLE_ALIASES).join(", ")}) trong ${input}`);
+  process.exit(1);
+}
+
+type Item = { style: StyleId; category: string; name: string; raw: string; body: string; from: string };
+const notes: string[] = [];
+const problems: string[] = [];
+const incoming = new Map<string, Item>(); // khoá: style/name
+
+for (const styleFolder of dirs(styleRoot)) {
+  const style = STYLE_ALIASES[slug(styleFolder)];
+  if (!style) {
+    notes.push(`Bỏ qua thư mục không phải style: \`${styleFolder}\``);
+    continue;
+  }
+  if (slug(styleFolder) !== style) notes.push(`Thư mục \`${styleFolder}\` được hiểu là style \`${style}\``);
+  const walk = (dir: string, category: string | null) => {
+    for (const entry of readdirSync(dir)) {
+      if (entry.startsWith(".")) continue;
+      const full = path.join(dir, entry);
+      const relFrom = path.relative(styleRoot, full).split(path.sep).join("/");
+      if (statSync(full).isDirectory()) {
+        if (category) notes.push(`Thư mục con lồng nhau, gộp vào danh mục \`${category}\`: \`${relFrom}\``);
+        walk(full, category ?? slug(entry));
+        continue;
+      }
+      if (!entry.toLowerCase().endsWith(".svg")) {
+        notes.push(`Bỏ qua file không phải SVG: \`${relFrom}\``);
+        continue;
+      }
+      const cat = category ?? "no-category";
+      if (!category) problems.push(`Icon nằm ngoài thư mục danh mục, xếp vào \`no-category\`: \`${relFrom}\``);
+      const name = slug(entry.slice(0, -4));
+      if (!name) {
+        problems.push(`Tên file không hợp lệ: \`${relFrom}\``);
+        continue;
+      }
+      if (name !== entry.slice(0, -4)) notes.push(`Đổi tên theo kebab-case: \`${relFrom}\` thành \`${name}\``);
+      const key = `${style}/${name}`;
+      if (incoming.has(key)) {
+        problems.push(`Trùng tên \`${name}\` trong style ${style}: \`${incoming.get(key)!.from}\` và \`${relFrom}\` (giữ file đầu)`);
+        continue;
+      }
+      const raw = readFileSync(full, "utf8");
+      try {
+        const n = normalizeSvg(raw, name);
+        if (n.viewBox !== VIEWBOX) problems.push(`viewBox \`${n.viewBox ?? "(không có)"}\` (cần ${VIEWBOX}): \`${relFrom}\``);
+        for (const p of n.problems) problems.push(`${p}: \`${relFrom}\``);
+        incoming.set(key, { style, category: cat, name, raw, body: n.body, from: relFrom });
+      } catch (err) {
+        problems.push(`Không đọc được SVG \`${relFrom}\`: ${(err as Error).message}`);
+      }
+    }
+  };
+  walk(path.join(styleRoot, styleFolder), null);
+}
+
+// ---- Đọc icons/ hiện tại ----
+type Current = { style: StyleId; category: string; name: string; file: string; body: string };
+const current = new Map<string, Current>();
+for (const style of STYLES) {
+  const sdir = path.join(ICONS_DIR, style);
+  let cats: string[] = [];
+  try {
+    cats = dirs(sdir);
+  } catch {
+    continue;
+  }
+  for (const category of cats) {
+    for (const f of readdirSync(path.join(sdir, category))) {
+      if (!f.endsWith(".svg")) continue;
+      const name = f.slice(0, -4);
+      const file = path.join(sdir, category, f);
+      let body = "";
+      try {
+        body = normalizeSvg(readFileSync(file, "utf8"), name).body;
+      } catch {
+        /* file cũ hỏng: coi như khác */
+      }
+      current.set(`${style}/${name}`, { style, category, name, file, body });
+    }
+  }
+}
+
+// ---- So sánh ----
+const added: Item[] = [];
+const changed: { item: Item; old: Current }[] = [];
+const moved: { item: Item; old: Current }[] = [];
+let unchanged = 0;
+for (const [key, item] of incoming) {
+  const old = current.get(key);
+  if (!old) added.push(item);
+  else {
+    if (old.body !== item.body) changed.push({ item, old });
+    else unchanged++;
+    if (old.category !== item.category) moved.push({ item, old });
+  }
+}
+const removed = [...current.entries()].filter(([k]) => !incoming.has(k)).map(([, v]) => v);
+
+const namesIn = (m: Map<string, { name: string }>) => new Set([...m.values()].map((v) => v.name));
+const newNames = namesIn(incoming);
+const oldNames = namesIn(current);
+const brandNew = [...newNames].filter((n) => !oldNames.has(n)).sort();
+const gone = [...oldNames].filter((n) => !newNames.has(n)).sort();
+
+// Nghi đổi tên: icon bị mất có hình giống hệt một icon mới (cùng style).
+const renames: string[] = [];
+for (const name of gone) {
+  for (const style of STYLES) {
+    const old = current.get(`${style}/${name}`);
+    if (!old?.body) continue;
+    const twin = added.find((a) => a.style === style && brandNew.includes(a.name) && a.body.replace(new RegExp(a.name, "g"), "") === old.body.replace(new RegExp(name, "g"), ""));
+    if (twin) {
+      renames.push(`\`${name}\` có thể đã đổi tên thành \`${twin.name}\``);
+      break;
+    }
+  }
+}
+
+const missingStyles: string[] = [];
+for (const name of [...newNames].sort()) {
+  const miss = STYLES.filter((s) => !incoming.has(`${s}/${name}`));
+  if (miss.length) missingStyles.push(`\`${name}\`: thiếu ${miss.join(", ")}`);
+}
+
+// Cùng một icon nhưng mỗi style nằm một danh mục.
+const splitCategory: string[] = [];
+for (const name of [...newNames].sort()) {
+  const cats = new Set(STYLES.map((s) => incoming.get(`${s}/${name}`)?.category).filter(Boolean));
+  if (cats.size > 1) {
+    splitCategory.push(`\`${name}\`: ${STYLES.map((s) => `${s} ${incoming.get(`${s}/${name}`)?.category ?? "-"}`).join(", ")}`);
+  }
+}
+
+const tags = JSON.parse(readFileSync(path.join(ROOT, "data/tags.json"), "utf8")) as Record<string, string[]>;
+const noTags = brandNew.filter((n) => !tags[n]?.length);
+const categories = JSON.parse(readFileSync(path.join(ROOT, "data/categories.json"), "utf8")) as Record<string, string>;
+const newCategories = [...new Set([...incoming.values()].map((i) => i.category))].filter((c) => !categories[c]).sort();
+
+// ---- Báo cáo ----
+const lines: string[] = [
+  "# Báo cáo nhập icon",
+  "",
+  `Nguồn: \`${path.basename(input)}\`. ${apply ? "**Đã ghi vào icons/.**" : "Chạy thử, chưa ghi gì vào icons/."}`,
+  "",
+  "| | Số lượng |",
+  "|---|---|",
+  `| Icon (tên) trong nguồn | ${newNames.size} |`,
+  `| Icon mới hoàn toàn | ${brandNew.length} |`,
+  `| Icon bị xoá hoàn toàn | ${gone.length} |`,
+  `| File SVG mới (theo style) | ${added.length} |`,
+  `| File vẽ lại | ${changed.length} |`,
+  `| File giữ nguyên | ${unchanged} |`,
+  `| File chuyển danh mục | ${moved.length} |`,
+  `| File bị xoá (theo style) | ${removed.length} |`,
+  `| Lỗi cần xem | ${problems.length + splitCategory.length} |`,
+  "",
+];
+const section = (title: string, items: string[], limit = 300) => {
+  if (!items.length) return;
+  lines.push(`## ${title} (${items.length})`, "", ...items.slice(0, limit).map((x) => `- ${x}`));
+  if (items.length > limit) lines.push(`- ... và ${items.length - limit} mục nữa`);
+  lines.push("");
+};
+section("Lỗi cần xem", problems);
+section("Danh mục khác nhau giữa các style (website dùng danh mục của outline)", splitCategory);
+section("Nghi đổi tên (hỏi Linh có cần giữ tên cũ không)", renames);
+section("Icon bị xoá hoàn toàn", gone.map((n) => `\`${n}\``));
+section("Icon mới hoàn toàn", brandNew.map((n) => `\`${n}\``));
+section("Icon mới chưa có tag (data/tags.json)", noTags.map((n) => `\`${n}\``));
+section("Danh mục mới chưa có tên hiển thị (data/categories.json)", newCategories.map((c) => `\`${c}\``));
+section("Thiếu style", missingStyles);
+section("Vẽ lại", changed.map(({ item }) => `\`${item.style}/${item.name}\``));
+section("Chuyển danh mục", moved.map(({ item, old }) => `\`${item.style}/${item.name}\`: ${old.category} thành ${item.category}`));
+section("Ghi chú", notes);
+mkdirSync(path.join(ROOT, "reports"), { recursive: true });
+writeFileSync(path.join(ROOT, "reports/import-report.md"), lines.join("\n"));
+
+// Xem trước HTML: icon vẽ lại (cũ / mới) và icon mới.
+const svg = (body: string) => `<svg viewBox="0 0 18 18" width="36" height="36">${body}</svg>`;
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const card = (label: string, inner: string) => `<figure>${inner}<figcaption>${esc(label)}</figcaption></figure>`;
+const html = `<!doctype html><meta charset="utf-8"><title>Xem trước nhập icon</title>
+<style>body{font:14px system-ui;margin:24px;color:#171717}h2{margin-top:32px}.g{display:flex;flex-wrap:wrap;gap:12px}
+figure{margin:0;width:132px;padding:12px;border:1px solid #e5e5e5;border-radius:12px;text-align:center}
+figure .p{display:flex;justify-content:center;gap:12px}figcaption{margin-top:8px;font-size:11px;word-break:break-all;color:#525252}
+.old{opacity:.55}</style>
+<h1>Xem trước nhập icon</h1><p>${esc(path.basename(input))}: ${changed.length} vẽ lại, ${added.length} file mới, ${removed.length} file bị xoá.</p>
+<h2>Vẽ lại (trái: cũ, phải: mới)</h2><div class="g">${changed
+  .slice(0, 2000)
+  .map(({ item, old }) => card(`${item.style}/${item.name}`, `<div class="p"><span class="old">${svg(old.body)}</span>${svg(item.body)}</div>`))
+  .join("")}</div>
+<h2>File mới</h2><div class="g">${added
+  .slice(0, 2000)
+  .map((i) => card(`${i.style}/${i.name}`, svg(i.body)))
+  .join("")}</div>
+<h2>Bị xoá</h2><div class="g">${removed
+  .slice(0, 2000)
+  .map((r) => card(`${r.style}/${r.name}`, `<span class="old">${svg(r.body)}</span>`))
+  .join("")}</div>`;
+writeFileSync(path.join(ROOT, "reports/import-preview.html"), html);
+
+// ---- Ghi thật ----
+if (apply) {
+  for (const r of removed) rmSync(r.file);
+  for (const { old } of moved) rmSync(old.file, { force: true });
+  for (const item of [...added, ...changed.map((c) => c.item), ...moved.map((m) => m.item)]) {
+    const target = path.join(ICONS_DIR, item.style, item.category, `${item.name}.svg`);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, item.raw);
+  }
+  // Dọn thư mục danh mục rỗng.
+  for (const style of STYLES) {
+    const sdir = path.join(ICONS_DIR, style);
+    try {
+      for (const c of dirs(sdir)) if (!readdirSync(path.join(sdir, c)).length) rmSync(path.join(sdir, c), { recursive: true });
+    } catch {
+      /* style chưa có */
+    }
+  }
+}
+if (tempDir) rmSync(tempDir, { recursive: true, force: true });
+
+console.log(
+  `import${apply ? " (ĐÃ GHI)" : " (chạy thử)"}: ${newNames.size} icon, mới ${brandNew.length}, xoá ${gone.length}, ` +
+    `vẽ lại ${changed.length} file, chuyển danh mục ${moved.length}, lỗi ${problems.length + splitCategory.length}. ` +
+    `Xem reports/import-report.md và reports/import-preview.html`,
+);

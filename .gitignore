@@ -46,3 +46,6 @@ next-env.d.ts
 
 # File tham khảo tải về (Iconly, Kubai...): KHÔNG BAO GIỜ commit
 /references/
+
+# Xem trước khi import icon (mở bằng trình duyệt, không commit)
+/reports/import-preview.html
