@@ -27,9 +27,9 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Hành động chính (Copy SVG, Browse icons) | `Button` default |
 | Hành động phụ (tải SVG/PNG, Documentation) | `Button` outline |
 | Nút icon, link phụ | `Button` ghost `size="icon"` / `icon-sm` |
-| Chọn style | `ToggleGroup` outline `spacing={0}` trong nền `bg-muted/60` |
-| Chọn màu | nút tròn `role="radio"` + `.swatch` |
-| Cỡ icon | nút preset + `Slider` |
+| Chọn style | `SegmentedControl` (nút rộng bằng nhau, nền `bg-muted`, nút chọn `bg-background` + shadow) |
+| Chọn màu | nút tròn `role="radio"` + `.swatch`; `Mixed` (vòng cầu vồng) tô mỗi icon một màu theo vị trí trong lưới (`mixedColor` ở `src/lib/svg-tools.ts`) |
+| Cỡ icon | `SegmentedControl` 16 / 24 / 32 / 48 / 56, cùng hàng với màu và style (không dùng slider, không ô nhập số) |
 | Chi tiết icon | `Dialog` (lưới) hoặc trang `/icons/<tên>` |
 | Danh mục trên mobile | `Sheet` bên trái |
 | Thông báo | `toast` (sonner) |
