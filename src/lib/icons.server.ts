@@ -27,3 +27,14 @@ export function getRecentlyAdded(limit = 24): { icon: IconFull; date: string }[]
     .filter((x): x is { icon: IconFull; date: string } => x.icon !== null)
     .slice(0, limit);
 }
+
+export type ChangelogEntry = { date: string; title: string; summary: string; added: string[]; redrawn: string[]; removed: string[] };
+
+/** Nhật ký cập nhật icon (data/changelog.json, mới nhất trước). */
+export function getChangelog(): ChangelogEntry[] {
+  try {
+    return JSON.parse(readFileSync(path.join(process.cwd(), "data/changelog.json"), "utf8")) as ChangelogEntry[];
+  } catch {
+    return [];
+  }
+}

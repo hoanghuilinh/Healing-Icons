@@ -26,14 +26,13 @@ export function CustomColorButton({ value, onChange }: { value: `#${string}` | n
           <PopoverTrigger asChild>
             <button
               type="button"
-              role="radio"
-              aria-checked={!!value}
+              aria-pressed={!!value}
               aria-label="Custom color"
               data-swatch={value ? "custom" : "add"}
               style={value ? ({ "--icon-custom": value } as React.CSSProperties) : undefined}
               className={cn(
                 "swatch flex size-7 items-center justify-center rounded-full text-muted-foreground ring-offset-2 ring-offset-card transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                "aria-checked:ring-2 aria-checked:ring-foreground/70",
+                "aria-pressed:ring-2 aria-pressed:ring-foreground/70",
               )}
             >
               {!value && <UiIcon name="plus" className="size-3.5" />}

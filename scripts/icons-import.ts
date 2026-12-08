@@ -311,6 +311,25 @@ if (apply) {
   for (const n of brandNew) addedDates[n] = today;
   for (const n of gone) delete addedDates[n];
   writeFileSync(addedFile, JSON.stringify(Object.fromEntries(Object.entries(addedDates).sort()), null, 2) + "\n");
+  // Ghi một mục vào data/changelog.json (trang /changelog). Linh sửa title, summary trước khi commit nếu muốn.
+  const changelogFile = path.join(ROOT, "data/changelog.json");
+  type Entry = { date: string; title: string; summary: string; added: string[]; redrawn: string[]; removed: string[] };
+  let log: Entry[] = [];
+  try {
+    log = JSON.parse(readFileSync(changelogFile, "utf8")) as Entry[];
+  } catch {
+    /* chưa có file */
+  }
+  const redrawn = [...new Set(changed.map((c) => c.item.name))].filter((n) => !brandNew.includes(n)).sort();
+  if (brandNew.length || redrawn.length || gone.length) {
+    const parts = [
+      brandNew.length && `${brandNew.length} new`,
+      redrawn.length && `${redrawn.length} redrawn`,
+      gone.length && `${gone.length} removed`,
+    ].filter(Boolean);
+    log.unshift({ date: today, title: "Icon update", summary: `${parts.join(", ")} icons.`, added: brandNew, redrawn, removed: gone });
+    writeFileSync(changelogFile, JSON.stringify(log, null, 2) + "\n");
+  }
   // Dọn thư mục danh mục rỗng.
   for (const style of STYLES) {
     const sdir = path.join(ICONS_DIR, style);

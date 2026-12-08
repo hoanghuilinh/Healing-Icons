@@ -8,6 +8,7 @@ const COLUMNS = [
     links: [
       { href: "/icons/", label: "All icons" },
       { href: "/docs/", label: "Docs" },
+      { href: "/changelog/", label: "Changelog" },
     ],
   },
   {

@@ -586,7 +586,7 @@ function CategoryLink({
       )}
     >
       <span className="truncate">{label}</span>
-      <span className="text-xs tabular-nums opacity-70">{count}</span>
+      <span className="text-xs tabular-nums">{count}</span>
     </Link>
   );
 }
