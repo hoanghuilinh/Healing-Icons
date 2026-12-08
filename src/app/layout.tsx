@@ -9,6 +9,7 @@ import { FooterGate } from "@/components/FooterGate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { TOTAL_ICONS } from "@/lib/site";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SiteFooter />
             </FooterGate>
             <Toaster position="bottom-center" />
+            <Analytics />
           </TooltipProvider>
         </ThemeProvider>
       </body>

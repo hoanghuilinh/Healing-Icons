@@ -38,6 +38,10 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Phím tắt | `/` tìm kiếm, ←/→ đổi style, 1 đến 5 đổi cỡ (không chạy khi đang gõ hoặc đang mở hộp thoại) |
 | Footer | Ẩn ở trang duyệt icon (`/icons/`, `/icons/category/*`) qua `FooterGate`; credit Kubai vẫn ở các trang khác |
 | Lựa chọn của người dùng | style / màu / cỡ lưu `localStorage` (`hi:style`, `hi:color`, `hi:size`, qua `useStoredState`), giữ khi đổi danh mục |
+| Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
+| Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |
+| Không có kết quả | Gợi ý từ khoá (`suggestQueries` ở `src/lib/search.ts`: từ đồng nghĩa, rồi từ gần đúng chính tả); chỉ gợi ý từ có kết quả |
+| Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `search_no_results` |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
 
