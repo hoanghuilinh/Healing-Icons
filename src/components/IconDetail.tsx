@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-types";
@@ -30,6 +30,7 @@ export function IconDetail({
   titleAs: Title = "h2",
   showPageLink = true,
   onPickRelated,
+  stickyCopy = false,
 }: {
   icon: IconMeta;
   style: StyleId;
@@ -39,6 +40,8 @@ export function IconDetail({
   showPageLink?: boolean;
   /** Bấm icon liên quan: trong hộp thoại thì đổi icon tại chỗ; không truyền thì mở trang icon. */
   onPickRelated?: (name: string) => void;
+  /** Trang icon trên điện thoại: khi nút Copy SVG trôi khỏi màn hình, hiện thanh Copy SVG dính đáy. */
+  stickyCopy?: boolean;
 }) {
   const activeStyle = icon.s.includes(style) ? style : icon.s[0];
   const body = useIconBody(activeStyle, icon.c, icon.n);
@@ -54,6 +57,31 @@ export function IconDetail({
     } catch {
       toast.error("Could not copy. Check clipboard permission.");
     }
+  };
+  const copyRef = useRef<HTMLButtonElement>(null);
+  const [copyHidden, setCopyHidden] = useState(false);
+  useEffect(() => {
+    const el = copyRef.current;
+    if (!stickyCopy || !el) return;
+    // Chỉ hiện thanh khi nút chính đã cuộn lên trên (không hiện khi nút còn ở dưới, chưa tới).
+    // Tới dòng cuối footer thì ẩn lại để không che chữ cuối trang. Trừ 56px header dính ở trên.
+    let above = false;
+    let footerSeen = false;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target === el) above = !e.isIntersecting && e.boundingClientRect.top < 0;
+        else footerSeen = e.isIntersecting;
+      }
+      setCopyHidden(above && !footerSeen);
+    }, { rootMargin: "-56px 0px 0px 0px" });
+    io.observe(el);
+    const footer = document.querySelector("footer > :last-child");
+    if (footer) io.observe(footer);
+    return () => io.disconnect();
+  }, [stickyCopy]);
+  const copySvg = (from: string) => {
+    copy(svg, "SVG");
+    track("copy_svg", { icon: icon.n, style: activeStyle, from });
   };
   const fileBase = `${icon.n}${activeStyle === "outline" ? "" : `-${activeStyle}`}`;
 
@@ -134,10 +162,7 @@ export function IconDetail({
         </div>
 
         <div className="space-y-2">
-          <Button size="lg" className="h-11 w-full" disabled={!body} onClick={() => {
-            copy(svg, "SVG");
-            track("copy_svg", { icon: icon.n, style: activeStyle, from: "detail" });
-          }}>
+          <Button ref={copyRef} size="lg" className="h-11 w-full" disabled={!body} onClick={() => copySvg("detail")}>
             <UiIcon name="copy" data-icon="inline-start" />
             Copy SVG
           </Button>
@@ -211,6 +236,21 @@ export function IconDetail({
       </div>
     </div>
     <RelatedIcons icon={icon} style={activeStyle} color={color} onPick={onPickRelated} />
+    {stickyCopy && (
+      <div
+        aria-hidden={!copyHidden}
+        inert={!copyHidden}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 p-3 backdrop-blur transition-transform duration-200 motion-reduce:transition-none md:hidden",
+          copyHidden ? "translate-y-0" : "translate-y-full",
+        )}
+      >
+        <Button size="lg" className="h-11 w-full" disabled={!body} onClick={() => copySvg("detail-sticky")}>
+          <UiIcon name="copy" data-icon="inline-start" />
+          Copy {icon.n} SVG
+        </Button>
+      </div>
+    )}
     </div>
   );
 }

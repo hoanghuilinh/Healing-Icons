@@ -39,13 +39,16 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Footer | Ẩn ở trang duyệt icon (`/icons/`, `/icons/category/*`) qua `FooterGate`; credit Kubai vẫn ở các trang khác |
 | Lựa chọn của người dùng | style / màu / cỡ lưu `localStorage` (`hi:style`, `hi:color`, `hi:size`, qua `useStoredState`), giữ khi đổi danh mục |
 | Chia sẻ icon | Nút Copy link cạnh Copy name trong chi tiết icon; mỗi trang `/icons/<tên>` có ảnh Open Graph 1200x630 (file tĩnh `/og/<tên>.png`, sinh lúc build ở `src/app/og/[file]/route.tsx`; phải có đuôi .png để Vercel trả đúng `image/png`) |
+| Ảnh chia sẻ trang chủ, danh mục | `/og/site/home.png`, `/og/site/<slug>.png` (`src/app/og/site/[file]/route.tsx`): tiêu đề + lưới 8 icon màu Mixed |
+| SEO | `/sitemap.xml` (mọi trang, kể cả từng icon) và `/robots.txt` (`src/app/sitemap.ts`, `robots.ts`) |
+| Trang icon trên điện thoại | Khi nút Copy SVG cuộn khỏi màn hình, hiện thanh Copy SVG dính đáy (`stickyCopy` của `IconDetail`, dưới `md`); tới dòng cuối footer thì ẩn |
 | Số đếm ở sidebar | Đếm icon có style đang chọn (icon chưa có style đó không tính) |
 | Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
 | Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |
 | Không có kết quả | Gợi ý từ khoá (`suggestQueries` ở `src/lib/search.ts`: từ đồng nghĩa, rồi từ gần đúng chính tả); chỉ gợi ý từ có kết quả |
 | Chọn nhiều icon | Thanh dưới cùng: Clear, Copy sprite (một SVG gồm các `<symbol id="hi-<tên>">`, `buildSprite`), Download ZIP. Ở 375px nút rút gọn thành Sprite / ZIP |
 | Icon mới (trang chủ) | Mục "Recently added", tối đa 24 icon, lấy từ `data/added.json` (do `icons:import --apply` ghi ngày). Không có icon mới thì ẩn |
-| Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `copy_sprite`, `copy_link`, `search_no_results` (kèm từ khoá) |
+| Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `copy_sprite`, `copy_link`, (`copy_svg` có `from`: grid, detail, detail-sticky), `search_no_results` (kèm từ khoá) |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
 

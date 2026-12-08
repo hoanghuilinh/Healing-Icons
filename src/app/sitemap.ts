@@ -1,0 +1,20 @@
+import type { MetadataRoute } from "next";
+import dataFiles from "@/generated/data-files.json";
+import { getAllIcons } from "@/lib/icons.server";
+
+// /sitemap.xml: mọi trang để Google tìm thấy (trang chủ, docs, danh mục, từng icon). Sinh lúc build.
+export const dynamic = "force-static";
+
+const BASE = "https://healing-icons.vercel.app";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: `${BASE}/`, priority: 1 },
+    { url: `${BASE}/icons/`, priority: 0.9 },
+    { url: `${BASE}/docs/`, priority: 0.6 },
+    ...dataFiles.categories
+      .filter((c) => c.slug !== "no-category")
+      .map((c) => ({ url: `${BASE}/icons/category/${c.slug}/`, priority: 0.7 })),
+    ...getAllIcons().map((i) => ({ url: `${BASE}/icons/${i.n}/`, priority: 0.5 })),
+  ];
+}
