@@ -19,6 +19,8 @@ export async function generateMetadata({ params }: PageProps<"/icons/[name]">): 
   if (!icon) return {};
   return {
     title: `${icon.n} icon`,
+    openGraph: { siteName: "Healing Icons", title: `${icon.n} icon`, images: [{ url: `/og/${icon.n}.png`, width: 1200, height: 630, alt: `${icon.n} icon` }] },
+    twitter: { card: "summary_large_image", images: [`/og/${icon.n}.png`] },
     description: `${icon.n} icon in ${icon.s.map((s) => STYLE_LABELS[s]).join(", ")}. Free SVG, PNG and React code.${icon.t.length ? ` Keywords: ${icon.t.slice(0, 8).join(", ")}.` : ""}`,
   };
 }
