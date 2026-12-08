@@ -14,6 +14,7 @@ const SECTIONS = [
   { id: "size", title: "Size and stroke" },
   { id: "color", title: "Color" },
   { id: "react", title: "React" },
+  { id: "sprite", title: "SVG sprite" },
   { id: "license", title: "License" },
 ];
 
@@ -91,6 +92,22 @@ export default function DocsPage() {
             props, for example a class name or an aria label.
           </p>
           <Code>{`<StarIcon className="size-5 text-amber-500" aria-label="Favorite" />`}</Code>
+        </section>
+
+        <section>
+          <h2 id="sprite">SVG sprite</h2>
+          <p>
+            On the icons page, press Select, pick the icons you need and choose Copy sprite. You get one SVG with a{" "}
+            <code className="font-mono text-sm text-foreground">&lt;symbol&gt;</code> for each icon. Paste it once near the
+            top of your page, then reuse any icon by its id, which is the icon name with a{" "}
+            <code className="font-mono text-sm text-foreground">hi-</code> prefix.
+          </p>
+          <Code>{`<!-- once, right after <body> -->\n<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n  <symbol id="hi-star" viewBox="0 0 18 18">...</symbol>\n  <symbol id="hi-heart" viewBox="0 0 18 18">...</symbol>\n</svg>\n\n<!-- anywhere -->\n<svg width="24" height="24" class="icon"><use href="#hi-star" /></svg>`}</Code>
+          <p>
+            Sprite icons keep <code className="font-mono text-sm text-foreground">currentColor</code> and{" "}
+            <code className="font-mono text-sm text-foreground">--hi-c2</code>, so the color rules above still apply. Pick
+            the Black color before copying if you want to recolor them with CSS.
+          </p>
         </section>
 
         <section>
