@@ -9,7 +9,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Icon chưa đủ 4 style (chi tiết: `reports/icons-report.md`):
   - `image-plus-2`: chỉ có Fill Duo (`fill-duo/no-category/`, trong zip là `glyph-duo/no-category/`); thiếu Outline, Outline Duo, Fill. Nên xếp vào `editing` (cùng chỗ `image-plus`).
   - `video-2`: có Outline, Fill, Fill Duo (`photography-video/`); thiếu Outline Duo.
-- Sau Đợt 1 (PR #29 đến #35, 08/12/2026): màu Mixed + màu tự chọn, segmented gọn, sidebar scroll-spy, toolbar dính, phím tắt, icon liên quan, copy nhanh trên ô, gợi ý tìm kiếm, Vercel Analytics, copy SVG sprite, mục "Recently added" ở trang chủ (`data/added.json`, hiện khi lần import sau có icon mới).
+- Sau Đợt 1 (PR #29 đến #35, 08/12/2026): màu Mixed + màu tự chọn, segmented gọn, sidebar scroll-spy, toolbar dính, phím tắt, icon liên quan, copy nhanh trên ô, gợi ý tìm kiếm, Vercel Analytics, copy SVG sprite, mục "Recently added" ở trang chủ (`data/added.json`, hiện khi lần import sau có icon mới), mục SVG sprite ở `/docs`, Copy link, ảnh Open Graph cho từng icon (thêm khoảng 140 MB vào bản build, build lâu hơn khoảng 1 phút), sidebar đếm theo style. Đã sửa 2 tag gõ sai (`seach`, `scibble`).
 - Cập nhật sau này: Linh gửi zip cùng cấu trúc, Claude chạy `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo, Linh duyệt rồi `--apply`.
 
 ## Quyết định đã chốt
@@ -26,7 +26,6 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - ~~Vercel Root Directory~~: đã để trống (08/12/2026; ở Project Settings, Build and Deployment). Còn lại: xoá biến môi trường cũ `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` và biến OAuth.
 - GitHub: xoá OAuth App "Healing Icons Admin", token fine-grained cũ, fork `hoanghuilinh/raycast-extensions` (proxy của phiên cloud không cho Claude xoá).
 - Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (bấm Enable). Gói Hobby chỉ có lượt xem trang; sự kiện copy/tải/tìm không ra cần Pro.
-- Duyệt sửa tag gõ sai: `seach` thành `search` (icon `search-area`), `scibble` thành `scribble` (icon `scribble`).
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 
 ## Việc tiếp theo

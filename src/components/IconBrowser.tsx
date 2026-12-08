@@ -350,6 +350,15 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
     });
   };
 
+  // Số icon có style đang chọn, theo danh mục (sidebar đếm theo style, không đếm icon chưa có style này).
+  const styleCounts = useMemo(() => {
+    if (!meta) return null;
+    const out = new Map<string, number>();
+    for (const i of meta) if (i.s.includes(style)) out.set(i.c, (out.get(i.c) ?? 0) + 1);
+    return out;
+  }, [meta, style]);
+  const styleTotal = styleCounts ? [...styleCounts.values()].reduce((a, b) => a + b, 0) : TOTAL_ICONS;
+
   const categoryNav = (onPick?: () => void) => (
     <nav aria-label="Categories" className="space-y-0.5 text-sm">
       <CategoryLink
@@ -357,7 +366,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
         active={category === "all" && !activeSlug}
         current={category === "all" ? "page" : undefined}
         label="All"
-        count={TOTAL_ICONS}
+        count={styleTotal}
         onClick={(e) => {
           onPick?.();
           onPickCategory(null, e);
@@ -371,7 +380,7 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
           active={activeSlug === c.slug}
           current={category === c.slug ? "page" : activeSlug === c.slug ? "location" : undefined}
           label={c.label}
-          count={c.count}
+          count={styleCounts?.get(c.slug) ?? (styleCounts ? 0 : c.count)}
           onClick={(e) => {
             onPick?.();
             onPickCategory(c.slug, e);

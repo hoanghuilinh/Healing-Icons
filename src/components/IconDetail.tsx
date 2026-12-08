@@ -93,6 +93,22 @@ export function IconDetail({
               </TooltipTrigger>
               <TooltipContent>Copy name</TooltipContent>
             </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Copy link"
+                  onClick={() => {
+                    copy(`${window.location.origin}/icons/${icon.n}/`, "link");
+                    track("copy_link", { icon: icon.n });
+                  }}
+                >
+                  <UiIcon name="link" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Copy link</TooltipContent>
+            </Tooltip>
           </div>
         </div>
 
