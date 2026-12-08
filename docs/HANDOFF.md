@@ -31,6 +31,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Search Console đã xác minh và gửi sitemap (08/12/2026; trạng thái "Không thể tìm nạp" lúc đầu là bình thường, sitemap trả 200 cho Googlebot). Khoảng 22/12/2026: Linh chụp báo cáo Trang và Hiệu suất gửi Claude để chỉnh tiêu đề, mô tả theo từ khoá thật.
 - Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN, báo về điện thoại): kiểm tra URL, lưới icon và trợ năng (axe-core).
 - Thử ảnh chia sẻ: https://www.opengraph.xyz/url/https%3A%2F%2Fhealing-icons.vercel.app%2Ficons%2Fheart%2F
+- Ra mắt: chữ viết sẵn và 5 ảnh gallery ở `docs/launch/` (`launch-kit.md`), Linh tự đăng Product Hunt và gửi awesome list. Repo đang private: muốn gửi awesome list thì chuyển Public ở https://github.com/hoanghuilinh/Healing-Icons/settings (lịch sử git đã quét, không có secret).
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 
 ## Việc tiếp theo
