@@ -1,0 +1,277 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { CONTAINER, TOTAL_ICONS } from "@/lib/site";
+
+// Nội dung trang Docs, hai ngôn ngữ (/docs/ tiếng Anh, /docs/vi/ tiếng Việt). Sửa nội dung thì sửa cả hai.
+export type DocsLang = "en" | "vi";
+
+const C = ({ children }: { children: React.ReactNode }) => <code className="font-mono text-sm text-foreground">{children}</code>;
+
+function Code({ children }: { children: string }) {
+  return (
+    <pre tabIndex={0} aria-label="Code" className="overflow-x-auto rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <code>{children}</code>
+    </pre>
+  );
+}
+
+const total = TOTAL_ICONS.toLocaleString("en-US");
+const SPRITE = `<!-- once, right after <body> -->\n<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n  <symbol id="hi-star" viewBox="0 0 18 18">...</symbol>\n  <symbol id="hi-heart" viewBox="0 0 18 18">...</symbol>\n</svg>\n\n<!-- anywhere -->\n<svg width="24" height="24" class="icon"><use href="#hi-star" /></svg>`;
+const CSS = `.icon {\n  color: #059669;      /* main color */\n  --hi-c2: #34D399;    /* second tone in Duo styles */\n}`;
+const REACT = `<StarIcon className="size-5 text-amber-500" aria-label="Favorite" />`;
+const lib = (text: string) => (
+  <Link href="/icons/" className="text-foreground underline underline-offset-4">
+    {text}
+  </Link>
+);
+const kbd = <kbd className="rounded bg-muted px-1.5 font-sans text-xs">/</kbd>;
+
+type Section = { id: string; title: string; body: React.ReactNode };
+
+const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; sections: Section[] }> = {
+  en: {
+    title: "Docs",
+    lead: "Everything you need to use Healing Icons in your product.",
+    onPage: "On this page",
+    sections: [
+      {
+        id: "start",
+        title: "Getting started",
+        body: (
+          <>
+            <p>
+              Open {lib("the icon library")}, search by name or meaning, then click an icon. You can copy it as SVG or as a React
+              component, or download SVG and PNG files. To take several icons at once, press <strong className="text-foreground">Select</strong>,
+              pick the icons and download them as a ZIP file.
+            </p>
+            <p>Press {kbd} anywhere in the library to jump to search.</p>
+          </>
+        ),
+      },
+      {
+        id: "styles",
+        title: "Styles",
+        body: (
+          <p>
+            Every one of the {total} icons is drawn in up to four styles with the same name: Outline for everyday interface, Fill
+            for selected or active states, and Outline Duo and Fill Duo for larger, more expressive spots such as empty states and
+            feature cards.
+          </p>
+        ),
+      },
+      {
+        id: "size",
+        title: "Size and stroke",
+        body: (
+          <p>
+            Icons are drawn on an 18 × 18 grid with a 1.5px stroke, rounded caps and rounded joins. They look sharpest at 18px and
+            its multiples, and work well from 16px to 48px. Change the size with the width and height attributes; the viewBox stays{" "}
+            <C>0 0 18 18</C>.
+          </p>
+        ),
+      },
+      {
+        id: "color",
+        title: "Color",
+        body: (
+          <>
+            <p>
+              Icons use <C>currentColor</C>, so they follow the text color of their parent. In Duo styles the second layer reads the{" "}
+              <C>--hi-c2</C> variable and falls back to the main color.
+            </p>
+            <Code>{CSS}</Code>
+          </>
+        ),
+      },
+      {
+        id: "react",
+        title: "React",
+        body: (
+          <>
+            <p>
+              The React tab in the icon dialog gives you a ready component. Paste it into your project and pass any SVG props, for
+              example a class name or an aria label.
+            </p>
+            <Code>{REACT}</Code>
+          </>
+        ),
+      },
+      {
+        id: "sprite",
+        title: "SVG sprite",
+        body: (
+          <>
+            <p>
+              On the icons page, press Select, pick the icons you need and choose Copy sprite. You get one SVG with a <C>&lt;symbol&gt;</C>{" "}
+              for each icon. Paste it once near the top of your page, then reuse any icon by its id, which is the icon name with a{" "}
+              <C>hi-</C> prefix.
+            </p>
+            <Code>{SPRITE}</Code>
+            <p>
+              Sprite icons keep <C>currentColor</C> and <C>--hi-c2</C>, so the color rules above still apply. Pick the Black color before
+              copying if you want to recolor them with CSS.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "license",
+        title: "License",
+        body: (
+          <p>
+            Healing Icons is released under the MIT License, for both the icon files and the code. You can use, copy, modify and
+            distribute the icons in personal and commercial projects. Attribution is welcome but not required.
+          </p>
+        ),
+      },
+    ],
+  },
+  vi: {
+    title: "Hướng dẫn",
+    lead: "Mọi điều cần biết để dùng Healing Icons trong sản phẩm của bạn.",
+    onPage: "Trong trang này",
+    sections: [
+      {
+        id: "start",
+        title: "Bắt đầu",
+        body: (
+          <>
+            <p>
+              Mở {lib("thư viện icon")}, tìm theo tên hoặc ý nghĩa (từ khoá tiếng Anh), rồi bấm vào một icon. Bạn có thể copy dạng SVG
+              hoặc component React, hoặc tải file SVG và PNG. Muốn lấy nhiều icon một lúc, bấm <strong className="text-foreground">Select</strong>,
+              chọn các icon rồi tải về dạng file ZIP.
+            </p>
+            <p>Bấm {kbd} ở bất kỳ đâu trong thư viện để nhảy tới ô tìm kiếm.</p>
+          </>
+        ),
+      },
+      {
+        id: "styles",
+        title: "Kiểu icon",
+        body: (
+          <p>
+            Mỗi icon trong {total} icon có tối đa bốn kiểu, cùng một tên: Outline cho giao diện hằng ngày, Fill cho trạng thái đang
+            chọn hoặc đang bật, còn Outline Duo và Fill Duo cho chỗ lớn, cần biểu cảm hơn như màn hình trống hay thẻ giới thiệu tính
+            năng.
+          </p>
+        ),
+      },
+      {
+        id: "size",
+        title: "Kích thước và nét",
+        body: (
+          <p>
+            Icon vẽ trên lưới 18 × 18, nét 1.5px, đầu nét và góc nối bo tròn. Icon sắc nét nhất ở 18px và các bội số, dùng tốt từ 16px
+            đến 48px. Đổi kích thước bằng thuộc tính width và height; viewBox giữ nguyên <C>0 0 18 18</C>.
+          </p>
+        ),
+      },
+      {
+        id: "color",
+        title: "Màu",
+        body: (
+          <>
+            <p>
+              Icon dùng <C>currentColor</C> nên theo màu chữ của phần tử cha. Ở kiểu Duo, lớp thứ hai đọc biến <C>--hi-c2</C>, không có
+              thì dùng màu chính.
+            </p>
+            <Code>{CSS}</Code>
+          </>
+        ),
+      },
+      {
+        id: "react",
+        title: "React",
+        body: (
+          <>
+            <p>
+              Tab React trong hộp thoại icon cho sẵn một component. Dán vào dự án rồi truyền bất kỳ thuộc tính SVG nào, ví dụ class
+              hoặc aria-label.
+            </p>
+            <Code>{REACT}</Code>
+          </>
+        ),
+      },
+      {
+        id: "sprite",
+        title: "SVG sprite",
+        body: (
+          <>
+            <p>
+              Ở trang icon, bấm Select, chọn các icon cần dùng rồi bấm Copy sprite. Bạn nhận một file SVG, mỗi icon là một <C>&lt;symbol&gt;</C>.
+              Dán một lần ở đầu trang, rồi dùng lại icon bất kỳ theo id: tên icon thêm tiền tố <C>hi-</C>.
+            </p>
+            <Code>{SPRITE}</Code>
+            <p>
+              Icon trong sprite vẫn dùng <C>currentColor</C> và <C>--hi-c2</C> nên cách đổi màu ở trên vẫn đúng. Muốn đổi màu bằng CSS
+              thì chọn màu Black trước khi copy.
+            </p>
+          </>
+        ),
+      },
+      {
+        id: "license",
+        title: "Giấy phép",
+        body: (
+          <p>
+            Healing Icons phát hành theo giấy phép MIT, cho cả file icon lẫn code. Bạn được dùng, sao chép, chỉnh sửa và phân phối icon
+            trong dự án cá nhân và thương mại. Ghi nguồn thì rất vui, nhưng không bắt buộc.
+          </p>
+        ),
+      },
+    ],
+  },
+};
+
+/** Trang Docs: mục lục bên trái, nút đổi ngôn ngữ, nội dung theo `lang`. */
+export function DocsArticle({ lang }: { lang: DocsLang }) {
+  const t = CONTENT[lang];
+  return (
+    <main lang={lang} className={cn(CONTAINER, "grid gap-10 py-10 lg:grid-cols-[14rem_minmax(0,1fr)]")}>
+      <nav aria-label={t.onPage} className="hidden lg:block">
+        <ul className="sticky top-20 space-y-1 text-sm">
+          {t.sections.map((s) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`} className="block rounded-lg px-2.5 py-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <article className="min-w-0 max-w-2xl space-y-12 [&_h2]:scroll-mt-20 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_p]:leading-7 [&_p]:text-muted-foreground [&_section]:space-y-4">
+        <header className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-4xl font-semibold tracking-tight">{t.title}</h1>
+            <nav aria-label="Language" className="flex rounded-xl bg-muted p-1 text-[13px] font-medium">
+              {(
+                [
+                  ["en", "English", "/docs/"],
+                  ["vi", "Tiếng Việt", "/docs/vi/"],
+                ] as const
+              ).map(([code, label, href]) => (
+                <Link
+                  key={code}
+                  href={href}
+                  lang={code}
+                  hrefLang={code}
+                  aria-current={lang === code ? "page" : undefined}
+                  className="rounded-lg px-3 py-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm"
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <p className="text-lg">{t.lead}</p>
+        </header>
+        {t.sections.map((s) => (
+          <section key={s.id}>
+            <h2 id={s.id}>{s.title}</h2>
+            {s.body}
+          </section>
+        ))}
+      </article>
+    </main>
+  );
+}

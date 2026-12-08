@@ -9,7 +9,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Icon chưa đủ 4 style (chi tiết: `reports/icons-report.md`):
   - `image-plus-2`: chỉ có Fill Duo (`fill-duo/no-category/`, trong zip là `glyph-duo/no-category/`); thiếu Outline, Outline Duo, Fill. Nên xếp vào `editing` (cùng chỗ `image-plus`).
   - `video-2`: có Outline, Fill, Fill Duo (`photography-video/`); thiếu Outline Duo.
-- Sau Đợt 1 (PR #29 đến #35, 08/12/2026): màu Mixed + màu tự chọn, segmented gọn, sidebar scroll-spy, toolbar dính, phím tắt, icon liên quan, copy nhanh trên ô, gợi ý tìm kiếm, Vercel Analytics, copy SVG sprite, mục "Recently added" ở trang chủ (`data/added.json`, hiện khi lần import sau có icon mới), mục SVG sprite ở `/docs`, Copy link, ảnh Open Graph cho từng icon (thêm khoảng 140 MB vào bản build, build lâu hơn khoảng 1 phút), sidebar đếm theo style. Đã sửa 2 tag gõ sai (`seach`, `scibble`). Ảnh chia sẻ cho trang chủ và danh mục, sitemap.xml + robots.txt, thanh Copy SVG dính đáy ở trang icon trên điện thoại.
+- Sau Đợt 1 (PR #29 đến #35, 08/12/2026): màu Mixed + màu tự chọn, segmented gọn, sidebar scroll-spy, toolbar dính, phím tắt, icon liên quan, copy nhanh trên ô, gợi ý tìm kiếm, Vercel Analytics, copy SVG sprite, mục "Recently added" ở trang chủ (`data/added.json`, hiện khi lần import sau có icon mới), mục SVG sprite ở `/docs`, Copy link, ảnh Open Graph cho từng icon (thêm khoảng 140 MB vào bản build, build lâu hơn khoảng 1 phút), sidebar đếm theo style. Đã sửa 2 tag gõ sai (`seach`, `scibble`). Ảnh chia sẻ cho trang chủ và danh mục, sitemap.xml + robots.txt, thanh Copy SVG dính đáy ở trang icon trên điện thoại. Trang 404 gợi ý icon, trang `/changelog/`, sửa trợ năng (axe 0 lỗi), nén ảnh OG (40 MB), Docs tiếng Việt `/docs/vi/`.
 - Cập nhật sau này: Linh gửi zip cùng cấu trúc, Claude chạy `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo, Linh duyệt rồi `--apply`.
 
 ## Quyết định đã chốt
@@ -29,7 +29,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Google Search Console: file xác minh `public/googlee20fee7ccd1d8107.html` đã lên web (08/12/2026), KHÔNG xoá file này. Vercel tự bỏ đuôi `.html` nên `vercel.json` có rewrite để đường dẫn đúng `/googlee20fee7ccd1d8107.html` vẫn trả 200. Linh bấm Xác minh rồi vào Sitemaps nhập `sitemap.xml`: https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fhealing-icons.vercel.app%2F
 - Tên miền riêng (khi Linh mua): thêm ở https://vercel.com/hoanghuilinhs-projects/healing-icons/settings/domains, trỏ DNS theo hướng dẫn Vercel hiện ra; sau đó Claude đổi `metadataBase`, `BASE` trong `sitemap.ts`, `robots.ts` và thêm property mới trong Search Console.
 - Search Console đã xác minh và gửi sitemap (08/12/2026; trạng thái "Không thể tìm nạp" lúc đầu là bình thường, sitemap trả 200 cho Googlebot). Khoảng 22/12/2026: Linh chụp báo cáo Trang và Hiệu suất gửi Claude để chỉnh tiêu đề, mô tả theo từ khoá thật.
-- Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN, báo về điện thoại): kiểm tra 12 URL và lưới icon.
+- Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN, báo về điện thoại): kiểm tra URL, lưới icon và trợ năng (axe-core).
 - Thử ảnh chia sẻ: https://www.opengraph.xyz/url/https%3A%2F%2Fhealing-icons.vercel.app%2Ficons%2Fheart%2F
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 
