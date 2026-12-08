@@ -1,0 +1,21 @@
+# Quy tắc chuyển động (bản nháp, chờ Linh duyệt)
+
+Linh duyệt 08/12/2026 hai hướng: bản đầu làm bằng CSS/SVG (không Lottie) và Healing có bộ quy tắc chuyển động riêng, không giống Iconly. Con số cụ thể dưới đây là đề xuất, chốt sau khi Linh trả lời 4 câu hỏi ở `docs/HANDOFF.md` và chọn mẫu ở trang tham khảo.
+
+## Tham khảo đã đo (Iconly, 3.879 animation, 08/12/2026)
+- Lottie 512x512, 60 fps, mọi animation dài đúng 1,5 giây, trung bình 4 layer.
+- Kiểu chuyển động (một animation có thể có nhiều kiểu): phóng to / thu nhỏ 3.509, dịch chuyển 2.545, xoay 1.791, vẽ nét (trim path) 1.423, biến hình (path morph) 1.123, hiện dần 261.
+- Easing gần như toàn bộ là ease-in-out mặc định của After Effects (bezier 0.33, 0, 0.67, 1 và 0.17, 0, 0.83, 1).
+- Style: Light (nét) 3.169, Two-Tone 710.
+- File gốc: `references/iconly-animations/` (không commit), tải lại bằng `python3 scripts/references-iconly.py animations`. Trang xem mẫu (riêng tư): https://claude.ai/artifact/C56C6LQXNHhmtKz98TxXsS
+
+## Đề xuất cho Healing
+| Thông số | Đề xuất | Lý do |
+|---|---|---|
+| Công nghệ | CSS keyframes trên SVG inline, phần tử đánh dấu `data-part` | Nhẹ, đổi màu theo `currentColor` và `--hi-c2`, không cần thư viện |
+| Thời lượng | 400 đến 800 ms (Iconly 1.500 ms) | Icon trong giao diện cần phản hồi nhanh; 1,5 giây hợp minh hoạ hơn |
+| Easing | 2 đường: `cubic-bezier(0.22, 1, 0.36, 1)` (ra mềm) cho xoay, trượt, vẽ nét; `cubic-bezier(0.34, 1.56, 0.64, 1)` (nảy nhẹ) cho bounce, pulse | Ít lựa chọn thì cả bộ đồng nhất |
+| Preset | `draw`, `rotate`, `bounce`, `wiggle`, `pulse`, `slide` (đã khai báo ở `src/lib/motion-types.ts`) | Gán theo danh mục, icon quan trọng mới làm riêng |
+| Không làm | Biến hình đường vẽ (path morph) ở bản đầu | CSS không morph path tốt; cần Lottie hoặc thư viện, để Đợt 3 |
+| Trợ năng | Tắt hết khi `prefers-reduced-motion: reduce` | WCAG 2.3.3 |
+| Duo | Lớp `color-2` có thể chạy trễ 60 đến 120 ms so với lớp chính | Tạo chiều sâu mà không thêm chuyển động mới |
