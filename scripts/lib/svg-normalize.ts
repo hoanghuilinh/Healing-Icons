@@ -68,6 +68,92 @@ function normalizePlugin(info: { viewBox?: string; colors: Set<string>; problems
   };
 }
 
+// Gộp thuộc tính transform vào toạ độ (Đợt 2): animation CSS dùng transform-box: fill-box,
+// phần tử còn transform sẽ bị lệch chỗ khi chạy. Chạy SAU preset-default (lúc đó mọi
+// transform đã gom về một rotate / matrix).
+// - rect: xoay bội số 90 độ hoặc lật thì tính lại x, y, width, height (đổi rx / ry khi xoay 90).
+// - path: nhờ SVGO áp transform vào d trên một bản sao không có style (SVGO bỏ qua path có style).
+// - Còn lại (rect / ellipse xoay chéo, không gộp được): bọc trong một <g> riêng. Animation
+//   luôn gắn lên phần tử KHÔNG có transform (ở đây là <g> bọc), vì CSS transform thay hẳn
+//   thuộc tính transform của SVG. Khi gắn data-part theo partMap: phần tử nằm một mình trong
+//   <g> không thuộc tính thì gắn lên <g> đó.
+type Matrix = [number, number, number, number, number, number];
+const num = (v: string | undefined) => (v === undefined ? 0 : Number(v));
+
+function parseTransform(t: string): Matrix | null {
+  const m = t.trim().match(/^(matrix|rotate|translate|scale)\(([^)]*)\)$/);
+  if (!m) return null;
+  const a = m[2].split(/[\s,]+/).filter(Boolean).map(Number);
+  if (a.some(Number.isNaN)) return null;
+  if (m[1] === "matrix" && a.length === 6) return a as Matrix;
+  if (m[1] === "translate") return [1, 0, 0, 1, a[0] ?? 0, a[1] ?? 0];
+  if (m[1] === "scale") return [a[0], 0, 0, a[1] ?? a[0], 0, 0];
+  if (m[1] === "rotate") {
+    const r = ((a[0] ?? 0) * Math.PI) / 180;
+    const [cx, cy] = [a[1] ?? 0, a[2] ?? 0];
+    const [c, s] = [Math.cos(r), Math.sin(r)];
+    return [c, s, -s, c, cx - c * cx + s * cy, cy - s * cx - c * cy];
+  }
+  return null;
+}
+
+const round = (n: number) => Math.round(n * 1000) / 1000;
+const isUnit = (n: number) => Math.abs(Math.abs(n) - 1) < 1e-9;
+const isZero = (n: number) => Math.abs(n) < 1e-9;
+
+function bakeRect(attrs: Record<string, string>, m: Matrix) {
+  const [a, b, c, d, e, f] = m;
+  const swap = isZero(a) && isZero(d) && isUnit(b) && isUnit(c);
+  if (!swap && !(isZero(b) && isZero(c) && isUnit(a) && isUnit(d))) return false;
+  const [x, y, w, h] = [num(attrs.x), num(attrs.y), num(attrs.width), num(attrs.height)];
+  const xs = [x, x + w].flatMap((px) => [y, y + h].map((py) => a * px + c * py + e));
+  const ys = [x, x + w].flatMap((px) => [y, y + h].map((py) => b * px + d * py + f));
+  const [nx, ny] = [Math.min(...xs), Math.min(...ys)];
+  Object.assign(attrs, {
+    x: String(round(nx)),
+    y: String(round(ny)),
+    width: String(round(Math.max(...xs) - nx)),
+    height: String(round(Math.max(...ys) - ny)),
+  });
+  if (!attrs.x || attrs.x === "0") delete attrs.x;
+  if (!attrs.y || attrs.y === "0") delete attrs.y;
+  if (swap && (attrs.rx || attrs.ry)) [attrs.rx, attrs.ry] = [attrs.ry ?? attrs.rx, attrs.rx ?? attrs.ry];
+  delete attrs.transform;
+  return true;
+}
+
+function bakePath(attrs: Record<string, string>) {
+  const { data } = optimize(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${attrs.d}" transform="${attrs.transform}"/></svg>`, {
+    plugins: [{ name: "convertPathData", params: { applyTransforms: true, floatPrecision: 4 } }],
+  });
+  const m = data.match(/<path d="([^"]*)"\s*\/>/);
+  if (!m) return false;
+  attrs.d = m[1];
+  delete attrs.transform;
+  return true;
+}
+
+const bakeTransformsPlugin: CustomPlugin = {
+  name: "healingBakeTransforms",
+  fn: () => ({
+    element: {
+      enter(node, parent) {
+        const t = node.attributes.transform;
+        if (!t || node.name === "g") return;
+        if (node.name === "path" && bakePath(node.attributes)) return;
+        if (node.name === "rect") {
+          const m = parseTransform(t);
+          if (m && bakeRect(node.attributes, m)) return;
+        }
+        const wrapped = parent.type === "element" && parent.name === "g" && parent.children.length === 1 && !Object.keys(parent.attributes).length;
+        if (wrapped) return;
+        const i = parent.children.indexOf(node);
+        parent.children[i] = { type: "element", name: "g", attributes: {}, children: [node] };
+      },
+    },
+  }),
+};
+
 /** Tối ưu và chuẩn hoá SVG. Ném lỗi nếu không đọc được. */
 export function normalizeSvg(source: string, name: string): Normalized {
   const info = { viewBox: undefined as string | undefined, colors: new Set<string>(), problems: [] as string[] };
@@ -90,6 +176,7 @@ export function normalizeSvg(source: string, name: string): Normalized {
           },
         },
       },
+      bakeTransformsPlugin,
       "removeDimensions",
       "removeScripts",
       { name: "prefixIds", params: { prefix: name, delim: "-", prefixClassNames: false } },

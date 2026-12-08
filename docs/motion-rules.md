@@ -37,5 +37,39 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 - Lưới icon: rê chuột hoặc chạm vào ô thì icon chạy một lần; công tắc "Animation" trên thanh công cụ (lưu `localStorage`), tắt thì lưới đứng yên.
 - `prefers-reduced-motion: reduce`: luôn đứng yên, không phụ thuộc công tắc.
 
+## Preset dùng chung (Linh duyệt 08/12/2026)
+Icon chưa có animation riêng dùng 1 trong 6 preset. CSS: `motion/presets.css`; gán preset: `presetFor()` ở `src/lib/motion-presets.ts`. Thử ở trang https://claude.ai/artifact/Ta1uBotGhQkdngibQs7JA6 (mục Preset theo danh mục).
+- Thứ tự ưu tiên: `motion/<tên>.json` (làm riêng) > luật theo tên > preset của danh mục.
+- Luật theo tên: refresh, sync, gear, settings, loader... xoay; bell, alarm, phone lắc; heart, star, like nhún. Mũi tên trượt theo từ chỉ hướng trong tên (up, down, left, back...), mặc định sang phải.
+- Preset tác động lên từng phần tử con trực tiếp của `<svg>`, quanh tâm icon (`transform-box: view-box`); lớp màu phụ Duo trễ `--hi-motion-lag`.
+- `draw` cần `pathLength="1"` (renderer gắn cho phần tử có nét); Fill / Fill Duo không có nét nên `draw` đổi thành `pulse`.
+
+| Preset | Danh mục |
+|---|---|
+| draw | Charts, Design & Development, Editing, Files, UI & Layout |
+| slide | Arrows, Filtering & Sorting, Transportation |
+| wiggle | Communication, Emoji, Gaming, Hands, Sound & Music, Time |
+| bounce | Animals & Nature, Bookmarks & Favorites, Fashion & Beauty, Food, Holidays, Home & Buildings, Maps & Location, School & Education, Shopping, Sport, Users |
+| pulse | Accessibility, AR & VR, Business & Finance, Healthcare & Medical, Love & Romance, Photography & Video, Security, Signs & Symbols, Technology & Devices, Weather, Uncategorized |
+| rotate | Loaders |
+
+## Hiệu năng (đo 08/12/2026)
+Playwright, giả lập iPhone 13, CPU chậm 4 lần (giống điện thoại tầm trung), Chromium không GPU nên số thật trên máy sẽ tốt hơn. 200 icon Outline Duo, 5 giây.
+
+| Tình huống | Bình thường | CPU chậm 4 lần |
+|---|---|---|
+| 200 icon đứng yên | 60 fps | 60 fps |
+| Vài icon chạy cùng lúc (3 icon mới mỗi 200 ms, như rê chuột), animation từng phần | 60 fps | 43 fps |
+| Vài icon chạy cùng lúc, animation cả khối `<svg>` | 60 fps | 59 fps |
+| Cả 200 icon chạy cùng lúc, từng phần | 21 fps | 6 fps |
+| Cả 200 icon chạy cùng lúc, cả khối | 60 fps | 10 fps |
+
+Kết luận:
+- Lưới icon: chỉ chạy khi hover / chạm từng ô (đã đề xuất), không tự chạy cả lưới. Animation từng phần vẫn mượt.
+- Chỗ trình diễn tự chạy (trang chủ, hero): tối đa khoảng 12 icon, chạy lần lượt, dùng animation cả khối `<svg>` (trình duyệt đẩy sang GPU).
+- Không lặp vô hạn trong lưới; dừng animation của ô đã cuộn khỏi màn hình.
+
 ## Lưu ý kỹ thuật
-- Animation dùng `transform-box: fill-box` để xoay / co giãn quanh chính phần đó. Phần tử SVG có sẵn thuộc tính `transform` (192 file nguồn, ví dụ khung `envelope` Outline: `translate(18 18) rotate(180)`) bị lệch chỗ khi gắn `fill-box`. Khi build animation: gộp (bake) `transform` vào toạ độ bằng SVGO `convertTransform` cho các file có phân phần, hoặc không gắn `fill-box` cho phần tử có `transform`.
+- CSS `transform` thay hẳn thuộc tính `transform` của phần tử SVG, nên phần tử được animation không được có thuộc tính này. Build (`scripts/lib/svg-normalize.ts`, plugin `healingBakeTransforms`, 08/12/2026) đã xử lý cả 225 chỗ: 205 rect xoay bội số 90 độ hoặc lật và 10 path được gộp vào toạ độ; 42 rect và 10 ellipse xoay chéo (45 độ...) không gộp được thì bọc trong một `<g>` riêng. So pixel 188 file thay đổi: không khác (lệch tối đa 21/255 ở một góc khử răng cưa của `shovel`).
+- Khi gắn `data-part` theo `partMap`: phần tử nằm một mình trong `<g>` không thuộc tính thì gắn lên `<g>` đó.
+- File gốc trong `icons/` không đổi; chỉ dữ liệu build thay đổi.

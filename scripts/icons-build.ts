@@ -12,7 +12,8 @@
 //   reports/icons-report.md           báo cáo (có commit để xem lịch sử)
 //
 // Quy tắc giữ cho Đợt 2 (animation): KHÔNG gộp path, KHÔNG gộp group, KHÔNG đổi
-// shape thành path, giữ id / class / data-* (id được thêm tiền tố tên icon).
+// shape thành path, giữ id / class / data-* (id được thêm tiền tố tên icon). Thuộc tính
+// transform được gộp vào toạ độ hoặc bọc trong <g> (xem docs/motion-rules.md, Lưu ý kỹ thuật).
 
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
