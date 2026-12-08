@@ -142,3 +142,25 @@ export function suggestQueries(icons: IconMeta[], query: string, labelOf: (slug:
   if (!out.length && words.length > 1) for (const w of words) push(w);
   return out.slice(0, limit);
 }
+
+/** Sửa chính tả từng từ theo từ vựng của bộ icon ("arow up rigth" thành "arrow up right"). Từ đã có trong từ vựng giữ nguyên. */
+export function correctQuery(icons: IconMeta[], query: string): string {
+  const vocab = vocabulary(icons);
+  return norm(query)
+    .replace(/[-_]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => {
+      if (vocab.has(w) || w.length < 3) return w;
+      const max = w.length <= 4 ? 1 : 2;
+      // Bằng khoảng cách thì ưu tiên từ cùng chữ cái đầu (hart thành heart, không thành chart), rồi từ dùng nhiều.
+      let best: { w: string; d: number; s: number; f: number } | null = null;
+      for (const [v, f] of vocab) {
+        const d = editDistance(w, v, max);
+        const same = v[0] === w[0] ? 1 : 0;
+        if (d <= max && (!best || d < best.d || (d === best.d && (same > best.s || (same === best.s && f > best.f))))) best = { w: v, d, s: same, f };
+      }
+      return best?.w ?? w;
+    })
+    .join(" ");
+}
