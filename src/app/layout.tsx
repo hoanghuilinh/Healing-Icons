@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { FooterGate } from "@/components/FooterGate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { TOTAL_ICONS } from "@/lib/site";
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TooltipProvider>
             <SiteHeader />
             <div className="flex-1">{children}</div>
-            <SiteFooter />
+            <FooterGate>
+              <SiteFooter />
+            </FooterGate>
             <Toaster position="bottom-center" />
           </TooltipProvider>
         </ThemeProvider>

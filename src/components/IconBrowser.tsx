@@ -7,18 +7,20 @@ import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { zipSync, strToU8 } from "fflate";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import type { IconMeta, StyleId } from "@/lib/icon-types";
+import { STYLES, type IconMeta, type StyleId } from "@/lib/icon-types";
 import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "@/lib/icon-data";
 import { searchIcons } from "@/lib/search";
-import { buildSvg, colorValueOf, downloadBlob, mixedColor, tintAttrs } from "@/lib/svg-tools";
+import { useStoredState } from "@/lib/stored-state";
+import { ICON_COLORS, buildSvg, colorValueOf, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { UiIcon } from "@/components/UiIcon";
 import { IconGlyph } from "@/components/IconGlyph";
-import { IconToolbar, type ColorId } from "@/components/IconToolbar";
+import { IconToolbar, SIZE_PRESETS, type ColorId } from "@/components/IconToolbar";
 import { IconDialog } from "@/components/IconDialog";
 
 const CELL_MIN = 104;
+const SIDEBAR_KEY = "hi:sidebar-scroll";
 const GAP = 12;
 
 type Row = { kind: "header"; label: string; count: number } | { kind: "icons"; items: IconMeta[] };
@@ -28,9 +30,32 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   const params = useSearchParams();
   const [query, setQuery] = useState(() => params.get("q") ?? "");
   const deferredQuery = useDeferredValue(query);
-  const [style, setStyle] = useState<StyleId>("outline");
-  const [color, setColor] = useState<ColorId>("mixed");
-  const [size, setSize] = useState(32);
+  // Style / màu / cỡ được nhớ (localStorage): giữ khi đổi danh mục và khi quay lại trang.
+  const [style, setStyle] = useStoredState<StyleId>("hi:style", "outline", (v): v is StyleId => STYLES.includes(v as StyleId));
+  const [color, setColor] = useStoredState<ColorId>(
+    "hi:color",
+    "mixed",
+    (v): v is ColorId => typeof v === "string" && (isCustomColor(v) || ICON_COLORS.some((c) => c.id === v)),
+  );
+  const [size, setSize] = useStoredState<number>("hi:size", 32, (v): v is number => (SIZE_PRESETS as readonly unknown[]).includes(v));
+
+  // Sidebar danh mục: đổi danh mục là sang trang khác nên sidebar dựng lại; khôi phục vị trí cuộn cũ
+  // và nếu mục đang chọn nằm ngoài khung nhìn thì cuộn sidebar (không cuộn trang) tới đúng mục đó.
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const saveSidebarScroll = () => {
+    if (sidebarRef.current) sessionStorage.setItem(SIDEBAR_KEY, String(sidebarRef.current.scrollTop));
+  };
+  useLayoutEffect(() => {
+    const box = sidebarRef.current;
+    if (!box) return;
+    box.scrollTop = Number(sessionStorage.getItem(SIDEBAR_KEY) ?? 0);
+    const active = box.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) return;
+    const top = active.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + active.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTop = top - box.clientHeight / 2 + active.offsetHeight / 2;
+    }
+  }, [category]);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -172,7 +197,10 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   return (
     <div className="flex gap-8">
       <aside className="hidden w-56 shrink-0 lg:block">
-        <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2 pb-6">{categoryNav()}</div>
+        {/* overscroll-contain: cuộn trong sidebar không kéo theo lưới icon khi chạm đầu / cuối. */}
+        <div ref={sidebarRef} onScroll={saveSidebarScroll} className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain pr-2 pb-6">
+          {categoryNav()}
+        </div>
       </aside>
 
       <div className="min-w-0 flex-1 space-y-5">
@@ -202,7 +230,16 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
                   Categories
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-72 overflow-y-auto">
+              <SheetContent
+                side="left"
+                className="w-72 overflow-y-auto overscroll-contain"
+                onOpenAutoFocus={(e) => {
+                  // Mở sheet thì hiện ngay mục đang chọn thay vì luôn ở đầu danh sách.
+                  e.preventDefault();
+                  const sheet = e.currentTarget as HTMLElement;
+                  requestAnimationFrame(() => sheet.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "center" }));
+                }}
+              >
                 <SheetHeader>
                   <SheetTitle>Categories</SheetTitle>
                 </SheetHeader>
