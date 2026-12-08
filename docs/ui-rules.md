@@ -38,7 +38,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Phím tắt | `/` tìm kiếm, ←/→ đổi style, 1 đến 5 đổi cỡ (không chạy khi đang gõ hoặc đang mở hộp thoại) |
 | Footer | Ẩn ở trang duyệt icon (`/icons/`, `/icons/category/*`) qua `FooterGate`; credit Kubai vẫn ở các trang khác |
 | Lựa chọn của người dùng | style / màu / cỡ lưu `localStorage` (`hi:style`, `hi:color`, `hi:size`, qua `useStoredState`), giữ khi đổi danh mục |
-| Chia sẻ icon | Nút Copy link cạnh Copy name trong chi tiết icon; mỗi trang `/icons/<tên>` có ảnh Open Graph 1200x630 (`src/app/icons/[name]/opengraph-image.tsx`, sinh lúc build) |
+| Chia sẻ icon | Nút Copy link cạnh Copy name trong chi tiết icon; mỗi trang `/icons/<tên>` có ảnh Open Graph 1200x630 (file tĩnh `/og/<tên>.png`, sinh lúc build ở `src/app/og/[file]/route.tsx`; phải có đuôi .png để Vercel trả đúng `image/png`) |
 | Số đếm ở sidebar | Đếm icon có style đang chọn (icon chưa có style đó không tính) |
 | Icon liên quan | Cuối phần chi tiết icon, tối đa 12 icon (`relatedIcons` ở `src/lib/related.ts`: cùng họ tên, cùng tag, cùng danh mục). Trong Dialog bấm là đổi icon; ở trang `/icons/<tên>` là link |
 | Copy nhanh trên ô | Nút copy nhỏ góc ô icon, hiện khi hover hoặc focus (ẩn trên màn hình cảm ứng); copy SVG theo style, màu, cỡ đang chọn |
