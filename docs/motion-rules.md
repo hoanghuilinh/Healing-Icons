@@ -41,6 +41,7 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 - Build tự gắn `data-part` theo `partMap` (`tagParts` ở `scripts/icons-build.ts`) cho 20 icon thử nghiệm; animation riêng từng phần chưa bật trên web, chờ chốt hướng giống Iconly.
 
 ## Preset dùng chung (Linh duyệt 08/12/2026)
+Bản 2 (09/12/2026) theo số đo Iconly (`docs/motion-iconly.md`): easy ease `cubic-bezier(0.33, 0, 0.67, 1)`; bounce bật từ 60% lên 114% rồi nhún tắt dần; pulse phồng 117% rồi dao động tắt dần; wiggle lắc tắt dần 16 độ, 2 nhịp; rotate một vòng dài hơn 1,35 lần; slide 3,4 đơn vị. Dao động tính theo A(1-t)sin(kπt), kết thúc đứng yên hẳn.
 Icon chưa có animation riêng dùng 1 trong 6 preset. CSS: `motion/presets.css`; gán preset: `presetFor()` ở `src/lib/motion-presets.ts`. Thử ở trang https://claude.ai/artifact/Ta1uBotGhQkdngibQs7JA6 (mục Preset theo danh mục).
 - Thứ tự ưu tiên: `motion/<tên>.json` (làm riêng) > luật theo tên > preset của danh mục.
 - Luật theo tên: refresh, sync, gear, settings, loader... xoay; bell, alarm, phone lắc; heart, star, like nhún. Mũi tên trượt theo từ chỉ hướng trong tên (up, down, left, back...), mặc định sang phải.

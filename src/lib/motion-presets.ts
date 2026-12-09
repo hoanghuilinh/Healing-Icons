@@ -56,9 +56,9 @@ const NAME_RULES: [RegExp, SharedPreset][] = [
 
 /** Hướng trượt (đơn vị viewBox) theo từ chỉ hướng trong tên, cho preset slide. */
 const DIRECTIONS: [RegExp, [number, number]][] = [
-  [/(^|-)(up|top|upload|north)(-|$)/, [0, -2.5]],
-  [/(^|-)(down|bottom|download|south)(-|$)/, [0, 2.5]],
-  [/(^|-)(left|back|previous|prev|west|undo)(-|$)/, [-2.5, 0]],
+  [/(^|-)(up|top|upload|north)(-|$)/, [0, -3.4]],
+  [/(^|-)(down|bottom|download|south)(-|$)/, [0, 3.4]],
+  [/(^|-)(left|back|previous|prev|west|undo)(-|$)/, [-3.4, 0]],
 ];
 
 export type PresetChoice = { preset: SharedPreset; dx?: number; dy?: number };
@@ -68,6 +68,6 @@ export function presetFor(name: string, category: string, style: IconStyle): Pre
   // draw cần nét: Fill / Fill Duo không có stroke nên dùng pulse.
   if (preset === "draw" && (style === "fill" || style === "fill-duo")) preset = "pulse";
   if (preset !== "slide") return { preset };
-  const dir = DIRECTIONS.find(([re]) => re.test(name))?.[1] ?? [2.5, 0];
+  const dir = DIRECTIONS.find(([re]) => re.test(name))?.[1] ?? [3.4, 0];
   return { preset, dx: dir[0], dy: dir[1] };
 }
