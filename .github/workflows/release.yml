@@ -5,6 +5,8 @@
 # Đăng nhập npm: Trusted Publishing (OIDC), không cần token. Trên npmjs.com, mỗi gói > Settings > Trusted Publisher phải là
 # GitHub Actions, hoanghuilinh / Healing-Icons, workflow "release.yml" (đã cài từ bản 0.x).
 # Gói nào đã có version đó trên npm thì bỏ qua, Release đã có thì giữ nguyên: chạy lại an toàn.
+# Trước khi đăng: packages:smoke cài thử tarball vào dự án React / Vue / Svelte trống và chạy trong Chromium; lỗi thì dừng,
+# không đăng gì (npm không cho gỡ version). Sau khi đăng: thử lại đúng bản trên npm.
 name: Release
 
 on:
@@ -20,7 +22,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,6 +44,10 @@ jobs:
       - run: npm ci
       - run: npm run icons
       - run: npm run packages:build
+      # Playwright cài toàn cục như motion-verify.yml
+      - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
+      - name: Smoke test (tarball)
+        run: NODE_PATH=$(npm root -g) npm run packages:smoke
       - name: Publish to npm
         env:
           V: ${{ steps.version.outputs.version }}
@@ -59,3 +65,11 @@ jobs:
           if gh release view "v$V" > /dev/null 2>&1; then echo "skip: release v$V already exists"; exit 0; fi
           printf 'Packages: [@healing-icons/react](https://www.npmjs.com/package/@healing-icons/react/v/%s), [@healing-icons/vue](https://www.npmjs.com/package/@healing-icons/vue/v/%s), [@healing-icons/svelte](https://www.npmjs.com/package/@healing-icons/svelte/v/%s)\n' "$V" "$V" "$V" > "$RUNNER_TEMP/head.md"
           gh release create "v$V" --target "$GITHUB_SHA" --title "v$V" --generate-notes --notes-file "$RUNNER_TEMP/head.md"
+      - name: Smoke test (from npm)
+        env:
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          for p in $PACKAGES; do
+            for i in $(seq 1 20); do npm view "@healing-icons/$p@$V" version > /dev/null 2>&1 && break; sleep 15; done
+          done
+          NODE_PATH=$(npm root -g) npm run packages:smoke -- --from npm
