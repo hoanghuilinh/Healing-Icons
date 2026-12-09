@@ -235,6 +235,7 @@ for (const icon of sorted) {
       color2: attr(n, "data-color") === "color-2" || n.children.some((c) => attr(c, "data-color") === "color-2"),
       bbox: () => bboxOf(n),
       opacity: parseFloat(attr(n, "opacity") ?? "1"),
+      stroked: strokedShapes(n).length > 0,
       dashSelf: () => setAttr(n, "pathLength", "1"),
       dashShapes: () => {
         const shapes = strokedShapes(n);

@@ -28,7 +28,9 @@ export const FPS = 60;
 
 function bezier(e: string, x: number) {
   const [x1, y1, x2, y2] = e.split(",").map(Number);
-  let lo = 0, hi = 1, t = x;
+  let lo = 0,
+    hi = 1,
+    t = x;
   for (let i = 0; i < 30; i++) {
     t = (lo + hi) / 2;
     const bx = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t ** 2 * x2 + t ** 3;
@@ -73,13 +75,23 @@ export function ease(e: string | null, x: number) {
 export function value(track: Track, t: number) {
   if (t <= track[0][0]) return track[0][1];
   for (let i = 0; i < track.length - 1; i++) {
-    const [t0, v0, e] = track[i], [t1, v1] = track[i + 1];
-    if (t <= t1) return t1 === t0 ? v1 : v0 + (v1 - v0) * ease(e, (t - t0) / (t1 - t0));
+    const [t0, v0, e] = track[i],
+      [t1, v1] = track[i + 1];
+    if (t <= t1)
+      return t1 === t0 ? v1 : v0 + (v1 - v0) * ease(e, (t - t0) / (t1 - t0));
   }
   return track[track.length - 1][1];
 }
 
-export type State = { r: number; tx: number; ty: number; sx: number; sy: number; d: number | null; op: number | null };
+export type State = {
+  r: number;
+  tx: number;
+  ty: number;
+  sx: number;
+  sy: number;
+  d: number | null;
+  op: number | null;
+};
 /** Cộng dồn các track: r*, tx*, ty* cộng; s, s2* nhân hai trục; sx*, sy* nhân một trục; d, op lấy thẳng. */
 export function stateAt(spec: PartSpec, t: number): State {
   const s: State = { r: 0, tx: 0, ty: 0, sx: 1, sy: 1, d: null, op: null };
@@ -103,7 +115,14 @@ export function stateAt(spec: PartSpec, t: number): State {
 export type Box = { x: number; y: number; width: number; height: number };
 /** Mô tả một phần tử con trực tiếp của <svg>. */
 /** opacity: độ mờ gốc của phần tử (thuộc tính opacity); animation độ mờ nhân với nó, không đè lên. */
-export type ElInfo = { part: string | null; color2: boolean; bbox: () => Box; opacity?: number };
+/** stroked: phần tử có nét (stroke). false: track d của bộ phận đổi thành hiện dần + phóng to (dashoffset không tác dụng lên vùng tô). */
+export type ElInfo = {
+  part: string | null;
+  color2: boolean;
+  bbox: () => Box;
+  opacity?: number;
+  stroked?: boolean;
+};
 
 export type Plan = {
   root?: PartSpec;
@@ -118,71 +137,123 @@ export type Plan = {
   dShapes: boolean;
   op: boolean;
   baseOp: number;
+  /** track d của bộ phận trên phần tử tô: d thành độ mờ (1 - |d|) và phóng 0,6 đến 1 */
+  reveal: boolean;
 };
 
 function originOf(o: string, el: ElInfo): [number, number] {
   const [kind, x, y] = o.split(" ");
   if (kind === "vb") return [parseFloat(x), parseFloat(y)];
   const b = el.bbox();
-  return [b.x + (b.width * parseFloat(x)) / 100, b.y + (b.height * parseFloat(y)) / 100];
+  return [
+    b.x + (b.width * parseFloat(x)) / 100,
+    b.y + (b.height * parseFloat(y)) / 100,
+  ];
 }
 
 /** Phần tử này chạy gì: root (cả icon), bộ phận (theo data-part, lớp tint theo spec.tint), trễ bao nhiêu. */
 export function planFor(spec: KeyframeSpec, el: ElInfo): Plan | null {
   const isTint = el.part === "tint";
-  const part = spec.lag2 ? undefined : isTint ? (spec.tint ? spec.parts?.[spec.tint] : undefined) : el.part ? spec.parts?.[el.part] : undefined;
+  const part = spec.lag2
+    ? undefined
+    : isTint
+      ? spec.tint
+        ? spec.parts?.[spec.tint]
+        : undefined
+      : el.part
+        ? spec.parts?.[el.part]
+        : undefined;
   const root = spec.root;
   if (!root && !part) return null;
   const lag = (isTint && part) || (spec.lag2 && el.color2) ? LAG : 0;
+  const reveal = !!part && "d" in part && el.stroked === false;
+  // Hiện dần quanh tâm của chính phần tử nếu bộ phận không có biến đổi nào khác.
+  const partOrigin =
+    reveal && Object.keys(part!).every((k) => k === "o" || k === "d")
+      ? "fb 50 50"
+      : part?.o;
   return {
     root,
     part,
     lag,
     rootO: root ? originOf(root.o, el) : null,
-    partO: part ? originOf(part.o, el) : null,
-    rootTf: !!root && Object.keys(root).some((k) => !["o", "op", "d"].includes(k)),
-    dSelf: !!part && "d" in part,
+    partO: part ? originOf(partOrigin!, el) : null,
+    rootTf:
+      !!root && Object.keys(root).some((k) => !["o", "op", "d"].includes(k)),
+    dSelf: !!part && "d" in part && !reveal,
     dShapes: !!spec.draw && !!root && "d" in root,
-    op: !!root && "op" in root,
+    op: (!!root && "op" in root) || reveal,
     baseOp: el.opacity ?? 1,
+    reveal,
   };
 }
 
-export type Sample = { t: number; root: number[]; part: number[]; d: number | null; op: number | null };
-const vec = (sp: PartSpec | undefined, t: number) => {
+export type Sample = {
+  t: number;
+  root: number[];
+  part: number[];
+  d: number | null;
+  op: number | null;
+};
+const vec = (sp: PartSpec | undefined, t: number, k = 1) => {
   if (!sp) return [];
   const s = stateAt(sp, t);
-  return [s.r, s.tx, s.ty, s.sx, s.sy];
+  return [s.r, s.tx, s.ty, s.sx * k, s.sy * k];
 };
+/** Phần còn hiện của nét theo d (d > 0 ẩn từ cuối, d < 0 ẩn từ đầu). */
+const shown = (d: number) => Math.max(0, 1 - Math.abs(d));
 
 /** Lấy mẫu 60 khung/giây cộng đúng các mốc keyframe, trong [0, dur] (chưa tính trễ). */
 export function samplePlan(plan: Plan, dur: number): Sample[] {
   const n = Math.max(2, Math.round((dur / 1000) * FPS));
   const keys = [plan.root, plan.part].flatMap((sp) =>
-    sp ? Object.entries(sp).flatMap(([k, tr]) => (k === "o" ? [] : (tr as Track).map(([ms]) => ms))) : [],
+    sp
+      ? Object.entries(sp).flatMap(([k, tr]) =>
+          k === "o" ? [] : (tr as Track).map(([ms]) => ms),
+        )
+      : [],
   );
-  const times = [...new Set([...Array.from({ length: n + 1 }, (_, i) => (dur * i) / n), ...keys.filter((x) => x > 0 && x < dur)])]
+  const times = [
+    ...new Set([
+      ...Array.from({ length: n + 1 }, (_, i) => (dur * i) / n),
+      ...keys.filter((x) => x > 0 && x < dur),
+    ]),
+  ]
     .sort((a, b) => a - b)
     .filter((x, i, arr) => i === 0 || x - arr[i - 1] > 0.5);
-  return times.map((t) => ({
-    t,
-    root: plan.rootTf ? vec(plan.root, t) : [],
-    part: vec(plan.part, t),
-    // d nhân 1,01: lúc ẩn hẳn, đoạn nét nằm trọn trước điểm đầu nên đầu nét bo tròn không hiện thành chấm.
-    d: plan.dSelf ? (stateAt(plan.part!, t).d ?? 0) * 1.01 : plan.dShapes ? (stateAt(plan.root!, t).d ?? 0) * 1.01 : null,
-    op: plan.op ? (stateAt(plan.root!, t).op ?? 1) * plan.baseOp : null,
-  }));
+  return times.map((t) => {
+    const f = plan.reveal ? shown(stateAt(plan.part!, t).d ?? 0) : 1;
+    return {
+      t,
+      root: plan.rootTf ? vec(plan.root, t) : [],
+      part: vec(plan.part, t, plan.reveal ? 0.6 + 0.4 * f : 1),
+      // d nhân 1,01: lúc ẩn hẳn, đoạn nét nằm trọn trước điểm đầu nên đầu nét bo tròn không hiện thành chấm.
+      d: plan.dSelf
+        ? (stateAt(plan.part!, t).d ?? 0) * 1.01
+        : plan.dShapes
+          ? (stateAt(plan.root!, t).d ?? 0) * 1.01
+          : null,
+      op: plan.op
+        ? (plan.root ? (stateAt(plan.root, t).op ?? 1) : 1) * f * plan.baseOp
+        : null,
+    };
+  });
 }
 
 const TOL = { t: 0.01, r: 0.3, s: 0.003, d: 0.004, op: 0.01 };
 const tolOf = [TOL.r, TOL.t, TOL.t, TOL.s, TOL.s];
 function straight(fr: Sample[], i: number, j: number) {
-  const a = fr[i], b = fr[j];
+  const a = fr[i],
+    b = fr[j];
   for (let k = i + 1; k < j; k++) {
-    const c = fr[k], u = (c.t - a.t) / (b.t - a.t);
-    const off = (x: number, y: number, z: number, tol: number) => Math.abs(x + (y - x) * u - z) > tol;
-    for (let n = 0; n < a.root.length; n++) if (off(a.root[n], b.root[n], c.root[n], tolOf[n])) return false;
-    for (let n = 0; n < a.part.length; n++) if (off(a.part[n], b.part[n], c.part[n], tolOf[n])) return false;
+    const c = fr[k],
+      u = (c.t - a.t) / (b.t - a.t);
+    const off = (x: number, y: number, z: number, tol: number) =>
+      Math.abs(x + (y - x) * u - z) > tol;
+    for (let n = 0; n < a.root.length; n++)
+      if (off(a.root[n], b.root[n], c.root[n], tolOf[n])) return false;
+    for (let n = 0; n < a.part.length; n++)
+      if (off(a.part[n], b.part[n], c.part[n], tolOf[n])) return false;
     if (a.d !== null && off(a.d, b.d!, c.d!, TOL.d)) return false;
     if (a.op !== null && off(a.op, b.op!, c.op!, TOL.op)) return false;
   }
@@ -219,9 +290,13 @@ const fnList = (v: number[], [ox, oy]: [number, number], m: Mask) => {
   if (!m.r && !m.t && !m.s) return "";
   const f: string[] = [];
   const pivot = m.r || m.s;
-  if (pivot || m.t) f.push(`translate(${num((pivot ? ox : 0) + v[1])}px,${num((pivot ? oy : 0) + v[2])}px)`);
+  if (pivot || m.t)
+    f.push(
+      `translate(${num((pivot ? ox : 0) + v[1])}px,${num((pivot ? oy : 0) + v[2])}px)`,
+    );
   if (m.r) f.push(`rotate(${num(v[0])}deg)`);
-  if (m.s) f.push(m.sxy ? `scale(${num(v[3])},${num(v[4])})` : `scale(${num(v[3])})`);
+  if (m.s)
+    f.push(m.sxy ? `scale(${num(v[3])},${num(v[4])})` : `scale(${num(v[3])})`);
   if (pivot) f.push(`translate(${num(-ox)}px,${num(-oy)}px)`);
   return f.join(" ");
 };
@@ -230,9 +305,13 @@ const fnList = (v: number[], [ox, oy]: [number, number], m: Mask) => {
  * không qua ma trận), chỉ giữ hàm có thay đổi để file gọn.
  */
 export function transformsOf(plan: Plan, samples: Sample[]) {
-  const mr = maskOf(samples.map((s) => s.root)), mp = maskOf(samples.map((s) => s.part));
+  const mr = maskOf(samples.map((s) => s.root)),
+    mp = maskOf(samples.map((s) => s.part));
   return samples.map((s) =>
-    [s.root.length && plan.rootO ? fnList(s.root, plan.rootO, mr) : "", s.part.length && plan.partO ? fnList(s.part, plan.partO, mp) : ""]
+    [
+      s.root.length && plan.rootO ? fnList(s.root, plan.rootO, mr) : "",
+      s.part.length && plan.partO ? fnList(s.part, plan.partO, mp) : "",
+    ]
       .filter(Boolean)
       .join(" "),
   );

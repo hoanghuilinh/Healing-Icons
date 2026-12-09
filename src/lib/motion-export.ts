@@ -37,6 +37,7 @@ export function animatedSvg(body: string, spec: KeyframeSpec, opts: { id: string
       color2: isColor2(el),
       bbox: () => el.getBBox(),
       opacity: baseOpacity(el),
+      stroked: strokedShapes(el).length > 0,
       dashSelf: () => el.setAttribute("pathLength", "1"),
       dashShapes: () => {
         const shapes = strokedShapes(el);

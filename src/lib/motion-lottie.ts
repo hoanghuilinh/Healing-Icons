@@ -4,7 +4,7 @@
 // co giãn) trùng đúng cách website ghép transform, nên chuyển động giống hệt. Vẽ nét (d) thành Trim Paths.
 // Khung hình lấy từ lõi (samplePlan, simplify): nội suy tuyến tính giữa các khung đã rút gọn.
 import { planFor, samplePlan, simplify, type KeyframeSpec, type Sample } from "./motion-core.ts";
-import { attr, bboxOf, parseSvgBody, type XNode } from "./svg-node.ts";
+import { attr, bboxOf, parseSvgBody, strokedShapes, type XNode } from "./svg-node.ts";
 
 const FR = 60;
 const SCALE = 4; // 18 đơn vị viewBox thành 72 px
@@ -348,6 +348,7 @@ export function lottieOf(body: string, spec: KeyframeSpec, opts: { name: string;
       part: attr(n, "data-part"),
       color2: attr(n, "data-color") === "color-2" || n.children.some((c) => attr(c, "data-color") === "color-2"),
       bbox: () => bboxOf(n),
+      stroked: strokedShapes(n).length > 0,
     });
     const samples = plan ? simplify(samplePlan(plan, spec.dur)) : [];
     const lag = plan?.lag ?? 0;

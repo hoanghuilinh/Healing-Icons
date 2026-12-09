@@ -19,6 +19,7 @@ import { SegmentedControl } from "@/components/SegmentedControl";
 import { playIcon } from "@/lib/motion-play";
 import { animatedSvg, exportSpecFor, type Trigger } from "@/lib/motion-export";
 import { lottieOf } from "@/lib/motion-lottie";
+import { LottiePreview } from "@/components/LottiePreview";
 
 type CodeTab = "svg" | "react" | "data-uri" | "animated";
 const TABS: { id: CodeTab; label: string }[] = [
@@ -76,6 +77,12 @@ export function IconDetail({
       live = false;
     };
   }, [tab, body, icon.n, icon.c, activeStyle, colorValue, trigger]);
+  // Lottie: previewColor là màu chữ đang hiển thị (khi người dùng để màu mặc định), null là màu đã chọn cho file.
+  const makeLottie = async (previewColor: string | null) => {
+      const spec = await exportSpecFor(icon.n, icon.c, activeStyle);
+      const name = `${icon.n}${activeStyle === "outline" ? "" : `-${activeStyle}`}`;
+      return lottieOf(body ?? "", spec, { name, color: (previewColor && !colorValue ? previewColor : colorValue) ?? PNG_DEFAULT_COLOR, loop: trigger === "loop" });
+  };
   const code = !body
     ? ""
     : tab === "svg"
@@ -271,23 +278,18 @@ export function IconDetail({
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <SegmentedControl value={trigger} onValue={setTrigger} items={TRIGGERS} ariaLabel="Play animation" />
-                      <Button
-                        variant="outline"
+                      <LottiePreview
                         disabled={!body}
-                        onClick={async () => {
-                          if (!body) return;
-                          const spec = await exportSpecFor(icon.n, icon.c, activeStyle);
-                          const json = lottieOf(body, spec, { name: fileBase, color: colorValue ?? PNG_DEFAULT_COLOR, loop: trigger === "loop" });
+                        make={makeLottie}
+                        fileBase={fileBase}
+                        onDownload={(json) => {
                           downloadBlob(new Blob([JSON.stringify(json)], { type: "application/json" }), `${fileBase}.json`);
                           track("download_lottie", { icon: icon.n, style: activeStyle });
                         }}
-                      >
-                        <UiIcon name="download" data-icon="inline-start" />
-                        Lottie
-                      </Button>
+                      />
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {trigger === "hover" ? "Plays on hover when the SVG is inline in HTML." : "Works in <img>, CSS backgrounds and inline HTML. No JavaScript needed."} Lottie JSON for apps and After Effects uses the selected color.
+                      {trigger === "hover" ? "Plays on hover when the SVG is inline in HTML." : "Works in <img>, CSS backgrounds and inline HTML. No JavaScript needed."} Lottie: preview, then download JSON for apps and After Effects (selected color).
                     </p>
                   </div>
                 )}

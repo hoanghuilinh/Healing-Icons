@@ -14,8 +14,9 @@ export function animationCss(els: ExportEl[], spec: KeyframeSpec, cls: string, t
   const dur = spec.dur;
   const cycle = trigger === "loop" ? dur + PAUSE : dur;
   const pct = (t: number) => `${+((t / cycle) * 100).toFixed(2)}%`;
+  // Không giữ khung cuối (giống web): track nào cũng kết thúc ở dáng nghỉ hoặc quay trọn vòng đối xứng.
   const run = (name: string) =>
-    trigger === "loop" ? `${name} ${cycle}ms linear infinite backwards` : `${name} ${dur}ms linear ${trigger === "once" ? "both" : "backwards"}`;
+    trigger === "loop" ? `${name} ${cycle}ms linear infinite backwards` : `${name} ${dur}ms linear backwards`;
   const hov = trigger === "hover" ? ":hover" : "";
   const child = (k: number) => `.${cls}${hov}>:nth-child(${k + 1})`;
   const body = (rules: string[]) => (trigger === "loop" ? [...rules, `100%${rules[rules.length - 1].replace(/^[^{]+/, "")}`] : rules).join("");
