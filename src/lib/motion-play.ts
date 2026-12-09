@@ -1,7 +1,9 @@
 // Chạy preset chuyển động một lần trên <svg> của icon (Đợt 2, công tắc Animation ở lưới).
 // CSS: motion/presets.css. Máy bật "giảm chuyển động" thì CSS tự tắt animation.
 
-import type { PresetChoice } from "./motion-presets";
+import { presetFor, type PresetChoice } from "./motion-presets";
+import { keyframesFor, loadKeyframes, playKeyframes } from "./motion-keyframes";
+import type { IconStyle } from "./motion-types";
 
 const SHAPES = "path,line,polyline,polygon,rect,circle,ellipse";
 const timers = new WeakMap<SVGSVGElement, number>();
@@ -26,4 +28,12 @@ export function playMotion(svg: SVGSVGElement, choice: PresetChoice) {
   const total = ms(cs.getPropertyValue("--hi-motion-duration")) + ms(cs.getPropertyValue("--hi-motion-lag")) + 100;
   window.clearTimeout(timers.get(svg));
   timers.set(svg, window.setTimeout(() => svg.classList.remove("is-playing"), total));
+}
+
+/** Chạy chuyển động của một icon: keyframe riêng nếu có (tải dữ liệu khi cần), không thì preset. */
+export async function playIcon(svg: SVGSVGElement, name: string, category: string, style: IconStyle) {
+  await loadKeyframes().catch(() => null);
+  const spec = keyframesFor(name);
+  if (spec) playKeyframes(svg, spec);
+  else playMotion(svg, presetFor(name, category, style));
 }
