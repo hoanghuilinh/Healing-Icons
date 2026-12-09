@@ -68,6 +68,19 @@ export function IconDetail({
   const svg = body ? buildSvg(body, { size: EXPORT_SIZE, color: colorValue }) : "";
   const [trigger, setTrigger] = useState<Trigger>("loop");
   const [framework, setFramework] = useStoredState<Framework>("hi:framework", "react", (v): v is Framework => FRAMEWORKS.some((f) => f.value === v));
+  // Link thẳng tới một tab code: ?tab=npm (thêm &framework=vue tuỳ chọn), ví dụ từ Docs. Đọc một lần khi mở.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const want = TABS.find((t) => t.id === q.get("tab"))?.id;
+    if (!want) return;
+    const fw = FRAMEWORKS.find((f) => f.value === q.get("framework"))?.value;
+    if (fw) setFramework(fw);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTab(want);
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ block: "center" }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [animated, setAnimated] = useState("");
   // Animated SVG cần DOM (đo bộ phận) và dữ liệu keyframe: tính khi mở tab.
   useEffect(() => {
@@ -267,7 +280,7 @@ export function IconDetail({
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div ref={tabsRef} className="space-y-2">
           <Tabs value={tab} onValueChange={(v) => setTab(v as CodeTab)} className="gap-2">
             <TabsList>
               {TABS.map((t) => (

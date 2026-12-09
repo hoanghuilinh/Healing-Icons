@@ -10,7 +10,7 @@ export type DocsLang = "en" | "vi";
 
 const C = ({ children }: { children: React.ReactNode }) => <code className="font-mono text-sm text-foreground">{children}</code>;
 
-const Code = ({ children }: { children: string }) => <CodeCopy code={children} />;
+const Code = ({ children, vi }: { children: string; vi?: boolean }) => <CodeCopy code={children} lang={vi ? "vi" : "en"} />;
 
 const total = TOTAL_ICONS.toLocaleString("en-US");
 const SPRITE = `<!-- once, right after <body> -->\n<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n  <symbol id="hi-star" viewBox="0 0 18 18">...</symbol>\n  <symbol id="hi-heart" viewBox="0 0 18 18">...</symbol>\n</svg>\n\n<!-- anywhere -->\n<svg width="24" height="24" class="icon"><use href="#hi-star" /></svg>`;
@@ -200,6 +200,13 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
             <Code>{PKG_REACT}</Code>
             <Code>{PKG_VUE}</Code>
             <Code>{PKG_SVELTE}</Code>
+            <p>
+              Every icon page has an <C>npm</C> tab with the import line for that icon and style, for example{" "}
+              <Link href="/icons/bell/?tab=npm" className="text-foreground underline underline-offset-4">
+                bell
+              </Link>
+              .
+            </p>
             <PropsTable lang="en" />
             <p>Every icon has the same motion as on this site. Try the 4 modes:</p>
             <PackagesDemo icons={DEMO} lang="en" />
@@ -298,7 +305,7 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               Icon dùng <C>currentColor</C> nên theo màu chữ của phần tử cha. Ở kiểu Duo, lớp thứ hai đọc biến <C>--hi-c2</C>, không có
               thì dùng màu chính.
             </p>
-            <Code>{CSS}</Code>
+            <Code vi>{CSS}</Code>
           </>
         ),
       },
@@ -311,7 +318,7 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               Tab React trong hộp thoại icon cho sẵn một component. Dán vào dự án rồi truyền bất kỳ thuộc tính SVG nào, ví dụ class
               hoặc aria-label.
             </p>
-            <Code>{REACT}</Code>
+            <Code vi>{REACT}</Code>
           </>
         ),
       },
@@ -325,14 +332,21 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               còn lại không vào bundle.
             </p>
             <NpmBadges />
-            <Code>{INSTALL}</Code>
+            <Code vi>{INSTALL}</Code>
             <p>
               Outline là mặc định. Style khác có đường dẫn riêng: <C>/outline-duo</C>, <C>/fill</C>, <C>/fill-duo</C>. Tên
               component là tên icon dạng PascalCase thêm <C>Icon</C>.
             </p>
-            <Code>{PKG_REACT}</Code>
-            <Code>{PKG_VUE}</Code>
-            <Code>{PKG_SVELTE}</Code>
+            <Code vi>{PKG_REACT}</Code>
+            <Code vi>{PKG_VUE}</Code>
+            <Code vi>{PKG_SVELTE}</Code>
+            <p>
+              Trang của mỗi icon có tab <C>npm</C> với dòng import đúng icon và style đó, ví dụ{" "}
+              <Link href="/icons/bell/?tab=npm" className="text-foreground underline underline-offset-4">
+                bell
+              </Link>
+              .
+            </p>
             <PropsTable lang="vi" />
             <p>Mọi icon chuyển động giống hệt trên website. Thử 4 kiểu:</p>
             <PackagesDemo icons={DEMO} lang="vi" />
@@ -349,7 +363,7 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               Ở trang icon, bấm Select, chọn các icon cần dùng rồi bấm Copy sprite. Bạn nhận một file SVG, mỗi icon là một <C>&lt;symbol&gt;</C>.
               Dán một lần ở đầu trang, rồi dùng lại icon bất kỳ theo id: tên icon thêm tiền tố <C>hi-</C>.
             </p>
-            <Code>{SPRITE}</Code>
+            <Code vi>{SPRITE}</Code>
             <p>
               Icon trong sprite vẫn dùng <C>currentColor</C> và <C>--hi-c2</C> nên cách đổi màu ở trên vẫn đúng. Muốn đổi màu bằng CSS
               thì chọn màu Black trước khi copy.
