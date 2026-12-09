@@ -22,6 +22,7 @@ Next.js 16.5.1 (App Router, Turbopack, `output: "export"`), React 19.3.1, TypeSc
 - `npm run icons:import -- <thư mục hoặc .zip>`: nhập bộ icon mới (mirror: nguồn mới là duy nhất). Mặc định chạy thử, ghi `reports/import-report.md` + `reports/import-preview.html`; Linh duyệt xong mới chạy lại với `--apply`.
 - `npm run motion:check`: sau `npm run icons`, kiểm tra nhãn bộ phận (`data-part`) của icon có file `motion/` có nằm cùng chỗ ở mọi style không. Chạy mỗi khi sửa `motion/` hoặc import icon mới.
 - `npm run motion:verify`: sau `npm run build`, so web với Animated SVG và Lottie với Animated SVG (Playwright, khoảng 3,5 phút); phải in "đạt". Chạy mỗi khi sửa `src/lib/motion-*.ts`, `svg-node.ts`, keyframe hoặc preset.
+- `npm run react:build`: sau `npm run icons`, sinh gói `@healing-icons/react` vào `packages/react/dist/` (không commit). Phát hành: sửa version ở `packages/react/package.json` qua PR, rồi chạy workflow Release (GitHub Actions, npm Trusted Publishing).
 - `npm run dev`, `npm run build` (ra thư mục `out/`), `npm run lint`, `npm run typecheck`.
 - Xem bản build: `cd out && python3 -m http.server 3100`.
 

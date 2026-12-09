@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Gói npm sinh lúc build
+    "packages/*/dist/**",
+    "packages/*/.build/**",
   ]),
 ]);
 

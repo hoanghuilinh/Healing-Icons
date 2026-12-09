@@ -1,0 +1,36 @@
+# Kiểm tra chuyển động (npm run motion:verify) cho mọi PR có sửa phần chuyển động hoặc icon:
+# web so với Animated SVG và Lottie so với Animated SVG trên bản build. Lỗi thì PR có dấu đỏ.
+name: Motion verify
+
+on:
+  pull_request:
+    paths:
+      - "src/lib/motion-*.ts"
+      - "src/lib/svg-node.ts"
+      - "src/lib/icon-component.ts"
+      - "src/components/IconDetail.tsx"
+      - "motion/**"
+      - "icons/**"
+      - "scripts/icons-build.ts"
+      - "scripts/motion-verify.ts"
+      - ".github/workflows/motion-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Playwright cài toàn cục (không nằm trong package.json để Vercel không phải tải)
+      - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
+      - run: npm run build
+      - run: NODE_PATH=$(npm root -g) npm run motion:verify

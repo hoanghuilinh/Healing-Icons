@@ -1,0 +1,56 @@
+# @healing-icons/react
+
+3,500+ icons in 4 styles as React components, with built-in spring animations. Tree-shakable, typed, MIT.
+
+[Browse all icons](https://healing-icons.vercel.app)
+
+## Install
+
+```bash
+npm install @healing-icons/react
+```
+
+## Usage
+
+```jsx
+import { HeartIcon } from "@healing-icons/react"; // outline (default)
+import { HeartIcon as HeartFill } from "@healing-icons/react/fill";
+
+<HeartIcon />                          // 24px, follows the text color
+<HeartIcon size={32} color="tomato" />
+<HeartFill title="Favorite" />         // accessible label (otherwise aria-hidden)
+<HeartIcon animate="hover" />          // plays its animation on hover
+```
+
+Styles: `@healing-icons/react/outline`, `/outline-duo`, `/fill`, `/fill-duo` (`/glyph-duo` still works: it is the old name of `/fill-duo`).
+
+Every icon is exported as `<PascalName>Icon` (`arrow-left` becomes `ArrowLeftIcon`; names starting with a digit become
+`Icon<Name>`). Each icon is its own module, so bundlers only include the icons you import. One icon can also be imported
+by path: `import TrashIcon from "@healing-icons/react/outline/trash"`.
+
+## Props
+
+All SVG props, plus:
+
+| Prop | Default | |
+| --- | --- | --- |
+| `size` | `24` | Width and height (number or CSS length) |
+| `color` | `currentColor` | Icon color |
+| `secondaryColor` | `color` | Color of the secondary layer of duo icons |
+| `strokeWidth` | icon's own | Stroke width of stroked icons, in viewBox units (18-unit grid) |
+| `title` | | Accessible label; without it the icon is `aria-hidden` |
+| `animate` | `"none"` | `"hover"`, `"click"`, `"mount"` (once when shown) or `"loop"` (rests 1.2 s between runs) |
+
+## Animation
+
+Each icon carries its own motion, the same as on the website: hand-made keyframes for popular icons, a preset by
+category for the rest. Springs are computed ahead of time and played with the Web Animations API, so there is no
+animation library to install. Retriggering mid-run blends smoothly into the new run. Users who turn on reduced motion
+see a still icon.
+
+Use animation sparingly: an empty state, a success message, a feature card. Keep toolbars, menus and buttons on static
+icons.
+
+## Other formats
+
+Plain SVG, animated SVG (CSS only) and Lottie JSON for every icon: see https://healing-icons.vercel.app/skill/

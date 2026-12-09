@@ -1,0 +1,34 @@
+# Phát hành @healing-icons/react lên npm, theo version trong packages/react/package.json.
+# Chạy tay: GitHub > Actions > Release > Run workflow. Đổi version: sửa packages/react/package.json qua PR trước.
+# Đăng nhập npm: Trusted Publishing (OIDC), không cần token. Trên npmjs.com > @healing-icons/react > Settings >
+# Trusted Publisher phải là GitHub Actions, hoanghuilinh / Healing-Icons, workflow "release.yml" (đã cài từ bản 0.x).
+# Version đã có trên npm thì bỏ qua, nên chạy lại an toàn.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run react:build
+      - name: Publish @healing-icons/react
+        working-directory: packages/react
+        run: |
+          V=$(node -p "require('./package.json').version")
+          if npm view "@healing-icons/react@$V" version > /dev/null 2>&1; then echo "skip: @healing-icons/react@$V is already on npm"
+          else npm publish --access public --provenance --ignore-scripts; fi
