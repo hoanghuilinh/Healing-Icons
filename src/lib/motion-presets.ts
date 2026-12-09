@@ -4,7 +4,7 @@
 
 import type { IconStyle, MotionPreset } from "./motion-types";
 import type { KeyframeSpec, Track } from "./motion-core";
-import SPRINGS from "../../motion/springs.json";
+import SPRINGS from "../../motion/springs.json" with { type: "json" };
 
 export type SharedPreset = Exclude<MotionPreset, "custom">;
 

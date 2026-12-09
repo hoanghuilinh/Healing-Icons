@@ -4,7 +4,7 @@
 // Mỗi phần tử con của <svg> nhận một animation đã gộp gốc (root) rồi bộ phận (part); preset draw vẽ lại từng nét.
 // Chạy lại khi đang chạy dở: không nhảy về đầu, mà nối mượt từ dáng hiện tại vào lượt mới (BLEND ms).
 import dataFiles from "@/generated/data-files.json";
-import { planFor, samplePlan, simplify, transformOf, num, type KeyframeSpec, type Plan, type Sample } from "./motion-core";
+import { planFor, samplePlan, simplify, transformsOf, num, type KeyframeSpec, type Plan, type Sample } from "./motion-core";
 
 export type { Track, PartSpec, KeyframeSpec } from "./motion-core";
 
@@ -39,8 +39,9 @@ function jobsFor(el: SVGGraphicsElement, spec: KeyframeSpec): Job[] {
   const off = (t: number) => Math.min(1, t / spec.dur);
   const jobs: Job[] = [];
   if (plan.rootTf || plan.part || plan.op) {
-    const frames = keep.map((s) => {
-      const f: Keyframe = { offset: off(s.t), transform: transformOf(plan, s) || "none" };
+    const tfs = transformsOf(plan, keep);
+    const frames = keep.map((s, i) => {
+      const f: Keyframe = { offset: off(s.t), transform: tfs[i] || "none" };
       if (plan.dSelf) f.strokeDashoffset = num(s.d ?? 0);
       if (plan.op) f.opacity = num(s.op ?? 1);
       return f;
