@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 const NAV = [
   { href: "/icons/", label: "Icons" },
   { href: "/docs/", label: "Docs" },
+  { href: "/skill/", label: "AI skill" },
 ];
 
 export function SiteHeader() {
@@ -16,10 +17,11 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-background/85 backdrop-blur supports-backdrop-filter:bg-background/70">
       <div className={cn(CONTAINER, "flex h-14 items-center gap-2")}>
-        <Link href="/" className="mr-4 flex items-center gap-2 rounded-lg font-semibold tracking-tight">
+        <Link href="/" className="mr-2 flex items-center gap-2 rounded-lg font-semibold tracking-tight whitespace-nowrap sm:mr-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.png" alt="" width={24} height={24} className="size-6" />
-          <span>Healing Icons</span>
+          {/* Màn hẹp chỉ hiện logo để menu đủ chỗ trên một hàng */}
+          <span className="max-sm:sr-only">Healing Icons</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           {NAV.map((item) => {
@@ -30,7 +32,7 @@ export function SiteHeader() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground",
+                  "rounded-lg px-2.5 py-1.5 whitespace-nowrap text-muted-foreground sm:px-3 transition-colors hover:text-foreground",
                   active && "bg-muted text-foreground",
                 )}
               >
