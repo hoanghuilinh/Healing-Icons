@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     // Gói npm sinh lúc build
     "packages/*/dist/**",
     "packages/*/.build/**",
+    "packages/*/src/**",
   ]),
 ]);
 

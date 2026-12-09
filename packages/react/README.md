@@ -41,6 +41,10 @@ All SVG props, plus:
 | `title` | | Accessible label; without it the icon is `aria-hidden` |
 | `animate` | `"none"` | `"hover"`, `"click"`, `"mount"` (once when shown) or `"loop"` (rests 1.2 s between runs) |
 
+## Upgrading from 0.x
+
+1.0 keeps `size`, `color`, `secondaryColor`, `strokeWidth` and `title`. `absoluteStrokeWidth`, `HealingIconsProvider`, `DynamicIcon` and `animations.css` are gone: use `animate` for motion.
+
 ## Animation
 
 Each icon carries its own motion, the same as on the website: hand-made keyframes for popular icons, a preset by

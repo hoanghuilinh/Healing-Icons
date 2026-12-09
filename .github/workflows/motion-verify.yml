@@ -13,6 +13,8 @@ on:
       - "icons/**"
       - "scripts/icons-build.ts"
       - "scripts/motion-verify.ts"
+      - "scripts/packages-build.ts"
+      - "packages/*/src/**"
       - ".github/workflows/motion-verify.yml"
   workflow_dispatch:
 
