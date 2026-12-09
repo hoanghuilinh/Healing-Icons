@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>20 icon thử chuyển động theo Iconly</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f10);--ink:light-dark(#111418,#e9eef0);--mut:light-dark(#596068,#9aa6ab);--line:light-dark(#e5e7ea,#232c2d);--tile:light-dark(#f3f4f5,#151c1e);--acc:light-dark(#059669,#34d399);--icon:var(--ink)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}.lead{color:var(--mut);margin:0 0 24px;max-width:760px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:24px}
+.grp{display:flex;align-items:center;gap:8px}.grp>span{font-size:13px;color:var(--mut)}
+.seg{display:inline-flex;background:var(--tile);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:var(--mut);font:inherit;font-size:13px;padding:5px 10px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:16px;margin:0}.src{font-size:13px;color:var(--mut)}.src b{font-weight:500;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{background:var(--tile);border-radius:14px;height:104px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:0;color:var(--icon);font:inherit;padding:6px}
+.tile small{font-size:11px;color:var(--mut)}
+.tile svg{width:var(--sz,48px);height:var(--sz,48px);overflow:visible}
+.rev{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rev button{border:1px solid var(--line);background:none;color:var(--mut);font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer}
+.rev button[aria-pressed=true][data-v=ok]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.rev button[aria-pressed=true][data-v=fix]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rev input{flex:1;min-width:140px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:4px 8px;font:inherit;font-size:13px}
+.note{font-size:13px;color:var(--mut);margin-top:32px;max-width:760px}
+@media (prefers-reduced-motion:reduce){.mi.play *{animation:none!important}}
+/*CSS*/
+</style>
+</head>
+<body>
+<main>
+<h1>20 icon thử, chuyển động học theo Iconly</h1>
+<p class="lead">Mỗi icon Healing được viết lại keyframe theo số đo animation Iconly khớp hình nhất (phần nào động, kiểu, thời điểm, biên độ, easing). Rê chuột hoặc chạm vào ô để chạy. Đánh dấu Ổn hoặc Cần sửa kèm ghi chú, rồi bấm Copy nhận xét gửi Claude.</p>
+<div class="bar">
+  <div class="grp"><span>Kích hoạt</span><div class="seg" id="trig"><button data-v="hover" aria-pressed="true">Hover</button><button data-v="click" aria-pressed="false">Bấm</button><button data-v="loop" aria-pressed="false">Lặp</button></div></div>
+  <div class="grp"><span>Tốc độ</span><div class="seg" id="speed"><button data-v="0.5" aria-pressed="false">0.5x</button><button data-v="1" aria-pressed="true">1x</button><button data-v="1.5" aria-pressed="false">1.5x</button></div></div>
+  <div class="grp"><span>Cỡ</span><div class="seg" id="size"><button data-v="32" aria-pressed="false">32</button><button data-v="48" aria-pressed="true">48</button><button data-v="64" aria-pressed="false">64</button></div></div>
+  <div class="grp"><span>Màu</span><div class="seg" id="color"><button data-v="ink" aria-pressed="true">Đen</button><button data-v="acc" aria-pressed="false">Emerald</button></div></div>
+  <div class="grp"><span>Nền</span><div class="seg" id="theme"><button data-v="light" aria-pressed="false">Sáng</button><button data-v="dark" aria-pressed="false">Tối</button></div></div>
+  <button class="btn" id="all">Chạy tất cả</button>
+  <button class="btn pri" id="copy">Copy nhận xét</button>
+</div>
+<div class="grid" id="grid"></div>
+<p class="note">Keyframe tự viết lại từ số đo, không chép file Iconly. Thời lượng ghi trên mỗi thẻ là ở tốc độ 1x. Style Fill gộp vài phần thành một khối nên có icon chỉ chuyển động cả khối. Máy bật giảm chuyển động sẽ không chạy animation.</p>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const ST = { outline: "Outline", "outline-duo": "Outline Duo", fill: "Fill", "fill-duo": "Fill Duo" };
+const KEY = "hl-motion20-review";
+const R = JSON.parse(localStorage.getItem(KEY) || "{}");
+let trig = "hover", speed = 1, loops = [];
+const grid = document.getElementById("grid");
+grid.innerHTML = Object.entries(D).map(([n, d]) => `
+<section class="card">
+  <div><h2>${n}</h2><div class="src">Học theo: <b>${d.src}</b> · ${d.tier} · ${d.dur} ms</div></div>
+  <div class="tiles">${Object.entries(d.b).map(([s, b]) => `<button class="tile" data-n="${n}" aria-label="Chạy ${n} ${ST[s]}"><svg viewBox="0 0 18 18" class="mi" data-icon="${n}" aria-hidden="true"><g data-root>${b}</g></svg><small>${ST[s]}</small></button>`).join("")}</div>
+  <div class="rev" data-n="${n}"><button data-v="ok" aria-pressed="${R[n]?.v === "ok"}">Ổn</button><button data-v="fix" aria-pressed="${R[n]?.v === "fix"}">Cần sửa</button><input placeholder="Ghi chú" value="${(R[n]?.t || "").replace(/"/g, "&quot;")}" aria-label="Ghi chú ${n}"></div>
+</section>`).join("");
+for (const [n, d] of Object.entries(D)) for (const p of d.dash) document.querySelectorAll(`.mi[data-icon="${n}"] [data-part="${p}"]`).forEach((el) => { el.setAttribute("pathLength", "1"); el.style.strokeDasharray = "1 1"; });
+const play = (svg) => { svg.classList.remove("play"); void svg.getBoundingClientRect(); svg.classList.add("play"); clearTimeout(svg._t); if (trig !== "loop") svg._t = setTimeout(() => svg.classList.remove("play"), D[svg.dataset.icon].dur / speed + 200); };
+grid.addEventListener("pointerover", (e) => { const t = e.target.closest(".tile"); if (trig === "hover" && t && !t.contains(e.relatedTarget)) play(t.querySelector("svg")); });
+grid.addEventListener("click", (e) => { const t = e.target.closest(".tile"); if (t) play(t.querySelector("svg")); });
+function setLoop(on) { loops.forEach(clearInterval); loops = []; if (!on) return; document.querySelectorAll(".mi").forEach((s) => { const f = () => play(s); f(); loops.push(setInterval(f, D[s.dataset.icon].dur / speed + 700)); }); }
+function seg(id, fn) { const el = document.getElementById(id); el.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v); }); }
+seg("trig", (v) => { trig = v; setLoop(v === "loop"); });
+seg("speed", (v) => { speed = +v; document.documentElement.style.setProperty("--speed", v); if (trig === "loop") setLoop(true); });
+seg("size", (v) => document.documentElement.style.setProperty("--sz", v + "px"));
+seg("color", (v) => document.documentElement.style.setProperty("--icon", `var(--${v})`));
+seg("theme", (v) => (document.documentElement.dataset.theme = v));
+document.getElementById("all").onclick = () => document.querySelectorAll(".mi").forEach(play);
+grid.addEventListener("click", (e) => { const b = e.target.closest(".rev button"); if (!b) return; const n = b.parentElement.dataset.n; R[n] = { ...R[n], v: R[n]?.v === b.dataset.v ? "" : b.dataset.v }; b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", R[n].v === x.dataset.v)); localStorage.setItem(KEY, JSON.stringify(R)); });
+grid.addEventListener("input", (e) => { const i = e.target.closest(".rev input"); if (!i) return; const n = i.parentElement.dataset.n; R[n] = { ...R[n], t: i.value }; localStorage.setItem(KEY, JSON.stringify(R)); });
+document.getElementById("copy").onclick = async () => { const lines = Object.keys(D).map((n) => `${n}: ${R[n]?.v === "ok" ? "Ổn" : R[n]?.v === "fix" ? "Cần sửa" : "Chưa xem"}${R[n]?.t ? " (" + R[n].t + ")" : ""}`); await navigator.clipboard.writeText(lines.join("\n")); const b = document.getElementById("copy"); b.textContent = "Đã copy"; setTimeout(() => (b.textContent = "Copy nhận xét"), 1500); };
+</script>
+</body>
+</html>

@@ -8,9 +8,9 @@
   ],
   "partMap": {
     "outline": [
+      "dot",
       "map",
-      "pin",
-      "dot"
+      "pin"
     ],
     "outline-duo": [
       "tint",
