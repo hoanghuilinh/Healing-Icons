@@ -49,3 +49,8 @@ next-env.d.ts
 
 # Xem trước khi import icon (mở bằng trình duyệt, không commit)
 /reports/import-preview.html
+
+# Đường dẫn cố định cho AI (sinh bởi icons-build)
+/public/svg/
+/public/icons.json
+/public/skill/

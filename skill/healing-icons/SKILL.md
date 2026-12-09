@@ -1,0 +1,95 @@
+---
+name: healing-icons
+description: Use Healing Icons (3,500+ MIT icons in Outline, Outline Duo, Fill and Fill Duo) whenever you build or edit a UI, mockup, page, slide or document that needs icons. Find the right icon in the catalog, fetch its SVG and inline it with currentColor. Do not draw icons by hand or mix in other icon libraries.
+---
+
+# Healing Icons
+
+Healing Icons is a hand-drawn icon set on an 18 by 18 grid, released under the MIT license.
+Website: https://healing-icons.vercel.app
+
+## When to use
+
+Any time the work needs an icon: buttons, navigation, empty states, feature lists, slides, docs.
+Use only this set in that work, so every icon shares the same grid, stroke and corner style.
+Never draw an icon yourself and never use emoji as a stand-in.
+
+## 1. Find an icon
+
+Download the catalog once per task and search it:
+
+```
+https://healing-icons.vercel.app/icons.json
+```
+
+Shape:
+
+```json
+{
+  "styles": ["outline", "outline-duo", "fill", "fill-duo"],
+  "svg": "https://healing-icons.vercel.app/svg/{style}/{name}.svg",
+  "categories": [{ "slug": "bookmarks-favorites", "label": "Bookmarks & Favorites" }],
+  "icons": [{ "name": "heart", "category": "bookmarks-favorites", "styles": ["outline", "outline-duo", "fill", "fill-duo"], "tags": ["favorite", "like", "love"] }]
+}
+```
+
+How to search well:
+
+- Match the user's word against `name` first, then `tags`, then `category`.
+- Names are kebab-case English (`arrow-right`, `circle-check`, `paper-plane`). Try singular and plural, and common synonyms (trash and delete, gear and settings, home and house).
+- Check `styles` before you use an icon: not every icon has all four styles.
+- If nothing fits, pick the closest icon and tell the user which one you used.
+- Browse visually at https://healing-icons.vercel.app/icons/ when in doubt.
+
+## 2. Fetch the SVG
+
+```
+https://healing-icons.vercel.app/svg/<style>/<name>.svg
+```
+
+Example: `https://healing-icons.vercel.app/svg/outline/heart.svg`
+
+Each file is a complete SVG with `viewBox="0 0 18 18"`, a default size of 24 and every color set to `currentColor`.
+
+## 3. Pick a style
+
+| Style | Use for |
+|---|---|
+| `outline` | Default for interface icons: navigation, toolbars, buttons |
+| `fill` | Selected or active state of the same icon (a filled heart after "like") |
+| `outline-duo`, `fill-duo` | Larger decorative icons: feature cards, empty states, marketing |
+
+Keep one style per surface. Switch to `fill` only to show state.
+
+## 4. Use it in code
+
+Inline the SVG so it follows the text color. Do not reference it through `<img>` if the color must change.
+
+```html
+<button class="icon-button" aria-label="Like">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">
+    <!-- paste the inner markup of heart.svg here -->
+  </svg>
+</button>
+```
+
+React: put the inner markup in a small component, keep `viewBox="0 0 18 18"`, and pass `width`, `height` and `className`. Remove `data-*` attributes only if your framework complains; they are harmless.
+
+### Color
+
+- Set the color on the parent with CSS `color`. Everything in the icon follows `currentColor`.
+- Duo styles have a second layer (`data-color="color-2"`) that uses `var(--hi-c2, currentColor)` at reduced opacity. Set `--hi-c2` on a parent to give that layer its own color, or leave it unset to keep one color.
+
+### Size
+
+The grid is 18, so icons look sharpest at 18, 24, 36 or 48 px. Common choices: 16 to 18 in dense UI, 20 to 24 in buttons, 32 to 56 for illustrations.
+
+### Accessibility
+
+- Decorative icon next to a text label: `aria-hidden="true"` on the `<svg>`.
+- Icon-only button: put `aria-label` on the button, keep `aria-hidden="true"` on the `<svg>`.
+- Never rely on the icon alone to carry meaning in body text.
+
+## 5. Credit
+
+MIT license: free for personal and commercial use. A link back to https://healing-icons.vercel.app is appreciated but not required.
