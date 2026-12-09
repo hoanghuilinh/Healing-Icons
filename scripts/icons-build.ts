@@ -185,7 +185,12 @@ const kfDir = path.join(ROOT, "motion/keyframes");
 const readKf = (f: string) => (existsSync(path.join(kfDir, f)) ? JSON.parse(readFileSync(path.join(kfDir, f), "utf8")) : {});
 const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json") };
 for (const n of Object.keys(keyframes)) if (!icons.has(n)) delete keyframes[n];
-const kfJson = JSON.stringify(keyframes);
+// Easing lò xo viết "spring:<tên>" trong nguồn, đổi thành "s<bounce>" theo motion/springs.json.
+const springs: Record<string, number> = JSON.parse(readFileSync(path.join(ROOT, "motion/springs.json"), "utf8"));
+const kfJson = JSON.stringify(keyframes).replace(/"spring:([a-z-]+)"/g, (_, n: string) => {
+  if (!(n in springs)) throw new Error(`motion/keyframes: không có lò xo "${n}" trong motion/springs.json`);
+  return `"s${springs[n]}"`;
+});
 const motionFile = `/data/motion.${hash(kfJson)}.json`;
 writeFileSync(path.join(ROOT, "public", motionFile), kfJson);
 

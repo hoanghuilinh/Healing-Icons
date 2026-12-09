@@ -46,9 +46,16 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 - Animated SVG (tab Animated, 09/12/2026): `animatedSvg` ở `src/lib/motion-export.ts` xuất SVG có `<style>` với CSS `@keyframes` nhúng bên trong, không cần JavaScript, chạy được trong `<img>`, nền CSS và HTML. Ba kiểu: Loop (lặp, nghỉ 1,2 giây), Once (một lượt khi tải), Hover (chỉ khi SVG nhúng trực tiếp). Dùng cùng dữ liệu với web: keyframe riêng, hoặc preset đổi sang track (`presetSpec`). Mỗi phần tử con lấy mẫu 60 khung/giây cộng đúng các mốc keyframe, rồi bỏ khung nằm trên đường thẳng (sai số dưới 0,01 đơn vị, 0,3 độ). Kiểm tra 13 icon x 4 style so với bản chạy trên web: lệch tối đa 0,16 đơn vị viewBox (0,2px ở cỡ 24); file 1,5 đến 17 KB. Tôn trọng `prefers-reduced-motion`.
 - Hiệu năng trên điện thoại (đo lại 09/12/2026, 375px, CPU chậm 4 lần): file keyframe 552 KB (63 KB gzip), parse 15 ms, chỉ một lần khi bật Animation; mỗi lần chạy icon khoảng 6,5 ms xử lý (preset CSS 5,2 ms); trang `/motion/` chạy 12 icon cùng lúc giữ 60 FPS, không có long task (khung chậm nhất 33 ms). Kết luận: không cần tối ưu thêm.
 
+## Lò xo (Linh duyệt 09/12/2026)
+- Soạn chuyển động bằng lò xo, tính sẵn khi chạy, không thư viện ngoài (GSAP, Motion không dùng ở web; Motion chỉ cân nhắc cho gói React sau này). Easing của một đoạn track: `"spring:<tên>"`, build đổi thành `"s<bounce>"` theo `motion/springs.json`. Lõi: `springEase` ở `src/lib/motion-core.ts` (tỉ số tắt dần = 1 - bounce, thời gian lắng co vào đúng đoạn, 20% cuối khép dần về đích nên không giật).
+- 4 mức dùng chung: snappy 0,3 (xoay, lật, trượt), bouncy 0,5 (nhảy), wobbly 0,7 (nhún, phồng, nghiêng), shake 0,8 (lắc). Linh chỉnh ở trang https://claude.ai/artifact/3iN5AndX2hk3TPMUT92N81 (Copy cấu hình) rồi sửa `motion/springs.json`.
+- Dùng cho: 6 preset và 1.488 icon tự sinh (`auto.py` bản 2). 20 icon làm tay (`custom.json`) chưa đổi.
+- Chạy lại khi đang chạy dở (rê chuột lại, bấm Play): không nhảy về đầu, nối mượt từ dáng hiện tại vào lượt mới trong 120 ms (`playKeyframes`).
+- Website, bản xuất Animated SVG và trang chỉnh dùng chung lõi `motion-core.ts` (lấy mẫu, rút gọn khung), nên chạy giống nhau (lệch tối đa 0,02 đơn vị viewBox khi kiểm tra 13 icon x 4 style).
+
 ## Preset dùng chung (Linh duyệt 08/12/2026)
 Bản 2 (09/12/2026) theo số đo Iconly (`docs/motion-iconly.md`): easy ease `cubic-bezier(0.33, 0, 0.67, 1)`; bounce bật từ 60% lên 114% rồi nhún tắt dần; pulse phồng 117% rồi dao động tắt dần; wiggle lắc tắt dần 16 độ, 2 nhịp; rotate một vòng dài hơn 1,35 lần; slide 3,4 đơn vị. Dao động tính theo A(1-t)sin(kπt), kết thúc đứng yên hẳn.
-Icon chưa có animation riêng dùng 1 trong 6 preset. CSS: `motion/presets.css`; gán preset: `presetFor()` ở `src/lib/motion-presets.ts`. Thử ở trang https://claude.ai/artifact/Ta1uBotGhQkdngibQs7JA6 (mục Preset theo danh mục).
+Icon chưa có animation riêng dùng 1 trong 6 preset. Bản 3 (09/12/2026, lò xo): preset viết thành track như keyframe riêng (`presetSpec` ở `src/lib/motion-presets.ts`), chạy chung đường với keyframe (`playKeyframes`); `motion/presets.css` đã bỏ. Gán preset: `presetFor()`.
 - Thứ tự ưu tiên: `motion/<tên>.json` (làm riêng) > luật theo tên > preset của danh mục.
 - Luật theo tên: refresh, sync, gear, settings, loader... xoay; bell, alarm, phone lắc; heart, star, like nhún. Mũi tên trượt theo từ chỉ hướng trong tên (up, down, left, back...), mặc định sang phải.
 - Preset tác động lên từng phần tử con trực tiếp của `<svg>`, quanh tâm icon (`transform-box: view-box`); lớp màu phụ Duo trễ `--hi-motion-lag`.

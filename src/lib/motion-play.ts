@@ -1,39 +1,15 @@
-// Chạy preset chuyển động một lần trên <svg> của icon (Đợt 2, công tắc Animation ở lưới).
-// CSS: motion/presets.css. Máy bật "giảm chuyển động" thì CSS tự tắt animation.
-
-import { presetFor, type PresetChoice } from "./motion-presets";
-import { keyframesFor, loadKeyframes, playKeyframes } from "./motion-keyframes";
+// Chạy chuyển động của một icon (lưới, chi tiết icon): keyframe riêng nếu có, không thì preset.
+// Máy bật "giảm chuyển động" thì đứng yên (playKeyframes kiểm tra).
+import { presetFor, presetSpec } from "./motion-presets";
+import { keyframesFor, keyframesReady, loadKeyframes, playKeyframes } from "./motion-keyframes";
 import type { IconStyle } from "./motion-types";
 
-const SHAPES = "path,line,polyline,polygon,rect,circle,ellipse";
-const timers = new WeakMap<SVGSVGElement, number>();
+export const specFor = (name: string, category: string, style: IconStyle) => keyframesFor(name) ?? presetSpec(presetFor(name, category, style));
 
-export function playMotion(svg: SVGSVGElement, choice: PresetChoice) {
-  svg.classList.add("hi-motion");
-  svg.dataset.preset = choice.preset;
-  if (choice.dx !== undefined) {
-    svg.style.setProperty("--hi-dx", `${choice.dx}px`);
-    svg.style.setProperty("--hi-dy", `${choice.dy ?? 0}px`);
-  }
-  if (choice.preset === "draw") {
-    svg.querySelectorAll(SHAPES).forEach((el) => {
-      if (getComputedStyle(el).stroke !== "none") el.setAttribute("pathLength", "1");
-    });
-  }
-  svg.classList.remove("is-playing");
-  void svg.getBoundingClientRect(); // chạy lại từ đầu nếu đang chạy dở
-  svg.classList.add("is-playing");
-  const cs = getComputedStyle(svg);
-  const ms = (v: string) => (v.trim().endsWith("ms") ? parseFloat(v) : parseFloat(v) * 1000) || 0;
-  const total = ms(cs.getPropertyValue("--hi-motion-duration")) + ms(cs.getPropertyValue("--hi-motion-lag")) + 100;
-  window.clearTimeout(timers.get(svg));
-  timers.set(svg, window.setTimeout(() => svg.classList.remove("is-playing"), total));
-}
-
-/** Chạy chuyển động của một icon: keyframe riêng nếu có (tải dữ liệu khi cần), không thì preset. */
-export async function playIcon(svg: SVGSVGElement, name: string, category: string, style: IconStyle) {
-  await loadKeyframes().catch(() => null);
-  const spec = keyframesFor(name);
-  if (spec) playKeyframes(svg, spec);
-  else playMotion(svg, presetFor(name, category, style));
+/** Chạy ngay nếu dữ liệu keyframe đã tải; chưa thì tải rồi chạy. */
+export function playIcon(svg: SVGSVGElement, name: string, category: string, style: IconStyle) {
+  if (keyframesReady()) return void playKeyframes(svg, specFor(name, category, style));
+  void loadKeyframes()
+    .catch(() => null)
+    .then(() => playKeyframes(svg, specFor(name, category, style)));
 }

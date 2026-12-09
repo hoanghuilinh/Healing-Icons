@@ -62,7 +62,7 @@ def classify(lottie):
         if not sp: continue
         t0, t1 = max(0, sp[0]), sp[1]
         if t1 - t0 < 120: continue
-        t1 = max(t1, t0 + 350)  # ngắn hơn thì giật
+        t1 = max(t1, t0 + 500)  # ngắn hơn thì giật; lò xo cần đủ thời gian lắng
         if kind == "s":
             xs = [v[0] / 100 for _, v in kf]; ys = [(v[1] if len(v) > 1 else v[0]) / 100 for _, v in kf]
             if min(xs) < -0.3 and not flip: flip = ("x", t0, t1)
@@ -89,45 +89,44 @@ def classify(lottie):
                 move = (far, t0, t1)
     return flip, spin, wig, move, squash, pop
 
+def sp(name): return "spring:" + name
+
 def k(*pts): return [[round(p[0]), round(p[1], 3), p[2] if len(p) > 2 else E] for p in pts]
 
 def build(feat):
     flip, spin, wig, move, squash, pop = feat
     root, kind = {"o": "vb 9 9"}, None
+    # Bản 2 (09/12/2026): đoạn về đích dùng lò xo ("spring:<tên>", motion/springs.json) thay cho nảy tính tay.
     if flip:
         ax, t0, t1 = flip; m = (t0 + t1) / 2
-        root["sx" if ax == "x" else "sy"] = k((t0, 1, EIO), (m, -1, EIO), (t1, 1)); kind = "flip"
+        root["sx" if ax == "x" else "sy"] = k((t0, 1, EIO), (m, -1, sp("snappy")), (t1, 1)); kind = "flip"
     elif spin:
         end, t0, t1 = spin; d = t1 - t0
         if abs(end) >= 135:
             a = 360 if end > 0 else -360
-            root["r"] = k((t0, 0, EI), (t0 + 0.65 * d, a * 1.04, E), (t1, a)); kind = "spin"
+            root["r"] = k((t0, 0, sp("snappy")), (t1, a)); kind = "spin"
         else:
             a = 25 if end > 0 else -25
-            root["r"] = k((t0, 0), (t0 + 0.45 * d, a, E), (t0 + 0.75 * d, -a * 0.2), (t1, 0)); kind = "tilt"
+            root["r"] = k((t0, 0, EO), (t0 + 0.3 * d, a, sp("wobbly")), (t1, 0)); kind = "tilt"
     elif wig:
-        amp, n, t0, t1 = wig; d = t1 - t0; pts = []
-        steps = max(8, int(d / 40))
-        for i in range(steps + 1):
-            p = i / steps
-            pts.append([round(t0 + p * d), round(amp * (1 - p) ** 1.4 * math.sin(n * math.pi * p), 2), None])
-        root["r"] = pts; kind = "wiggle"
+        amp, n, t0, t1 = wig; d = t1 - t0
+        root["r"] = k((t0, 0, EO), (t0 + min(80, 0.15 * d), amp * 0.9, sp("shake")), (t1, 0)); kind = "wiggle"
     elif move:
         (dx, dy), t0, t1 = move; d = t1 - t0
         L = math.hypot(dx, dy); u = min(3.4, L * 18 / 512 * 0.5)
         ux, uy = dx / L * u, dy / L * u
-        if abs(ux) > 0.2: root["tx"] = k((t0, 0), (t0 + 0.45 * d, ux), (t0 + 0.75 * d, -ux * 0.15), (t1, 0))
-        if abs(uy) > 0.2: root["ty"] = k((t0, 0), (t0 + 0.45 * d, uy), (t0 + 0.75 * d, -uy * 0.15), (t1, 0))
+        if abs(ux) > 0.2: root["tx"] = k((t0, 0, EO), (t0 + 0.35 * d, ux, sp("bouncy")), (t1, 0))
+        if abs(uy) > 0.2: root["ty"] = k((t0, 0, EO), (t0 + 0.35 * d, uy, sp("bouncy")), (t1, 0))
         kind = "move"
     if squash:
         (ax, ay), t0, t1 = squash; d = t1 - t0
         if ay < ax: root["o"] = "vb 9 16.5" if kind in (None, "move") else root["o"]
-        root["sx2"] = k((t0, 1), (t0 + 0.35 * d, ax), (t0 + 0.65 * d, 1 + (1 - ax) * 0.3), (t1, 1))
-        root["sy2"] = k((t0, 1), (t0 + 0.35 * d, ay), (t0 + 0.65 * d, 1 + (1 - ay) * 0.3), (t1, 1))
+        root["sx2"] = k((t0, 1), (t0 + 0.3 * d, ax, sp("wobbly")), (t1, 1))
+        root["sy2"] = k((t0, 1), (t0 + 0.3 * d, ay, sp("wobbly")), (t1, 1))
         kind = kind or "squash"
     elif pop and not kind:
         mx, t0, t1 = pop; d = t1 - t0
-        root["s"] = k((t0, 1), (t0 + 0.4 * d, mx), (t0 + 0.7 * d, 0.97), (t1, 1)); kind = "pop"
+        root["s"] = k((t0, 1, EO), (t0 + 0.3 * d, mx, sp("wobbly")), (t1, 1)); kind = "pop"
     if not kind: return None
     dur = max(p[0] for kk, v in root.items() if kk != "o" for p in v)
     return {"dur": int(dur), "kind": kind, "root": root}

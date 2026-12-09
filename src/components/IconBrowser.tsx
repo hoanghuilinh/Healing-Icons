@@ -12,9 +12,8 @@ import { CATEGORIES, TOTAL_ICONS, categoryLabel, loadChunk, useIconMeta } from "
 import { searchIcons, suggestQueries } from "@/lib/search";
 import { track } from "@vercel/analytics";
 import { useStoredState } from "@/lib/stored-state";
-import { presetFor } from "@/lib/motion-presets";
-import { playMotion } from "@/lib/motion-play";
-import { keyframesFor, loadKeyframes, playKeyframes } from "@/lib/motion-keyframes";
+import { playIcon } from "@/lib/motion-play";
+import { loadKeyframes } from "@/lib/motion-keyframes";
 import { ICON_COLORS, buildSprite, buildSvg, colorValueOf, copyText, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -632,9 +631,7 @@ function IconCell({
     if (!motion || !has) return;
     const svg = e.currentTarget.querySelector<SVGSVGElement>("svg.icon-glyph");
     if (!svg) return;
-    const spec = keyframesFor(icon.n);
-    if (spec) playKeyframes(svg, spec);
-    else playMotion(svg, presetFor(icon.n, icon.c, style));
+    playIcon(svg, icon.n, icon.c, style);
   };
   return (
     // Ô là một khung chứa 2 nút anh em (mở chi tiết, copy nhanh): không lồng nút trong nút.

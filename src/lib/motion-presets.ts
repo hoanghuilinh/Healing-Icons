@@ -1,8 +1,10 @@
 // Gán preset chuyển động dùng chung cho icon chưa có animation riêng (Đợt 2, bản đầu).
 // Thứ tự ưu tiên: motion/<tên>.json (làm riêng) > luật theo tên icon > preset của danh mục.
-// CSS của các preset: motion/presets.css.
+// Chuyển động của preset: presetSpec (track như keyframe riêng, chạy bằng motion-keyframes.ts).
 
 import type { IconStyle, MotionPreset } from "./motion-types";
+import type { KeyframeSpec, Track } from "./motion-core";
+import SPRINGS from "../../motion/springs.json";
 
 export type SharedPreset = Exclude<MotionPreset, "custom">;
 
@@ -70,4 +72,39 @@ export function presetFor(name: string, category: string, style: IconStyle): Pre
   if (preset !== "slide") return { preset };
   const dir = DIRECTIONS.find(([re]) => re.test(name))?.[1] ?? [3.4, 0];
   return { preset, dx: dir[0], dy: dir[1] };
+}
+
+// Easing: easy ease như Iconly, vào chậm, ra chậm; lò xo theo motion/springs.json (Linh chỉnh độ nảy ở đó).
+const E = "0.33,0,0.67,1", EI = "0.33,0,0.83,0.83", EO = "0.17,0,0.67,1";
+const sp = (name: keyof typeof SPRINGS) => `s${SPRINGS[name]}`;
+const at = (pts: [number, number, string | null][]): Track => pts;
+
+/** Preset viết thành track (lò xo, 09/12/2026): nhún, phồng, lắc dừng bằng dao động lò xo thay cho keyframe tính tay. */
+const presetCache = new Map<string, KeyframeSpec>();
+export function presetSpec(c: PresetChoice): KeyframeSpec {
+  const key = `${c.preset}|${c.dx}|${c.dy}`;
+  let s = presetCache.get(key);
+  if (!s) presetCache.set(key, (s = makePreset(c)));
+  return s;
+}
+function makePreset(c: PresetChoice): KeyframeSpec {
+  const o = "vb 9 9";
+  const base = { kind: c.preset, lag2: true };
+  switch (c.preset) {
+    case "bounce":
+      return { ...base, dur: 650, root: { o, s: at([[0, 1, EI], [90, 0.7, sp("wobbly")], [650, 1, null]]) } };
+    case "pulse":
+      return { ...base, dur: 650, root: { o, s: at([[0, 1, EO], [130, 1.18, sp("wobbly")], [650, 1, null]]) } };
+    case "wiggle":
+      return { ...base, dur: 650, root: { o, r: at([[0, 0, EO], [70, 14, sp("shake")], [650, 0, null]]) } };
+    case "rotate":
+      return { ...base, dur: 850, root: { o, r: at([[0, 0, sp("snappy")], [850, 360, null]]) } };
+    case "slide": {
+      const dx = c.dx ?? 3.4, dy = c.dy ?? 0;
+      const go = (v: number) => at([[0, 0, EI], [220, v, null], [226, -v, sp("snappy")], [650, 0, null]]);
+      return { ...base, dur: 650, root: { o, tx: go(dx), ty: go(dy), op: at([[0, 1, EI], [220, 0, null], [226, 0, EO], [420, 1, null]]) } };
+    }
+    case "draw":
+      return { ...base, draw: true, dur: 600, root: { o, d: at([[0, 1, E], [600, 0, null]]) } };
+  }
 }
