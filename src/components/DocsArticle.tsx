@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CONTAINER, TOTAL_ICONS } from "@/lib/site";
+import { getIcon } from "@/lib/icons.server";
+import { PackagesDemo, type DemoIcon } from "@/components/PackagesDemo";
 
 // Nội dung trang Docs, hai ngôn ngữ (/docs/ tiếng Anh, /docs/vi/ tiếng Việt). Sửa nội dung thì sửa cả hai.
 export type DocsLang = "en" | "vi";
@@ -19,6 +21,69 @@ const total = TOTAL_ICONS.toLocaleString("en-US");
 const SPRITE = `<!-- once, right after <body> -->\n<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n  <symbol id="hi-star" viewBox="0 0 18 18">...</symbol>\n  <symbol id="hi-heart" viewBox="0 0 18 18">...</symbol>\n</svg>\n\n<!-- anywhere -->\n<svg width="24" height="24" class="icon"><use href="#hi-star" /></svg>`;
 const CSS = `.icon {\n  color: #059669;      /* main color */\n  --hi-c2: #34D399;    /* second tone in Duo styles */\n}`;
 const REACT = `<StarIcon className="size-5 text-amber-500" aria-label="Favorite" />`;
+const INSTALL = `npm i @healing-icons/react    # React 18+\nnpm i @healing-icons/vue      # Vue 3.3+\nnpm i @healing-icons/svelte   # Svelte 5`;
+const PKG_REACT = `import { BellIcon } from "@healing-icons/react";            // Outline\nimport { HeartIcon } from "@healing-icons/react/fill-duo";\n\n<BellIcon size={24} animate="hover" title="Notifications" />\n<HeartIcon color="#059669" secondaryColor="#34D399" />`;
+const PKG_VUE = `<script setup>\nimport { BellIcon } from "@healing-icons/vue";\n</script>\n\n<template>\n  <BellIcon :size="24" animate="hover" />\n</template>`;
+const PKG_SVELTE = `<script>\n  import { BellIcon } from "@healing-icons/svelte";\n</script>\n\n<BellIcon size={24} animate="hover" />`;
+const DEMO: DemoIcon[] = (
+  [
+    ["bell", "hover"],
+    ["heart", "click"],
+    ["circle-check", "mount"],
+    ["refresh", "loop"],
+  ] as const
+).flatMap(([name, mode]) => {
+  const b = getIcon(name)?.b;
+  const body = b?.["outline-duo"] ?? b?.outline;
+  return body ? [{ name, mode, body }] : [];
+});
+const PROPS: Record<DocsLang, [string, string, string][]> = {
+  en: [
+    ["size", "24", "Width and height in px"],
+    ["color", "currentColor", "Main color"],
+    ["secondaryColor", "color", "Second tone in Duo styles (--hi-c2)"],
+    ["strokeWidth", "1.5", "Stroke width, Outline styles"],
+    ["title", "", "Accessible name; without it the icon is hidden from screen readers"],
+    ["animate", "\"none\"", "\"hover\", \"click\", \"mount\", \"loop\" or \"none\""],
+  ],
+  vi: [
+    ["size", "24", "Rộng và cao (px)"],
+    ["color", "currentColor", "Màu chính"],
+    ["secondaryColor", "color", "Tông thứ hai ở style Duo (--hi-c2)"],
+    ["strokeWidth", "1.5", "Độ dày nét, style Outline"],
+    ["title", "", "Tên cho trình đọc màn hình; không có thì icon bị ẩn khỏi trình đọc"],
+    ["animate", "\"none\"", "\"hover\", \"click\", \"mount\", \"loop\" hoặc \"none\""],
+  ],
+};
+function PropsTable({ lang }: { lang: DocsLang }) {
+  const head = lang === "vi" ? ["Prop", "Mặc định", "Ý nghĩa"] : ["Prop", "Default", "Description"];
+  return (
+    <div tabIndex={0} aria-label={lang === "vi" ? "Bảng props" : "Props table"} className="overflow-x-auto rounded-xl border border-border outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <table className="w-full min-w-[34rem] text-left text-sm">
+        <thead className="bg-muted/40">
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col" className="px-3 py-2 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {PROPS[lang].map(([p, d, desc]) => (
+            <tr key={p} className="border-t border-border">
+              <td className="px-3 py-2 align-top">
+                <C>{p}</C>
+              </td>
+              <td className="px-3 py-2 align-top font-mono text-xs whitespace-nowrap text-muted-foreground">{d}</td>
+              <td className="px-3 py-2 text-muted-foreground">{desc}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 const lib = (text: string) => (
   <Link href="/icons/" className="text-foreground underline underline-offset-4">
     {text}
@@ -98,6 +163,30 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               example a class name or an aria label.
             </p>
             <Code>{REACT}</Code>
+          </>
+        ),
+      },
+      {
+        id: "packages",
+        title: "npm packages",
+        body: (
+          <>
+            <p>
+              One component per icon for React, Vue and Svelte, in all 4 styles, with motion built in. Import only what you use; the
+              rest is left out of your bundle.
+            </p>
+            <Code>{INSTALL}</Code>
+            <p>
+              Outline is the default entry. Other styles have their own path: <C>/outline-duo</C>, <C>/fill</C>, <C>/fill-duo</C>.
+              Component names are the icon name in PascalCase plus <C>Icon</C>.
+            </p>
+            <Code>{PKG_REACT}</Code>
+            <Code>{PKG_VUE}</Code>
+            <Code>{PKG_SVELTE}</Code>
+            <PropsTable lang="en" />
+            <p>Every icon has the same motion as on this site. Try the 4 modes:</p>
+            <PackagesDemo icons={DEMO} lang="en" />
+            <p>Animation stays still when the device asks for reduced motion.</p>
           </>
         ),
       },
@@ -206,6 +295,30 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               hoặc aria-label.
             </p>
             <Code>{REACT}</Code>
+          </>
+        ),
+      },
+      {
+        id: "packages",
+        title: "npm packages",
+        body: (
+          <>
+            <p>
+              Mỗi icon là một component cho React, Vue và Svelte, đủ 4 style, có sẵn chuyển động. Chỉ import icon cần dùng; phần
+              còn lại không vào bundle.
+            </p>
+            <Code>{INSTALL}</Code>
+            <p>
+              Outline là mặc định. Style khác có đường dẫn riêng: <C>/outline-duo</C>, <C>/fill</C>, <C>/fill-duo</C>. Tên
+              component là tên icon dạng PascalCase thêm <C>Icon</C>.
+            </p>
+            <Code>{PKG_REACT}</Code>
+            <Code>{PKG_VUE}</Code>
+            <Code>{PKG_SVELTE}</Code>
+            <PropsTable lang="vi" />
+            <p>Mọi icon chuyển động giống hệt trên website. Thử 4 kiểu:</p>
+            <PackagesDemo icons={DEMO} lang="vi" />
+            <p>Máy bật giảm chuyển động thì icon đứng yên.</p>
           </>
         ),
       },

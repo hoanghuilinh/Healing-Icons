@@ -1,16 +1,21 @@
-# Phát hành @healing-icons/react lên npm, theo version trong packages/react/package.json.
-# Chạy tay: GitHub > Actions > Release > Run workflow. Đổi version: sửa packages/react/package.json qua PR trước.
-# Đăng nhập npm: Trusted Publishing (OIDC), không cần token. Trên npmjs.com > @healing-icons/react > Settings >
-# Trusted Publisher phải là GitHub Actions, hoanghuilinh / Healing-Icons, workflow "release.yml" (đã cài từ bản 0.x).
-# Version đã có trên npm thì bỏ qua, nên chạy lại an toàn.
+# Phát hành @healing-icons/react, @healing-icons/vue, @healing-icons/svelte lên npm (chung một version), rồi tạo
+# GitHub Release v<version> kèm danh sách thay đổi tự sinh từ các PR đã merge kể từ bản trước.
+# Chạy tay: GitHub > Actions > Release > Run workflow.
+# Đổi version: sửa "version" trong cả 3 packages/*/package.json qua một PR trước (3 file phải giống nhau).
+# Đăng nhập npm: Trusted Publishing (OIDC), không cần token. Trên npmjs.com, mỗi gói > Settings > Trusted Publisher phải là
+# GitHub Actions, hoanghuilinh / Healing-Icons, workflow "release.yml" (đã cài từ bản 0.x).
+# Gói nào đã có version đó trên npm thì bỏ qua, Release đã có thì giữ nguyên: chạy lại an toàn.
 name: Release
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
+
+env:
+  PACKAGES: react vue svelte
 
 jobs:
   publish:
@@ -18,17 +23,39 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
+      - name: Read version
+        id: version
+        run: |
+          V=$(node -p "require('./packages/react/package.json').version")
+          for p in $PACKAGES; do
+            PV=$(node -p "require('./packages/$p/package.json').version")
+            if [ "$PV" != "$V" ]; then echo "::error::packages/$p is $PV, packages/react is $V: make them the same"; exit 1; fi
+          done
+          echo "version=$V" >> "$GITHUB_OUTPUT"
       - run: npm ci
       - run: npm run icons
-      - run: npm run react:build
-      - name: Publish @healing-icons/react
-        working-directory: packages/react
+      - run: npm run packages:build
+      - name: Publish to npm
+        env:
+          V: ${{ steps.version.outputs.version }}
         run: |
-          V=$(node -p "require('./package.json').version")
-          if npm view "@healing-icons/react@$V" version > /dev/null 2>&1; then echo "skip: @healing-icons/react@$V is already on npm"
-          else npm publish --access public --provenance --ignore-scripts; fi
+          for p in $PACKAGES; do
+            (cd packages/$p
+              if npm view "@healing-icons/$p@$V" version > /dev/null 2>&1; then echo "skip @healing-icons/$p@$V (already on npm)"
+              else npm publish --access public --provenance --ignore-scripts; fi)
+          done
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "v$V" > /dev/null 2>&1; then echo "skip: release v$V already exists"; exit 0; fi
+          printf 'Packages: [@healing-icons/react](https://www.npmjs.com/package/@healing-icons/react/v/%s), [@healing-icons/vue](https://www.npmjs.com/package/@healing-icons/vue/v/%s), [@healing-icons/svelte](https://www.npmjs.com/package/@healing-icons/svelte/v/%s)\n' "$V" "$V" "$V" > "$RUNNER_TEMP/head.md"
+          gh release create "v$V" --target "$GITHUB_SHA" --title "v$V" --generate-notes --notes-file "$RUNNER_TEMP/head.md"

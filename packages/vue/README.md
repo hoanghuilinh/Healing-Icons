@@ -1,0 +1,63 @@
+# @healing-icons/vue
+
+3,500+ icons in 4 styles as Vue 3 components, with built-in spring animations. Tree-shakable, typed, MIT.
+
+[Browse all icons](https://healing-icons.vercel.app)
+
+## Install
+
+```bash
+npm install @healing-icons/vue
+```
+
+## Usage
+
+```vue
+<script setup>
+import { HeartIcon } from "@healing-icons/vue"; // outline (default)
+import { HeartIcon as HeartFill } from "@healing-icons/vue/fill";
+</script>
+
+<template>
+  <HeartIcon />
+  <HeartFill :size="32" color="tomato" title="Favorite" />
+  <HeartIcon animate="hover" />
+</template>
+```
+
+Styles: `@healing-icons/vue/outline`, `/outline-duo`, `/fill`, `/fill-duo` (`/glyph-duo` still works: it is the old name of `/fill-duo`).
+Every icon is exported as `<PascalName>Icon` and is its own module, so only the icons you import end up in your app.
+One icon by path: `import TrashIcon from "@healing-icons/vue/outline/trash"`.
+
+## Props
+
+Other attributes (`class`, `style`, `@click`, `aria-*`) are passed to the `<svg>`.
+
+| Prop | Default | |
+| --- | --- | --- |
+| `size` | `24` | Width and height (number or CSS length) |
+| `color` | `currentColor` | Icon color |
+| `secondary-color` | `color` | Color of the secondary layer of duo icons |
+| `stroke-width` | icon's own | Stroke width of stroked icons, in viewBox units (18-unit grid) |
+| `title` |  | Accessible label; without it the icon is `aria-hidden` |
+| `animate` | `"none"` | `"hover"`, `"click"`, `"mount"` (once when shown) or `"loop"` (rests 1.2 s between runs) |
+
+To play on your own trigger, take a template ref and call `play()`.
+
+## Upgrading from 0.x
+
+1.0 keeps the props above. `absolute-stroke-width`, `createHealingIcons`, `DynamicIcon` and `animations.css` are gone: use `animate` for motion.
+
+## Animation
+
+Each icon carries its own motion, the same as on the website: hand-made keyframes for popular icons, a preset by
+category for the rest. Springs are computed ahead of time and played with the Web Animations API, so there is no
+animation library to install. Retriggering mid-run blends smoothly into the new run. Users who turn on reduced motion
+see a still icon.
+
+Use animation sparingly: an empty state, a success message, a feature card. Keep toolbars, menus and buttons on static
+icons.
+
+## Other formats
+
+Plain SVG, animated SVG (CSS only) and Lottie JSON for every icon: see https://healing-icons.vercel.app/skill/

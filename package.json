@@ -13,7 +13,7 @@
     "icons:import": "node --experimental-strip-types scripts/icons-import.ts",
     "motion:check": "node --experimental-strip-types scripts/motion-check.ts",
     "motion:verify": "node --experimental-strip-types scripts/motion-verify.ts",
-    "react:build": "node --experimental-strip-types scripts/react-build.ts"
+    "packages:build": "node --experimental-strip-types scripts/packages-build.ts"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.32",

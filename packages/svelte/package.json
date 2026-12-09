@@ -1,0 +1,91 @@
+{
+  "name": "@healing-icons/svelte",
+  "version": "1.0.0",
+  "description": "Healing Icons: 3,500+ icons in 4 styles as Svelte 5 components, with built-in spring animations",
+  "license": "MIT",
+  "homepage": "https://healing-icons.vercel.app",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hoanghuilinh/Healing-Icons.git",
+    "directory": "packages/svelte"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./outline": {
+      "types": "./dist/outline/index.d.ts",
+      "svelte": "./dist/outline/index.js",
+      "default": "./dist/outline/index.js"
+    },
+    "./outline-duo": {
+      "types": "./dist/outline-duo/index.d.ts",
+      "svelte": "./dist/outline-duo/index.js",
+      "default": "./dist/outline-duo/index.js"
+    },
+    "./fill": {
+      "types": "./dist/fill/index.d.ts",
+      "svelte": "./dist/fill/index.js",
+      "default": "./dist/fill/index.js"
+    },
+    "./fill-duo": {
+      "types": "./dist/fill-duo/index.d.ts",
+      "svelte": "./dist/fill-duo/index.js",
+      "default": "./dist/fill-duo/index.js"
+    },
+    "./glyph-duo": {
+      "types": "./dist/fill-duo/index.d.ts",
+      "svelte": "./dist/fill-duo/index.js",
+      "default": "./dist/fill-duo/index.js"
+    },
+    "./outline/*": {
+      "types": "./dist/icon-module.d.ts",
+      "svelte": "./dist/outline/*.svelte",
+      "default": "./dist/outline/*.svelte"
+    },
+    "./outline-duo/*": {
+      "types": "./dist/icon-module.d.ts",
+      "svelte": "./dist/outline-duo/*.svelte",
+      "default": "./dist/outline-duo/*.svelte"
+    },
+    "./fill/*": {
+      "types": "./dist/icon-module.d.ts",
+      "svelte": "./dist/fill/*.svelte",
+      "default": "./dist/fill/*.svelte"
+    },
+    "./fill-duo/*": {
+      "types": "./dist/icon-module.d.ts",
+      "svelte": "./dist/fill-duo/*.svelte",
+      "default": "./dist/fill-duo/*.svelte"
+    },
+    "./glyph-duo/*": {
+      "types": "./dist/icon-module.d.ts",
+      "svelte": "./dist/fill-duo/*.svelte",
+      "default": "./dist/fill-duo/*.svelte"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "keywords": [
+    "icons",
+    "svg",
+    "svelte",
+    "animation",
+    "healing-icons"
+  ],
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "svelte": "./dist/index.js"
+}
