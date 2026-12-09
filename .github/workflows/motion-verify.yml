@@ -1,5 +1,6 @@
 # Kiểm tra chuyển động (npm run motion:verify) cho mọi PR có sửa phần chuyển động hoặc icon:
-# web so với Animated SVG và Lottie so với Animated SVG trên bản build. Lỗi thì PR có dấu đỏ.
+# web so với Animated SVG và Lottie so với Animated SVG trên bản build; rồi build 3 gói npm và cài thử (packages:smoke).
+# Lỗi thì PR có dấu đỏ.
 name: Motion verify
 
 on:
@@ -14,6 +15,7 @@ on:
       - "scripts/icons-build.ts"
       - "scripts/motion-verify.ts"
       - "scripts/packages-build.ts"
+      - "scripts/packages-smoke.ts"
       - "packages/*/src/**"
       - ".github/workflows/motion-verify.yml"
   workflow_dispatch:
@@ -36,3 +38,5 @@ jobs:
       - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
       - run: npm run build
       - run: NODE_PATH=$(npm root -g) npm run motion:verify
+      - run: npm run packages:build
+      - run: NODE_PATH=$(npm root -g) npm run packages:smoke
