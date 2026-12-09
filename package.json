@@ -10,7 +10,8 @@
     "build": "next build",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "icons:import": "node --experimental-strip-types scripts/icons-import.ts"
+    "icons:import": "node --experimental-strip-types scripts/icons-import.ts",
+    "motion:check": "node --experimental-strip-types scripts/motion-check.ts"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.32",

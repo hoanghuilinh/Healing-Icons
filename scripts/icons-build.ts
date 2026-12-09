@@ -16,7 +16,7 @@
 // transform được gộp vào toạ độ hoặc bọc trong <g> (xem docs/motion-rules.md, Lưu ý kỹ thuật).
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { strToU8, zipSync } from "fflate";
 import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
@@ -180,7 +180,16 @@ const categories = [...new Set(sorted.map((i) => i.category))].sort().map((slug)
   count: sorted.filter((i) => i.category === slug).length,
 }));
 
-writeFileSync(path.join(genDir, "data-files.json"), JSON.stringify({ ...files, total: sorted.length, categories }, null, 2));
+// Keyframe animation (Đợt 2): làm riêng (custom) thắng tự sinh (auto). Tải lười khi bật Animation.
+const kfDir = path.join(ROOT, "motion/keyframes");
+const readKf = (f: string) => (existsSync(path.join(kfDir, f)) ? JSON.parse(readFileSync(path.join(kfDir, f), "utf8")) : {});
+const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json") };
+for (const n of Object.keys(keyframes)) if (!icons.has(n)) delete keyframes[n];
+const kfJson = JSON.stringify(keyframes);
+const motionFile = `/data/motion.${hash(kfJson)}.json`;
+writeFileSync(path.join(ROOT, "public", motionFile), kfJson);
+
+writeFileSync(path.join(genDir, "data-files.json"), JSON.stringify({ ...files, motion: motionFile, total: sorted.length, categories }, null, 2));
 writeFileSync(
   path.join(genDir, "icons.json"),
   JSON.stringify(sorted.map((i) => ({ ...meta.find((m) => m.n === i.name)!, b: i.bodies }))),

@@ -1,6 +1,6 @@
 # Sinh CSS animation cho 20 icon thử, viết lại theo số đo Iconly (thời điểm, biên độ, easing), không chép file.
 # Track: list (ms, giá trị, easing đoạn tới điểm sau). Easing: chuỗi "x1,y1,x2,y2" hoặc None (tuyến tính).
-import json, math
+import json, math, os
 
 E = "0.33,0,0.67,1"      # easy ease (phổ biến nhất ở Iconly)
 EI = "0.33,0,0.83,0.83"  # ease in
@@ -140,14 +140,14 @@ S["paper-plane"] = {"dur": 1050, "src": "Telegram (3651)", "parts": {
 }, "tint": "body"}
 
 S["refresh"] = {"dur": 1000, "src": "Update-2 (3335)", "root": {"o": "vb 9 9",
-    "r": [(0,0,None),(50,4,None),(100,18.2,None),(150,48.6,None),(200,106.7,None),(250,180,None),(300,204.3,None),(350,212.8,None),(400,211.1,None),(450,204.1,None),(500,195.6,None),(550,187.8,None),(600,182.1,None),(650,178.5,None),(700,176.8,None),(800,177,None),(900,178.8,None),(1000,180,None)],
-    "s": [(50,1,None),(100,0.987,None),(150,0.935,None),(200,0.877,None),(250,0.85,None),(300,0.883,None),(350,0.95,None),(400,1.015,None),(450,1.043,None),(500,1.05,None),(600,1.032,None),(700,1.009,None),(800,0.997,None),(900,0.995,None),(1000,1,None)]},
+    "r": k((0,0,"0.6,0,0.9,0.5"),(250,180,EO),(350,212),(560,178),(800,181),(1000,180)),
+    "s": k((50,1),(250,0.85),(500,1.05),(800,0.995),(1000,1))},
   "tint": "arrow-a"}
 
 S["star"] = {"dur": 1200, "src": "star (2999)", "root": {"o": "vb 9 9",
     "sx": k((0,1,"0.33,0,0.23,1"),(450,-1,"0.77,0,0.67,1"),(900,1)),
-    "sx2": [(667,1,None),(733,0.93,None),(800,0.83,None),(867,0.82,None),(933,0.96,None),(1000,1.08,None),(1067,1.07,None),(1133,1.03,None),(1200,1,None)],
-    "sy": [(667,1,None),(733,0.83,None),(800,0.85,None),(867,1.01,None),(933,1.08,None),(1000,1.06,None),(1067,1.02,None),(1133,1,None)]}, "tint": "body"}
+    "sx2": k((667,1),(850,0.82),(1000,1.08),(1200,1)),
+    "sy": k((667,1),(733,0.83),(933,1.08),(1133,1))}, "tint": "body"}
 
 S["sun"] = {"dur": 760, "src": "Sun (4285)", "parts": {
   "ray": {"o": "vb 9 9", "r": k((0,0,"0.69,0,0.83,0.83"),(667,180)),
@@ -232,5 +232,16 @@ for icon, sp in S.items():
         lag = " calc(50ms / var(--speed,1))" if name == "tint" else ""
         css.append(f'.mi[data-icon="{icon}"].play {sel}{{animation:{an} calc({dur}ms / var(--speed,1)) linear{lag} both}}')
 open("motion20.css", "w").write("\n".join(css))
+# Dữ liệu cho website (motion/keyframes/custom.json): track gốc, website tự lấy mẫu bằng Web Animations API.
+def pack(ps): return {kk: (v if kk == "o" else [[t, round(x, 3), e] for t, x, e in v]) for kk, v in ps.items()}
+custom = {}
+for icon, sp in S.items():
+    c = {"dur": sp["dur"], "src": sp["src"]}
+    if "root" in sp: c["root"] = pack(sp["root"])
+    if "parts" in sp: c["parts"] = {p: pack(ps) for p, ps in sp["parts"].items()}
+    if sp.get("tint") in sp.get("parts", {}): c["tint"] = sp["tint"]
+    custom[icon] = c
+os.makedirs("../../motion/keyframes", exist_ok=True)
+json.dump(custom, open("../../motion/keyframes/custom.json", "w"), separators=(",", ":"), ensure_ascii=False)
 json.dump(meta, open("meta20.json", "w"))
 print(len("\n".join(css)) // 1024, "KB")

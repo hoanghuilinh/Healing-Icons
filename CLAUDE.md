@@ -20,6 +20,7 @@ Next.js 16.5.1 (App Router, Turbopack, `output: "export"`), React 19.3.1, TypeSc
 ## Lệnh
 - `npm run icons`: build dữ liệu icon (tự chạy trước `dev` và `build`).
 - `npm run icons:import -- <thư mục hoặc .zip>`: nhập bộ icon mới (mirror: nguồn mới là duy nhất). Mặc định chạy thử, ghi `reports/import-report.md` + `reports/import-preview.html`; Linh duyệt xong mới chạy lại với `--apply`.
+- `npm run motion:check`: sau `npm run icons`, kiểm tra nhãn bộ phận (`data-part`) của icon có file `motion/` có nằm cùng chỗ ở mọi style không. Chạy mỗi khi sửa `motion/` hoặc import icon mới.
 - `npm run dev`, `npm run build` (ra thư mục `out/`), `npm run lint`, `npm run typecheck`.
 - Xem bản build: `cd out && python3 -m http.server 3100`.
 
