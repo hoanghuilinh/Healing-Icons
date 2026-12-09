@@ -34,7 +34,7 @@ type Job = [SVGElement, Keyframe[], number, boolean];
 const jobsCache = new WeakMap<Element, { spec: KeyframeSpec; jobs: Job[] }>();
 function jobsFor(el: SVGGraphicsElement, spec: KeyframeSpec): Job[] {
   const part = el.getAttribute("data-part");
-  const plan = planFor(spec, { part, color2: isColor2(el), bbox: () => el.getBBox(), opacity: baseOpacity(el) });
+  const plan = planFor(spec, { part, color2: isColor2(el), bbox: () => el.getBBox(), opacity: baseOpacity(el), stroked: strokedShapes(el).length > 0 });
   if (!plan) return [];
   const keep = samplesFor(spec, plan, part);
   const off = (t: number) => Math.min(1, t / spec.dur);
@@ -60,7 +60,7 @@ const sampled = new WeakMap<KeyframeSpec, Map<string, Sample[]>>();
 function samplesFor(spec: KeyframeSpec, plan: Plan, part: string | null) {
   let m = sampled.get(spec);
   if (!m) sampled.set(spec, (m = new Map()));
-  const key = `${part ?? ""}|${plan.dShapes}|${plan.baseOp}`;
+  const key = `${part ?? ""}|${plan.dShapes}|${plan.baseOp}|${plan.reveal}`;
   let s = m.get(key);
   if (!s) m.set(key, (s = simplify(samplePlan(plan, spec.dur))));
   return s;
