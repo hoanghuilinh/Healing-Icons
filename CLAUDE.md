@@ -21,13 +21,14 @@ Next.js 16.5.1 (App Router, Turbopack, `output: "export"`), React 19.3.1, TypeSc
 - `npm run icons`: build dữ liệu icon (tự chạy trước `dev` và `build`).
 - `npm run icons:import -- <thư mục hoặc .zip>`: nhập bộ icon mới (mirror: nguồn mới là duy nhất). Mặc định chạy thử, ghi `reports/import-report.md` + `reports/import-preview.html`; Linh duyệt xong mới chạy lại với `--apply`.
 - `npm run motion:check`: sau `npm run icons`, kiểm tra nhãn bộ phận (`data-part`) của icon có file `motion/` có nằm cùng chỗ ở mọi style không. Chạy mỗi khi sửa `motion/` hoặc import icon mới.
+- `npm run motion:verify`: sau `npm run build`, so web với Animated SVG và Lottie với Animated SVG (Playwright, khoảng 3,5 phút); phải in "đạt". Chạy mỗi khi sửa `src/lib/motion-*.ts`, `svg-node.ts`, keyframe hoặc preset.
 - `npm run dev`, `npm run build` (ra thư mục `out/`), `npm run lint`, `npm run typecheck`.
 - Xem bản build: `cd out && python3 -m http.server 3100`.
 
 ## Icon
 - Nguồn: `icons/<style>/<category>/<name>.svg`, 4 style: `outline`, `outline-duo`, `fill`, `fill-duo`. Tên và danh mục: kebab-case tiếng Anh. Tag ở `data/tags.json` (dùng chung mọi style), tên danh mục ở `data/categories.json`.
 - Không tự xoá file icon gốc. Mọi thay đổi icon đi qua git.
-- `scripts/icons-build.ts`: SVGO (giữ id/class/data-*, không gộp path/group để làm animation), viewBox 0 0 18 18, màu đen thành `currentColor`, lớp `data-color="color-2"` dùng `var(--hi-c2,currentColor)`. Sinh `public/data/`, `public/svg/`, `public/svg-animated/`, `public/icons.json` và `src/generated/` (không commit) và `reports/icons-report.md` (có commit: icon thiếu style, lỗi, thiếu tag).
+- `scripts/icons-build.ts`: SVGO (giữ id/class/data-*, không gộp path/group để làm animation), viewBox 0 0 18 18, màu đen thành `currentColor`, lớp `data-color="color-2"` dùng `var(--hi-c2,currentColor)`. Sinh `public/data/`, `public/svg/`, `public/svg-animated/`, `public/lottie/`, `public/icons.json` và `src/generated/` (không commit) và `reports/icons-report.md` (có commit: icon thiếu style, lỗi, thiếu tag).
 - Icon trong giao diện website lấy từ chính bộ này: khai báo ở `scripts/ui-icons.ts`, dùng `<UiIcon name="..." />`. Không dùng Lucide, Heroicons, Font Awesome, Material, emoji. `shadcn add` sinh import `lucide-react`: đổi sang `UiIcon` ngay.
 
 ## Quy tắc chung

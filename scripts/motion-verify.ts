@@ -1,0 +1,163 @@
+// Kiểm tra chuyển động trên bản build (out/): ba nơi chạy cùng dữ liệu phải ra cùng hình.
+//   1. Web (playKeyframes, Web Animations API) so với Animated SVG (CSS ở tab Animated): toạ độ 5 điểm của khung 18x18
+//      và độ mờ của từng phần tử con, mỗi 37 ms. Lệch tối đa cho phép 0,05 đơn vị viewBox.
+//   2. Lottie cố định (/lottie/, chạy bằng lottie-web) so với Animated SVG cố định (/svg-animated/): tỉ lệ điểm ảnh lệch
+//      ở 8 thời điểm. Trung vị phải dưới 0,5%, từng file dưới 25% (lottie-web giữ độ dày nét khi phóng không đều: envelope).
+// Chạy: npm run build rồi npm run motion:verify. Cần Playwright (có sẵn ở phiên cloud; máy riêng: npm i -g playwright
+// rồi npx playwright install chromium).
+import { createServer } from "node:http";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import sharp from "sharp";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const ROOT = path.resolve(import.meta.dirname, "..");
+const OUT = path.join(ROOT, "out");
+const STYLES = ["outline", "outline-duo", "fill", "fill-duo"];
+// 12 icon có keyframe làm tay + vài icon dùng preset / keyframe tự sinh.
+const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle"];
+const LOTTIE_ICONS = [...WEB_ICONS, "apple", "arrow-rotate", "candy", "download", "envelope", "eye", "heart", "lock", "user"];
+const MAX_WEB = 0.05;
+const MAX_LOTTIE_MEDIAN = 0.005;
+const MAX_LOTTIE_ONE = 0.25;
+
+if (!existsSync(path.join(OUT, "index.html"))) {
+  console.error("Chưa có out/: chạy npm run build trước.");
+  process.exit(1);
+}
+
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain", ".woff2": "font/woff2" };
+const server = createServer((req, res) => {
+  let f = path.join(OUT, decodeURIComponent((req.url ?? "/").split("?")[0]));
+  if (existsSync(f) && statSync(f).isDirectory()) f = path.join(f, "index.html");
+  if (!existsSync(f)) f = path.join(OUT, "404.html");
+  res.setHeader("Content-Type", TYPES[path.extname(f)] ?? "application/octet-stream");
+  createReadStream(f).pipe(res);
+});
+await new Promise<void>((r) => server.listen(0, r));
+const BASE = `http://localhost:${(server.address() as { port: number }).port}`;
+const browser = await chromium.launch();
+let failed = false;
+
+// 1. Web so với Animated SVG
+{
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  let worst = 0;
+  for (const name of WEB_ICONS) {
+    await p.goto(`${BASE}/icons/${name}/`);
+    await p.waitForSelector("text=Animated");
+    for (const style of STYLES) {
+      const radio = p.locator(`[role=radiogroup][aria-label=Style] [role=radio]`).nth(STYLES.indexOf(style));
+      if (await radio.isDisabled()) continue;
+      await radio.click();
+      await p.getByRole("tab", { name: "Animated" }).click();
+      await p.waitForTimeout(300);
+      await p.getByRole("radio", { name: "Once" }).click();
+      await p.waitForTimeout(1400); // chờ lượt tự chạy khi đổi style kết thúc
+      const code = await p.locator("[role=tabpanel]:not([data-state=inactive]) pre code").innerText();
+      const err: number = await p.evaluate(async (code: string) => {
+        const prev = document.querySelector(".icon-tint [class*='py-6'] svg") as SVGSVGElement;
+        (document.querySelector("[aria-label='Play animation']") as HTMLElement).click();
+        await new Promise((r) => setTimeout(r, 120));
+        const host = document.createElement("div");
+        host.style.cssText = "position:fixed;left:0;top:0;width:96px;height:96px";
+        host.innerHTML = code.replace(/width="24" height="24"/, 'width="96" height="96"');
+        document.body.appendChild(host);
+        const exp = host.querySelector("svg")!;
+        const rt = prev.getAnimations({ subtree: true });
+        const ex = exp.getAnimations({ subtree: true });
+        const dur = Math.max(...ex.map((a) => Number(a.effect!.getComputedTiming().endTime)));
+        const mat = (el: Element) => {
+          const t = getComputedStyle(el).transform;
+          return new DOMMatrix(t === "none" ? undefined : t);
+        };
+        let w = 0;
+        for (let t = 0; t <= dur; t += 37) {
+          for (const a of [...rt, ...ex]) {
+            a.pause();
+            a.currentTime = t;
+          }
+          const a = Array.from(prev.children), b = Array.from(exp.children).filter((e) => e.tagName !== "style");
+          a.forEach((el, i) => {
+            const m1 = mat(el), m2 = mat(b[i]);
+            for (const [x, y] of [[0, 0], [18, 0], [0, 18], [18, 18], [9, 9]]) {
+              const p1 = m1.transformPoint({ x, y }), p2 = m2.transformPoint({ x, y });
+              w = Math.max(w, Math.hypot(p1.x - p2.x, p1.y - p2.y));
+            }
+            w = Math.max(w, Math.abs(+getComputedStyle(el).opacity - +getComputedStyle(b[i]).opacity) * 5);
+          });
+        }
+        host.remove();
+        return w;
+      }, code);
+      worst = Math.max(worst, err);
+      if (err > MAX_WEB) {
+        failed = true;
+        console.log(`  LỆCH web / Animated SVG: ${name} ${style} ${err.toFixed(3)}`);
+      }
+    }
+  }
+  console.log(`1. Web so với Animated SVG: ${WEB_ICONS.length} icon x 4 style, lệch tối đa ${worst.toFixed(3)} (cho phép ${MAX_WEB})`);
+  await p.close();
+}
+
+// 2. Lottie so với Animated SVG
+{
+  const LW = readFileSync(path.join(ROOT, "node_modules/lottie-web/build/player/lottie_light.min.js"), "utf8");
+  const PX = 144;
+  const p = await browser.newPage({ viewport: { width: 400, height: 200 } });
+  await p.goto(`${BASE}/404.html`);
+  await p.setContent(`<style>body{margin:0;background:#fff}#a,#b{position:absolute;top:0;width:${PX}px;height:${PX}px;color:#000}#a{left:0}#b{left:200px}#b svg{width:100%;height:100%}</style><div id=a></div><div id=b></div>`);
+  await p.addScriptTag({ content: LW });
+  const res: [string, number][] = [];
+  for (const name of LOTTIE_ICONS) {
+    for (const style of STYLES) {
+      const lf = path.join(OUT, "lottie", style, `${name}.json`);
+      if (!existsSync(lf)) continue;
+      const svg = readFileSync(path.join(OUT, "svg-animated", style, `${name}.svg`), "utf8");
+      await p.evaluate(({ json, svg }: { json: string; svg: string }) => {
+        const w = window as unknown as { anim?: { destroy(): void }; lottie: { loadAnimation(o: object): unknown } };
+        w.anim?.destroy();
+        document.getElementById("a")!.innerHTML = "";
+        w.anim = w.lottie.loadAnimation({ container: document.getElementById("a"), renderer: "svg", loop: false, autoplay: false, animationData: JSON.parse(json) }) as { destroy(): void };
+        document.getElementById("b")!.innerHTML = svg;
+      }, { json: readFileSync(lf, "utf8"), svg });
+      let worst = 0;
+      for (const t of [0, 90, 180, 270, 360, 450, 560, 680]) {
+        await p.evaluate((t: number) => {
+          (window as unknown as { anim: { goToAndStop(f: number, isFrame: boolean): void } }).anim.goToAndStop((t / 1000) * 60, true);
+          document.querySelector("#b svg")!.getAnimations({ subtree: true }).forEach((a) => {
+            a.pause();
+            a.currentTime = t;
+          });
+        }, t);
+        const [ia, ib] = await Promise.all(["#a", "#b"].map(async (s) => sharp(await p.locator(s).screenshot()).greyscale().raw().toBuffer()));
+        let ink = 0, bad = 0;
+        for (let i = 0; i < ia.length; i++) {
+          const A = 255 - ia[i], B = 255 - ib[i];
+          if (A > 40 || B > 40) ink++;
+          if (Math.abs(A - B) > 96) bad++;
+        }
+        worst = Math.max(worst, bad / Math.max(1, ink));
+      }
+      res.push([`${name} ${style}`, worst]);
+      if (worst > MAX_LOTTIE_ONE) {
+        failed = true;
+        console.log(`  LỆCH Lottie / Animated SVG: ${name} ${style} ${(worst * 100).toFixed(1)}%`);
+      }
+    }
+  }
+  const sorted = res.map((r) => r[1]).sort((a, b) => a - b);
+  const median = sorted[sorted.length >> 1];
+  if (median > MAX_LOTTIE_MEDIAN) failed = true;
+  const top = [...res].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, w]) => `${c} ${(w * 100).toFixed(1)}%`).join(", ");
+  console.log(`2. Lottie so với Animated SVG: ${res.length} file, trung vị ${(median * 100).toFixed(2)}% (cho phép ${MAX_LOTTIE_MEDIAN * 100}%), lệch nhiều nhất: ${top}`);
+  await p.close();
+}
+
+await browser.close();
+server.close();
+console.log(failed ? "motion:verify: CÓ LỖI" : "motion:verify: đạt");
+process.exit(failed ? 1 : 0);

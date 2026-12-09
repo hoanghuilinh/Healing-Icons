@@ -126,7 +126,8 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
           <p>
             Working with Claude or another coding agent? Install the {skill("Healing Icons skill")} and the agent will pick icons from this
             library, fetch the SVG from <C>/svg/&lt;style&gt;/&lt;name&gt;.svg</C> and inline it with <C>currentColor</C>. Animated versions
-            (CSS only, looping) are at <C>/svg-animated/&lt;style&gt;/&lt;name&gt;.svg</C>. The full catalog is at <C>/icons.json</C>.
+            (CSS only, looping) are at <C>/svg-animated/&lt;style&gt;/&lt;name&gt;.svg</C>, Lottie JSON for apps at{" "}
+            <C>/lottie/&lt;style&gt;/&lt;name&gt;.json</C>. The full catalog is at <C>/icons.json</C>.
           </p>
         ),
       },
@@ -232,7 +233,8 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
           <p>
             Dùng Claude hoặc AI viết code khác? Cài {skill("skill Healing Icons")} để AI tự chọn icon trong bộ này, lấy SVG từ{" "}
             <C>/svg/&lt;style&gt;/&lt;tên&gt;.svg</C> và chèn thẳng vào code với <C>currentColor</C>. Bản có chuyển động (chỉ CSS, chạy lặp) ở{" "}
-            <C>/svg-animated/&lt;style&gt;/&lt;tên&gt;.svg</C>. Danh sách đầy đủ ở <C>/icons.json</C>.
+            <C>/svg-animated/&lt;style&gt;/&lt;tên&gt;.svg</C>, Lottie JSON cho app ở <C>/lottie/&lt;style&gt;/&lt;tên&gt;.json</C>. Danh sách đầy đủ ở{" "}
+            <C>/icons.json</C>.
           </p>
         ),
       },

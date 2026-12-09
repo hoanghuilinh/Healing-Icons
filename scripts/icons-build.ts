@@ -23,6 +23,7 @@ import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
 import { UI_ICONS } from "./ui-icons.ts";
 import { attr, bboxOf, parseSvgBody, serialize, setAttr, strokedShapes } from "../src/lib/svg-node.ts";
+import { lottieOf } from "../src/lib/motion-lottie.ts";
 import { animationCss, type ExportEl } from "../src/lib/motion-css.ts";
 import { presetFor, presetSpec } from "../src/lib/motion-presets.ts";
 import type { KeyframeSpec } from "../src/lib/motion-core.ts";
@@ -252,6 +253,24 @@ for (const icon of sorted) {
 }
 console.log(`svg-animated: ${(animBytes / 1048576).toFixed(1)} MB`);
 
+// Lottie cố định (lặp, màu đen, đổi màu trong app hoặc After Effects): /lottie/<style>/<tên>.json. Cùng lottieOf với nút Lottie ở web.
+const lottieDir = path.join(ROOT, "public/lottie");
+rmSync(lottieDir, { recursive: true, force: true });
+for (const style of STYLES) mkdirSync(path.join(lottieDir, style), { recursive: true });
+let lottieBytes = 0;
+for (const icon of sorted) {
+  for (const style of STYLES) {
+    const body = icon.bodies[style];
+    if (!body) continue;
+    const spec = resolvedKf[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style));
+    const name = `${icon.name}${style === "outline" ? "" : `-${style}`}`;
+    const out = JSON.stringify(lottieOf(body, spec, { name, color: "#000000", loop: true }));
+    lottieBytes += out.length;
+    writeFileSync(path.join(lottieDir, style, `${icon.name}.json`), out);
+  }
+}
+console.log(`lottie: ${(lottieBytes / 1048576).toFixed(1)} MB`);
+
 writeFileSync(
   path.join(ROOT, "public/icons.json"),
   JSON.stringify({
@@ -261,6 +280,7 @@ writeFileSync(
     styles: STYLES,
     svg: "https://healing-icons.vercel.app/svg/{style}/{name}.svg",
     animatedSvg: "https://healing-icons.vercel.app/svg-animated/{style}/{name}.svg",
+    lottie: "https://healing-icons.vercel.app/lottie/{style}/{name}.json",
     categories: categories.map(({ slug, label }) => ({ slug, label })),
     icons: meta.map((m) => ({ name: m.n, category: m.c, styles: m.s, tags: m.t })),
   }),

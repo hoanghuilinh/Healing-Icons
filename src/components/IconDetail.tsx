@@ -281,7 +281,7 @@ export function IconDetail({
                       <LottiePreview
                         disabled={!body}
                         make={makeLottie}
-                        fileBase={fileBase}
+                        trigger={trigger}
                         onDownload={(json) => {
                           downloadBlob(new Blob([JSON.stringify(json)], { type: "application/json" }), `${fileBase}.json`);
                           track("download_lottie", { icon: icon.n, style: activeStyle });
