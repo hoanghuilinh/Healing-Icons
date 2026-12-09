@@ -22,7 +22,7 @@ import { strToU8, zipSync } from "fflate";
 import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
 import { UI_ICONS } from "./ui-icons.ts";
-import { attr, bboxOf, parseSvgBody, serialize, setAttr, strokedShapes } from "./lib/svg-node.ts";
+import { attr, bboxOf, parseSvgBody, serialize, setAttr, strokedShapes } from "../src/lib/svg-node.ts";
 import { animationCss, type ExportEl } from "../src/lib/motion-css.ts";
 import { presetFor, presetSpec } from "../src/lib/motion-presets.ts";
 import type { KeyframeSpec } from "../src/lib/motion-core.ts";
@@ -234,6 +234,7 @@ for (const icon of sorted) {
       part: attr(n, "data-part"),
       color2: attr(n, "data-color") === "color-2" || n.children.some((c) => attr(c, "data-color") === "color-2"),
       bbox: () => bboxOf(n),
+      opacity: parseFloat(attr(n, "opacity") ?? "1"),
       dashSelf: () => setAttr(n, "pathLength", "1"),
       dashShapes: () => {
         const shapes = strokedShapes(n);

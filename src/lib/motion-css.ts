@@ -15,7 +15,7 @@ export function animationCss(els: ExportEl[], spec: KeyframeSpec, cls: string, t
   const cycle = trigger === "loop" ? dur + PAUSE : dur;
   const pct = (t: number) => `${+((t / cycle) * 100).toFixed(2)}%`;
   const run = (name: string) =>
-    trigger === "loop" ? `${name} ${cycle}ms linear infinite` : `${name} ${dur}ms linear ${trigger === "once" ? "both" : "backwards"}`;
+    trigger === "loop" ? `${name} ${cycle}ms linear infinite backwards` : `${name} ${dur}ms linear ${trigger === "once" ? "both" : "backwards"}`;
   const hov = trigger === "hover" ? ":hover" : "";
   const child = (k: number) => `.${cls}${hov}>:nth-child(${k + 1})`;
   const body = (rules: string[]) => (trigger === "loop" ? [...rules, `100%${rules[rules.length - 1].replace(/^[^{]+/, "")}`] : rules).join("");
@@ -43,7 +43,7 @@ export function animationCss(els: ExportEl[], spec: KeyframeSpec, cls: string, t
       groups.set(key, [...(groups.get(key) ?? []), k]);
       if (plan.dSelf) {
         el.dashSelf();
-        base.push(`.${cls}>:nth-child(${k + 1}){stroke-dasharray:1 1}`);
+        base.push(`.${cls}>:nth-child(${k + 1}){stroke-dasharray:1 2}`);
       }
     }
     if (plan.dShapes && el.dashShapes()) {
@@ -60,7 +60,7 @@ export function animationCss(els: ExportEl[], spec: KeyframeSpec, cls: string, t
   }
   if (draw) {
     const d = draw as { rules: string; lagged: number[] };
-    css.push(`.${cls} [pathLength]{stroke-dasharray:1 1}`, `@keyframes ${cls}-d{${d.rules}}`, `.${cls}${hov} [pathLength]{animation:${run(`${cls}-d`)}}`);
+    css.push(`.${cls} [pathLength]{stroke-dasharray:1 2}`, `@keyframes ${cls}-d{${d.rules}}`, `.${cls}${hov} [pathLength]{animation:${run(`${cls}-d`)}}`);
     if (d.lagged.length) css.push(`${d.lagged.flatMap((k) => [`${child(k)} [pathLength]`, `${child(k)}[pathLength]`]).join(",")}{animation-delay:50ms}`);
   }
   const lagSel = lagged.filter((k) => [...groups.values()].some((idx) => idx.includes(k)));

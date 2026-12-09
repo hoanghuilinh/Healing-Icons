@@ -22,6 +22,7 @@ export function loadKeyframes() {
 export const keyframesFor = (name: string) => cache?.[name];
 export const keyframesReady = () => cache !== null;
 
+export const baseOpacity = (el: Element) => parseFloat(el.getAttribute("opacity") ?? "1");
 export const isColor2 = (el: Element) => el.matches('[data-color="color-2"]') || !!el.querySelector(':scope > [data-color="color-2"]');
 export const strokedShapes = (el: Element) =>
   [el, ...Array.from(el.querySelectorAll(SHAPES))].filter((s) => s.matches(SHAPES) && getComputedStyle(s).stroke !== "none");
@@ -33,7 +34,7 @@ type Job = [SVGElement, Keyframe[], number, boolean];
 const jobsCache = new WeakMap<Element, { spec: KeyframeSpec; jobs: Job[] }>();
 function jobsFor(el: SVGGraphicsElement, spec: KeyframeSpec): Job[] {
   const part = el.getAttribute("data-part");
-  const plan = planFor(spec, { part, color2: isColor2(el), bbox: () => el.getBBox() });
+  const plan = planFor(spec, { part, color2: isColor2(el), bbox: () => el.getBBox(), opacity: baseOpacity(el) });
   if (!plan) return [];
   const keep = samplesFor(spec, plan, part);
   const off = (t: number) => Math.min(1, t / spec.dur);
@@ -59,7 +60,7 @@ const sampled = new WeakMap<KeyframeSpec, Map<string, Sample[]>>();
 function samplesFor(spec: KeyframeSpec, plan: Plan, part: string | null) {
   let m = sampled.get(spec);
   if (!m) sampled.set(spec, (m = new Map()));
-  const key = `${part ?? ""}|${plan.dShapes}`;
+  const key = `${part ?? ""}|${plan.dShapes}|${plan.baseOp}`;
   let s = m.get(key);
   if (!s) m.set(key, (s = simplify(samplePlan(plan, spec.dur))));
   return s;
@@ -85,7 +86,7 @@ export function playKeyframes(svg: SVGSVGElement, spec: KeyframeSpec) {
     el.style.transformOrigin = "0 0";
     if (dash) {
       el.setAttribute("pathLength", "1");
-      el.style.strokeDasharray = "1 1";
+      el.style.strokeDasharray = "1 2";
     }
     const from = now.get(el);
     if (from) {
