@@ -1,17 +1,15 @@
-// Animation theo keyframe riêng của từng icon (Đợt 2): motion/keyframes/custom.json (làm tay, từng bộ phận)
-// và auto.json (tự sinh, cả khối), gộp lúc build thành /data/motion.<hash>.json, tải lười khi bật Animation.
-// Track: [ms, giá trị, easing "x1,y1,x2,y2" của đoạn tới mốc sau | null = tuyến tính].
-// Mỗi phần tử con của <svg> nhận một animation (Web Animations API) đã gộp: gốc (root) rồi bộ phận (part).
-// Icon không có keyframe dùng preset chung (motion-play.ts).
+// Chạy chuyển động trên website (Đợt 2) bằng Web Animations API, không thư viện ngoài.
+// Dữ liệu: motion/keyframes/custom.json (làm tay, từng bộ phận) và auto.json (tự sinh, cả khối), gộp lúc build
+// thành /data/motion.<hash>.json, tải lười. Icon không có keyframe dùng preset (presetSpec ở motion-presets.ts).
+// Mỗi phần tử con của <svg> nhận một animation đã gộp gốc (root) rồi bộ phận (part); preset draw vẽ lại từng nét.
+// Chạy lại khi đang chạy dở: không nhảy về đầu, mà nối mượt từ dáng hiện tại vào lượt mới (BLEND ms).
 import dataFiles from "@/generated/data-files.json";
+import { planFor, samplePlan, simplify, transformOf, num, type KeyframeSpec, type Plan, type Sample } from "./motion-core";
 
-export type Track = [number, number, string | null][];
-/** o: gốc biến đổi, "vb x y" (toạ độ viewBox) hoặc "fb x% y%" (hộp của chính phần tử). */
-export type PartSpec = { o: string; [track: string]: Track | string };
-export type KeyframeSpec = { dur: number; src?: string; kind?: string; root?: PartSpec; parts?: Record<string, PartSpec>; tint?: string };
+export type { Track, PartSpec, KeyframeSpec } from "./motion-core";
 
-const LAG = 50; // lớp màu phụ (tint) chạy trễ, như preset
-const FPS = 60;
+const BLEND = 120;
+const SHAPES = "path,line,polyline,polygon,rect,circle,ellipse";
 
 let cache: Record<string, KeyframeSpec> | null = null;
 let loading: Promise<Record<string, KeyframeSpec>> | null = null;
@@ -22,97 +20,80 @@ export function loadKeyframes() {
   return loading;
 }
 export const keyframesFor = (name: string) => cache?.[name];
+export const keyframesReady = () => cache !== null;
 
-function bezier(e: string | null, x: number) {
-  if (!e) return x;
-  const [x1, y1, x2, y2] = e.split(",").map(Number);
-  let lo = 0, hi = 1, t = x;
-  for (let i = 0; i < 30; i++) {
-    t = (lo + hi) / 2;
-    const bx = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t ** 2 * x2 + t ** 3;
-    if (bx < x) lo = t;
-    else hi = t;
-  }
-  return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3;
-}
-
-export function value(track: Track, t: number) {
-  if (t <= track[0][0]) return track[0][1];
-  for (let i = 0; i < track.length - 1; i++) {
-    const [t0, v0, e] = track[i], [t1, v1] = track[i + 1];
-    if (t <= t1) return t1 === t0 ? v1 : v0 + (v1 - v0) * bezier(e, (t - t0) / (t1 - t0));
-  }
-  return track[track.length - 1][1];
-}
-
-export type State = { r: number; tx: number; ty: number; sx: number; sy: number; d: number | null };
-export function stateAt(spec: PartSpec, t: number): State {
-  const s: State = { r: 0, tx: 0, ty: 0, sx: 1, sy: 1, d: null };
-  for (const [key, tr] of Object.entries(spec)) {
-    if (key === "o") continue;
-    const v = value(tr as Track, t);
-    if (key.startsWith("r")) s.r += v;
-    else if (key.startsWith("tx")) s.tx += v;
-    else if (key.startsWith("ty")) s.ty += v;
-    else if (key === "s" || key.startsWith("s2")) { s.sx *= v; s.sy *= v; }
-    else if (key.startsWith("sx")) s.sx *= v;
-    else if (key.startsWith("sy")) s.sy *= v;
-    else if (key === "d") s.d = v;
-  }
-  return s;
-}
-
-export function originOf(o: string, el: SVGGraphicsElement): [number, number] {
-  const [kind, x, y] = o.split(" ");
-  if (kind === "vb") return [parseFloat(x), parseFloat(y)];
-  const b = el.getBBox();
-  return [b.x + (b.width * parseFloat(x)) / 100, b.y + (b.height * parseFloat(y)) / 100];
-}
-
-const f = (n: number) => +n.toFixed(4);
-function transformOf(s: State, [ox, oy]: [number, number]) {
-  if (!s.r && !s.tx && !s.ty && s.sx === 1 && s.sy === 1) return "";
-  return `translate(${f(ox + s.tx)}px,${f(oy + s.ty)}px) rotate(${f(s.r)}deg) scale(${f(s.sx)},${f(s.sy)}) translate(${f(-ox)}px,${f(-oy)}px)`;
-}
+export const isColor2 = (el: Element) => el.matches('[data-color="color-2"]') || !!el.querySelector(':scope > [data-color="color-2"]');
+export const strokedShapes = (el: Element) =>
+  [el, ...Array.from(el.querySelectorAll(SHAPES))].filter((s) => s.matches(SHAPES) && getComputedStyle(s).stroke !== "none");
 
 const running = new WeakMap<SVGSVGElement, Animation[]>();
 
-/** Chạy keyframe của icon một lần trên <svg>. Trả về false nếu máy bật giảm chuyển động. */
+type Job = [SVGElement, Keyframe[], number, boolean];
+// Việc của từng phần tử (khung đã tính sẵn), giữ theo phần tử: rê chuột lại chỉ còn gọi animate.
+const jobsCache = new WeakMap<Element, { spec: KeyframeSpec; jobs: Job[] }>();
+function jobsFor(el: SVGGraphicsElement, spec: KeyframeSpec): Job[] {
+  const part = el.getAttribute("data-part");
+  const plan = planFor(spec, { part, color2: isColor2(el), bbox: () => el.getBBox() });
+  if (!plan) return [];
+  const keep = samplesFor(spec, plan, part);
+  const off = (t: number) => Math.min(1, t / spec.dur);
+  const jobs: Job[] = [];
+  if (plan.rootTf || plan.part || plan.op) {
+    const frames = keep.map((s) => {
+      const f: Keyframe = { offset: off(s.t), transform: transformOf(plan, s) || "none" };
+      if (plan.dSelf) f.strokeDashoffset = num(s.d ?? 0);
+      if (plan.op) f.opacity = num(s.op ?? 1);
+      return f;
+    });
+    jobs.push([el, frames, plan.lag, plan.dSelf]);
+  }
+  if (plan.dShapes) {
+    const frames = keep.map((s) => ({ offset: off(s.t), strokeDashoffset: num(s.d ?? 0) }));
+    for (const sh of strokedShapes(el)) jobs.push([sh as SVGElement, frames, plan.lag, true]);
+  }
+  return jobs;
+}
+// Khung đã lấy mẫu và rút gọn, theo spec và bộ phận (không phụ thuộc gốc biến đổi): rê chuột lại khỏi tính lại.
+const sampled = new WeakMap<KeyframeSpec, Map<string, Sample[]>>();
+function samplesFor(spec: KeyframeSpec, plan: Plan, part: string | null) {
+  let m = sampled.get(spec);
+  if (!m) sampled.set(spec, (m = new Map()));
+  const key = `${part ?? ""}|${plan.dShapes}`;
+  let s = m.get(key);
+  if (!s) m.set(key, (s = simplify(samplePlan(plan, spec.dur))));
+  return s;
+}
+
+/** Chạy chuyển động một lần trên <svg>. Trả về false nếu máy bật giảm chuyển động. */
 export function playKeyframes(svg: SVGSVGElement, spec: KeyframeSpec) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  running.get(svg)?.forEach((a) => a.cancel());
-  svg.classList.remove("is-playing"); // tắt preset nếu đang chạy dở
+  const prev = running.get(svg) ?? [];
+  // Dáng hiện tại của từng phần tử đang chạy dở, để nối mượt.
+  const now = new Map<Element, Keyframe>();
+  for (const a of prev) {
+    if (a.playState !== "running") continue;
+    const el = (a.effect as KeyframeEffect | null)?.target;
+    if (!el) continue;
+    const cs = getComputedStyle(el);
+    now.set(el, { transform: cs.transform, opacity: cs.opacity, strokeDashoffset: cs.strokeDashoffset });
+  }
+  prev.forEach((a) => a.cancel());
   const anims: Animation[] = [];
-  for (const node of Array.from(svg.children)) {
-    const el = node as SVGGraphicsElement;
-    const name = el.getAttribute("data-part") ?? "";
-    const isTint = name === "tint";
-    const part = isTint ? (spec.tint ? spec.parts?.[spec.tint] : undefined) : spec.parts?.[name];
-    if (!spec.root && !part) continue;
-    const lag = isTint && part ? LAG : 0;
-    const total = spec.dur + lag;
-    const rootO = spec.root ? originOf(spec.root.o, el) : null;
-    const partO = part ? originOf(part.o, el) : null;
-    const n = Math.max(2, Math.round((total / 1000) * FPS));
-    const frames: Keyframe[] = [];
-    for (let i = 0; i <= n; i++) {
-      const t = (total * i) / n;
-      const fr: Keyframe = { offset: i / n };
-      const tf = [spec.root && rootO ? transformOf(stateAt(spec.root, t), rootO) : "", part && partO ? transformOf(stateAt(part, t - lag), partO) : ""]
-        .filter(Boolean)
-        .join(" ");
-      fr.transform = tf || "none";
-      if (part && "d" in part) fr.strokeDashoffset = String(stateAt(part, t - lag).d ?? 0);
-      frames.push(fr);
-    }
-    const dash = !!part && "d" in part;
+  const run = (el: SVGElement, frames: Keyframe[], lag: number, dash: boolean) => {
     el.style.transformBox = "view-box";
     el.style.transformOrigin = "0 0";
     if (dash) {
       el.setAttribute("pathLength", "1");
       el.style.strokeDasharray = "1 1";
     }
-    const a = el.animate(frames, { duration: total, easing: "linear" });
+    const from = now.get(el);
+    if (from) {
+      // Bỏ các khung trong BLEND ms đầu, thay bằng dáng hiện tại: trình duyệt nội suy sang lượt mới.
+      const rest = frames.filter((f) => (f.offset as number) * spec.dur >= BLEND);
+      const keys = Object.keys(frames[0]).filter((k) => k !== "offset");
+      frames = [{ offset: 0, ...Object.fromEntries(keys.map((k) => [k, from[k]])) }, ...rest];
+    }
+    const a = el.animate(frames, { duration: spec.dur, delay: from ? 0 : lag, easing: "linear", fill: "backwards" });
     const clean = () => {
       if (running.get(svg) !== anims) return; // đã có lượt chạy mới thay chỗ
       el.style.removeProperty("transform-box");
@@ -125,6 +106,12 @@ export function playKeyframes(svg: SVGSVGElement, spec: KeyframeSpec) {
     a.onfinish = clean;
     a.oncancel = clean;
     anims.push(a);
+  };
+  for (const node of Array.from(svg.children)) {
+    const el = node as SVGGraphicsElement;
+    let c = jobsCache.get(el);
+    if (c?.spec !== spec) jobsCache.set(el, (c = { spec, jobs: jobsFor(el, spec) }));
+    for (const [target, frames, lag, dash] of c.jobs) run(target, frames, lag, dash);
   }
   running.set(svg, anims);
   return true;

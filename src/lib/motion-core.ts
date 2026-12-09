@@ -1,0 +1,208 @@
+// Lõi chuyển động dùng chung cho website (motion-keyframes.ts) và bản xuất Animated SVG (motion-export.ts).
+// Không phụ thuộc DOM: phần tử được mô tả qua ElInfo (nhãn bộ phận, có lớp color-2 không, hộp bao).
+//
+// Track: [ms, giá trị, easing của đoạn tới mốc sau]. Easing:
+//   null           tuyến tính
+//   "x1,y1,x2,y2"  cubic-bezier
+//   "s<bounce>"    lò xo (bounce 0 đến 0,95, như spring(duration, bounce) của Apple / Motion): đi từ giá trị
+//                  này tới giá trị mốc sau, vượt quá rồi dao động tắt dần, dừng đúng mốc sau. Thời lượng do
+//                  khoảng cách hai mốc quyết định. Nguồn viết "spring:<tên>", build đổi theo motion/springs.json.
+
+export type Track = [number, number, string | null][];
+/** o: gốc biến đổi, "vb x y" (toạ độ viewBox) hoặc "fb x% y%" (hộp của chính phần tử). */
+export type PartSpec = { o: string; [track: string]: Track | string };
+/** lag2: lớp color-2 chạy trễ (preset); draw: vẽ lại mọi nét bằng track d của root (preset). */
+export type KeyframeSpec = {
+  dur: number;
+  src?: string;
+  kind?: string;
+  root?: PartSpec;
+  parts?: Record<string, PartSpec>;
+  tint?: string;
+  lag2?: boolean;
+  draw?: boolean;
+};
+
+export const LAG = 50; // lớp màu phụ chạy trễ
+export const FPS = 60;
+
+function bezier(e: string, x: number) {
+  const [x1, y1, x2, y2] = e.split(",").map(Number);
+  let lo = 0, hi = 1, t = x;
+  for (let i = 0; i < 30; i++) {
+    t = (lo + hi) / 2;
+    const bx = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t ** 2 * x2 + t ** 3;
+    if (bx < x) lo = t;
+    else hi = t;
+  }
+  return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3;
+}
+
+// Lò xo tắt dần chuẩn hoá: tỉ số tắt dần z = 1 - bounce, tần số riêng 1. Thời gian lắng (biên độ còn 1%)
+// được co vào đúng đoạn [0, 1]; 20% cuối nhân dần về 0 để dừng đúng giá trị đích, không giật.
+const settleCache = new Map<number, number>();
+function settle(z: number) {
+  let ts = settleCache.get(z);
+  if (ts === undefined) {
+    if (z < 1) ts = Math.log(1 / Math.sqrt(1 - z * z) / 0.01) / z;
+    else for (ts = 1; (1 + ts) * Math.exp(-ts) > 0.01; ts += 0.01);
+    settleCache.set(z, ts);
+  }
+  return ts;
+}
+export function springEase(bounce: number, x: number) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const z = Math.min(1, Math.max(0.05, 1 - bounce));
+  const t = x * settle(z);
+  let err: number;
+  if (z < 1) {
+    const wd = Math.sqrt(1 - z * z);
+    err = Math.exp(-z * t) * (Math.cos(wd * t) + (z / wd) * Math.sin(wd * t));
+  } else err = (1 + t) * Math.exp(-t);
+  const w = x < 0.8 ? 1 : 0.5 + 0.5 * Math.cos((Math.PI * (x - 0.8)) / 0.2);
+  return 1 - err * w;
+}
+
+export function ease(e: string | null, x: number) {
+  if (!e) return x;
+  if (e[0] === "s") return springEase(parseFloat(e.slice(1)), x);
+  return bezier(e, x);
+}
+
+export function value(track: Track, t: number) {
+  if (t <= track[0][0]) return track[0][1];
+  for (let i = 0; i < track.length - 1; i++) {
+    const [t0, v0, e] = track[i], [t1, v1] = track[i + 1];
+    if (t <= t1) return t1 === t0 ? v1 : v0 + (v1 - v0) * ease(e, (t - t0) / (t1 - t0));
+  }
+  return track[track.length - 1][1];
+}
+
+export type State = { r: number; tx: number; ty: number; sx: number; sy: number; d: number | null; op: number | null };
+/** Cộng dồn các track: r*, tx*, ty* cộng; s, s2* nhân hai trục; sx*, sy* nhân một trục; d, op lấy thẳng. */
+export function stateAt(spec: PartSpec, t: number): State {
+  const s: State = { r: 0, tx: 0, ty: 0, sx: 1, sy: 1, d: null, op: null };
+  for (const [key, tr] of Object.entries(spec)) {
+    if (key === "o") continue;
+    const v = value(tr as Track, t);
+    if (key === "op") s.op = v;
+    else if (key === "d") s.d = v;
+    else if (key.startsWith("r")) s.r += v;
+    else if (key.startsWith("tx")) s.tx += v;
+    else if (key.startsWith("ty")) s.ty += v;
+    else if (key === "s" || key.startsWith("s2")) {
+      s.sx *= v;
+      s.sy *= v;
+    } else if (key.startsWith("sx")) s.sx *= v;
+    else if (key.startsWith("sy")) s.sy *= v;
+  }
+  return s;
+}
+
+export type Box = { x: number; y: number; width: number; height: number };
+/** Mô tả một phần tử con trực tiếp của <svg>. */
+export type ElInfo = { part: string | null; color2: boolean; bbox: () => Box };
+
+export type Plan = {
+  root?: PartSpec;
+  part?: PartSpec;
+  lag: number;
+  rootO: [number, number] | null;
+  partO: [number, number] | null;
+  /** root có track biến đổi hình (không chỉ d / op) */
+  rootTf: boolean;
+  /** d của chính phần tử (bộ phận) hay của mọi nét bên trong (preset draw) */
+  dSelf: boolean;
+  dShapes: boolean;
+  op: boolean;
+};
+
+function originOf(o: string, el: ElInfo): [number, number] {
+  const [kind, x, y] = o.split(" ");
+  if (kind === "vb") return [parseFloat(x), parseFloat(y)];
+  const b = el.bbox();
+  return [b.x + (b.width * parseFloat(x)) / 100, b.y + (b.height * parseFloat(y)) / 100];
+}
+
+/** Phần tử này chạy gì: root (cả icon), bộ phận (theo data-part, lớp tint theo spec.tint), trễ bao nhiêu. */
+export function planFor(spec: KeyframeSpec, el: ElInfo): Plan | null {
+  const isTint = el.part === "tint";
+  const part = spec.lag2 ? undefined : isTint ? (spec.tint ? spec.parts?.[spec.tint] : undefined) : el.part ? spec.parts?.[el.part] : undefined;
+  const root = spec.root;
+  if (!root && !part) return null;
+  const lag = (isTint && part) || (spec.lag2 && el.color2) ? LAG : 0;
+  return {
+    root,
+    part,
+    lag,
+    rootO: root ? originOf(root.o, el) : null,
+    partO: part ? originOf(part.o, el) : null,
+    rootTf: !!root && Object.keys(root).some((k) => !["o", "op", "d"].includes(k)),
+    dSelf: !!part && "d" in part,
+    dShapes: !!spec.draw && !!root && "d" in root,
+    op: !!root && "op" in root,
+  };
+}
+
+export type Sample = { t: number; root: number[]; part: number[]; d: number | null; op: number | null };
+const vec = (sp: PartSpec | undefined, t: number) => {
+  if (!sp) return [];
+  const s = stateAt(sp, t);
+  return [s.r, s.tx, s.ty, s.sx, s.sy];
+};
+
+/** Lấy mẫu 60 khung/giây cộng đúng các mốc keyframe, trong [0, dur] (chưa tính trễ). */
+export function samplePlan(plan: Plan, dur: number): Sample[] {
+  const n = Math.max(2, Math.round((dur / 1000) * FPS));
+  const keys = [plan.root, plan.part].flatMap((sp) =>
+    sp ? Object.entries(sp).flatMap(([k, tr]) => (k === "o" ? [] : (tr as Track).map(([ms]) => ms))) : [],
+  );
+  const times = [...new Set([...Array.from({ length: n + 1 }, (_, i) => (dur * i) / n), ...keys.filter((x) => x > 0 && x < dur)])]
+    .sort((a, b) => a - b)
+    .filter((x, i, arr) => i === 0 || x - arr[i - 1] > 0.5);
+  return times.map((t) => ({
+    t,
+    root: plan.rootTf ? vec(plan.root, t) : [],
+    part: vec(plan.part, t),
+    d: plan.dSelf ? (stateAt(plan.part!, t).d ?? 0) : plan.dShapes ? (stateAt(plan.root!, t).d ?? 0) : null,
+    op: plan.op ? (stateAt(plan.root!, t).op ?? 1) : null,
+  }));
+}
+
+const TOL = { t: 0.01, r: 0.3, s: 0.003, d: 0.004, op: 0.01 };
+const tolOf = [TOL.r, TOL.t, TOL.t, TOL.s, TOL.s];
+function straight(fr: Sample[], i: number, j: number) {
+  const a = fr[i], b = fr[j];
+  for (let k = i + 1; k < j; k++) {
+    const c = fr[k], u = (c.t - a.t) / (b.t - a.t);
+    const off = (x: number, y: number, z: number, tol: number) => Math.abs(x + (y - x) * u - z) > tol;
+    for (let n = 0; n < a.root.length; n++) if (off(a.root[n], b.root[n], c.root[n], tolOf[n])) return false;
+    for (let n = 0; n < a.part.length; n++) if (off(a.part[n], b.part[n], c.part[n], tolOf[n])) return false;
+    if (a.d !== null && off(a.d, b.d!, c.d!, TOL.d)) return false;
+    if (a.op !== null && off(a.op, b.op!, c.op!, TOL.op)) return false;
+  }
+  return true;
+}
+/** Bỏ khung nằm trên đường thẳng nối hai khung giữ lại (sai số dưới TOL). */
+export function simplify(fr: Sample[]) {
+  const keep = [fr[0]];
+  let i = 0;
+  while (i < fr.length - 1) {
+    let j = i + 1;
+    while (j + 1 < fr.length && straight(fr, i, j + 1)) j++;
+    keep.push(fr[j]);
+    i = j;
+  }
+  return keep;
+}
+
+export const num = (n: number) => String(+n.toFixed(3));
+const fnList = (v: number[], [ox, oy]: [number, number]) =>
+  `translate(${num(ox + v[1])}px,${num(oy + v[2])}px) rotate(${num(v[0])}deg) scale(${num(v[3])},${num(v[4])}) translate(${num(-ox)}px,${num(-oy)}px)`;
+/** Transform của một khung: root rồi bộ phận, luôn đủ danh sách hàm để trình duyệt nội suy từng hàm (không qua ma trận). */
+export function transformOf(plan: Plan, s: Sample) {
+  return [s.root.length && plan.rootO ? fnList(s.root, plan.rootO) : "", s.part.length && plan.partO ? fnList(s.part, plan.partO) : ""]
+    .filter(Boolean)
+    .join(" ");
+}
