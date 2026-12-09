@@ -1,0 +1,32 @@
+{
+  "icon": "globe",
+  "parts": [
+    "ball",
+    "lat",
+    "lon",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "lat",
+      "lon",
+      "ball"
+    ],
+    "outline-duo": [
+      "tint",
+      "lat",
+      "lon",
+      "ball"
+    ],
+    "fill": [
+      "lon",
+      "ball"
+    ],
+    "fill-duo": [
+      "ball",
+      "lat",
+      "lon"
+    ]
+  },
+  "options": []
+}

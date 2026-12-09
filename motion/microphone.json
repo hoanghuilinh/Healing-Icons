@@ -1,0 +1,30 @@
+{
+  "icon": "microphone",
+  "parts": [
+    "capsule",
+    "stand",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "capsule",
+      "stand",
+      "stand"
+    ],
+    "outline-duo": [
+      "tint",
+      "capsule",
+      "stand",
+      "stand"
+    ],
+    "fill": [
+      "capsule",
+      "stand"
+    ],
+    "fill-duo": [
+      "capsule",
+      "stand"
+    ]
+  },
+  "options": []
+}

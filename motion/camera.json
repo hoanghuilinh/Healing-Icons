@@ -1,0 +1,31 @@
+{
+  "icon": "camera",
+  "parts": [
+    "body",
+    "flash",
+    "lens",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "body",
+      "lens",
+      "flash"
+    ],
+    "outline-duo": [
+      "tint",
+      "body",
+      "lens",
+      "flash"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "lens",
+      "flash"
+    ]
+  },
+  "options": []
+}

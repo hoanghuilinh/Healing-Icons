@@ -1,0 +1,31 @@
+{
+  "icon": "triangle-warning",
+  "parts": [
+    "bar",
+    "dot",
+    "tint",
+    "tri"
+  ],
+  "partMap": {
+    "outline": [
+      "tri",
+      "bar",
+      "dot"
+    ],
+    "outline-duo": [
+      "tint",
+      "tri",
+      "bar",
+      "dot"
+    ],
+    "fill": [
+      "tri"
+    ],
+    "fill-duo": [
+      "tri",
+      "bar",
+      "dot"
+    ]
+  },
+  "options": []
+}

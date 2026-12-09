@@ -1,0 +1,31 @@
+{
+  "icon": "menu",
+  "parts": [
+    "bottom",
+    "mid",
+    "top"
+  ],
+  "partMap": {
+    "outline": [
+      "mid",
+      "top",
+      "bottom"
+    ],
+    "outline-duo": [
+      "mid",
+      "top",
+      "bottom"
+    ],
+    "fill": [
+      "mid",
+      "top",
+      "bottom"
+    ],
+    "fill-duo": [
+      "mid",
+      "top",
+      "bottom"
+    ]
+  },
+  "options": []
+}

@@ -11,3 +11,11 @@ Quy tắc layer, preset, easing, thời lượng: xem `.claude/skills/icon-motio
 - `partMap[style][i]` là phần của phần tử SVG thứ i trong file gốc; file icon gốc không bị sửa.
 - Đã kiểm tra: số phần tử khớp file gốc, `tint` trùng đúng các phần tử `data-color="color-2"` của Outline Duo.
 - `shapeChanges` ghi chỗ Fill gộp nhiều phần thành một path (gear, circle-check, lock, eye, paper-plane, map-pin, calendar Fill Duo): muốn animation riêng từng phần ở style đó thì Linh tách path trong Figma.
+
+## 30 icon làm tay bằng lò xo (09/12/2026)
+plus, xmark, check, copy, pen, filter, link, sliders, menu, volume, microphone, camera, image, message, wifi, globe,
+credit-card, bookmark, folder, gift, key, cloud, bolt, moon, battery, clock, circle-info, triangle-warning, lightbulb, rocket.
+Sửa ở `scripts/motion-springs/gen.py` rồi chạy `python3 scripts/motion-springs/gen.py`: ghi `motion/<tên>.json` (partMap) và
+`motion/keyframes/springs.json`. Không sửa tay hai file đó. Build gộp `auto.json` < `custom.json` < `springs.json`
+(`custom.json` do `scripts/motion-iconly/gen.py` ghi đè nên để riêng). Sau khi sửa: `npm run icons`, `npm run motion:check`,
+`npm run build`, `npm run motion:verify`.

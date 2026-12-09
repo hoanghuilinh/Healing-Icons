@@ -1,0 +1,26 @@
+{
+  "icon": "xmark",
+  "parts": [
+    "a",
+    "b"
+  ],
+  "partMap": {
+    "outline": [
+      "a",
+      "b"
+    ],
+    "outline-duo": [
+      "a",
+      "b"
+    ],
+    "fill": [
+      "a",
+      "b"
+    ],
+    "fill-duo": [
+      "a",
+      "b"
+    ]
+  },
+  "options": []
+}

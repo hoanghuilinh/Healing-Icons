@@ -1,0 +1,27 @@
+{
+  "icon": "clock",
+  "parts": [
+    "face",
+    "hands",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "face",
+      "hands"
+    ],
+    "outline-duo": [
+      "tint",
+      "face",
+      "hands"
+    ],
+    "fill": [
+      "face"
+    ],
+    "fill-duo": [
+      "face",
+      "hands"
+    ]
+  },
+  "options": []
+}

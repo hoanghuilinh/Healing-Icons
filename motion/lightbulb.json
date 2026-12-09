@@ -1,0 +1,27 @@
+{
+  "icon": "lightbulb",
+  "parts": [
+    "base",
+    "bulb",
+    "glow"
+  ],
+  "partMap": {
+    "outline": [
+      "base",
+      "bulb"
+    ],
+    "outline-duo": [
+      "glow",
+      "base",
+      "bulb"
+    ],
+    "fill": [
+      "bulb"
+    ],
+    "fill-duo": [
+      "glow",
+      "base"
+    ]
+  },
+  "options": []
+}

@@ -1,0 +1,21 @@
+{
+  "icon": "check",
+  "parts": [
+    "mark"
+  ],
+  "partMap": {
+    "outline": [
+      "mark"
+    ],
+    "outline-duo": [
+      "mark"
+    ],
+    "fill": [
+      "mark"
+    ],
+    "fill-duo": [
+      "mark"
+    ]
+  },
+  "options": []
+}

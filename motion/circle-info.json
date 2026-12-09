@@ -1,0 +1,30 @@
+{
+  "icon": "circle-info",
+  "parts": [
+    "circle",
+    "dot",
+    "stem",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "circle",
+      "stem",
+      "dot"
+    ],
+    "outline-duo": [
+      "tint",
+      "circle",
+      "stem",
+      "dot"
+    ],
+    "fill": [
+      "circle"
+    ],
+    "fill-duo": [
+      "circle",
+      "stem"
+    ]
+  },
+  "options": []
+}

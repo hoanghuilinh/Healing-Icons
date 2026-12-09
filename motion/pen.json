@@ -1,0 +1,23 @@
+{
+  "icon": "pen",
+  "parts": [
+    "pen",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "pen"
+    ],
+    "outline-duo": [
+      "tint",
+      "pen"
+    ],
+    "fill": [
+      "pen"
+    ],
+    "fill-duo": [
+      "pen"
+    ]
+  },
+  "options": []
+}

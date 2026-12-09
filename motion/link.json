@@ -1,0 +1,28 @@
+{
+  "icon": "link",
+  "parts": [
+    "a",
+    "b",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "b",
+      "a"
+    ],
+    "outline-duo": [
+      "tint",
+      "b",
+      "a"
+    ],
+    "fill": [
+      "b",
+      "a"
+    ],
+    "fill-duo": [
+      "b",
+      "a"
+    ]
+  },
+  "options": []
+}

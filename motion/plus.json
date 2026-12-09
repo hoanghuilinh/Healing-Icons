@@ -1,0 +1,26 @@
+{
+  "icon": "plus",
+  "parts": [
+    "h",
+    "v"
+  ],
+  "partMap": {
+    "outline": [
+      "v",
+      "h"
+    ],
+    "outline-duo": [
+      "v",
+      "h"
+    ],
+    "fill": [
+      "h",
+      "v"
+    ],
+    "fill-duo": [
+      "h",
+      "v"
+    ]
+  },
+  "options": []
+}

@@ -1,0 +1,28 @@
+{
+  "icon": "folder",
+  "parts": [
+    "back",
+    "front",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "back",
+      "front"
+    ],
+    "outline-duo": [
+      "tint",
+      "back",
+      "front"
+    ],
+    "fill": [
+      "back",
+      "front"
+    ],
+    "fill-duo": [
+      "front",
+      "back"
+    ]
+  },
+  "options": []
+}

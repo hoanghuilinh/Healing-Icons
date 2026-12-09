@@ -1,0 +1,33 @@
+{
+  "icon": "credit-card",
+  "parts": [
+    "card",
+    "num"
+  ],
+  "partMap": {
+    "outline": [
+      "card",
+      "card",
+      "num",
+      "num"
+    ],
+    "outline-duo": [
+      "card",
+      "card",
+      "card",
+      "num",
+      "num"
+    ],
+    "fill": [
+      "card",
+      "card"
+    ],
+    "fill-duo": [
+      "card",
+      "card",
+      "num",
+      "num"
+    ]
+  },
+  "options": []
+}

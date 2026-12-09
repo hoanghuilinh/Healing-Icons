@@ -1,0 +1,27 @@
+{
+  "icon": "battery",
+  "parts": [
+    "body",
+    "cap",
+    "level"
+  ],
+  "partMap": {
+    "outline": [
+      "body",
+      "body"
+    ],
+    "outline-duo": [
+      "level",
+      "body",
+      "body"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "level",
+      "cap"
+    ]
+  },
+  "options": []
+}
