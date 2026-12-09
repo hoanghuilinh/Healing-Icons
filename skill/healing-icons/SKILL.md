@@ -28,6 +28,7 @@ Shape:
 {
   "styles": ["outline", "outline-duo", "fill", "fill-duo"],
   "svg": "https://healing-icons.vercel.app/svg/{style}/{name}.svg",
+  "animatedSvg": "https://healing-icons.vercel.app/svg-animated/{style}/{name}.svg",
   "categories": [{ "slug": "bookmarks-favorites", "label": "Bookmarks & Favorites" }],
   "icons": [{ "name": "heart", "category": "bookmarks-favorites", "styles": ["outline", "outline-duo", "fill", "fill-duo"], "tags": ["favorite", "like", "love"] }]
 }
@@ -90,6 +91,22 @@ The grid is 18, so icons look sharpest at 18, 24, 36 or 48 px. Common choices: 1
 - Icon-only button: put `aria-label` on the button, keep `aria-hidden="true"` on the `<svg>`.
 - Never rely on the icon alone to carry meaning in body text.
 
-## 5. Credit
+## 5. Animated icons
+
+Every icon also comes as an animated SVG that plays on its own, with no JavaScript:
+
+```
+https://healing-icons.vercel.app/svg-animated/<style>/<name>.svg
+```
+
+Example: `https://healing-icons.vercel.app/svg-animated/outline/bell.svg`
+
+- The file loops: the icon moves once, rests for 1.2 seconds, then plays again. It works inline, in `<img>` and as a CSS background.
+- The motion is plain CSS `@keyframes` inside a `<style>` tag, scoped to the class on the `<svg>` (for example `hi-bell-outline`). Keep that class and the `<style>` when you inline it.
+- It respects `prefers-reduced-motion`: users who turn off motion see a still icon.
+- Use animation sparingly: an empty state, a success message, a hero or feature card. Keep interface controls (toolbars, menus, buttons) on the static SVG.
+- To play once or on hover instead of looping, open the icon on the website and use the Animated tab (Loop, Once, Hover).
+
+## 6. Credit
 
 MIT license: free for personal and commercial use. A link back to https://healing-icons.vercel.app is appreciated but not required.

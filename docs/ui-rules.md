@@ -56,7 +56,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Animation (Đợt 2) | Nút icon `animation-fast` cạnh Select (`aria-pressed`, mặc định tắt, lưu `hi:motion`). Bật thì rê chuột / chạm vào ô, icon chạy một lần (`playIcon` ở `src/lib/motion-play.ts`): keyframe riêng nếu có (dữ liệu tải khi bật), không thì preset (`presetSpec`); cùng chạy bằng `playKeyframes` (Web Animations API, lò xo). Máy bật giảm chuyển động luôn đứng yên |
 | Chuyển động trong chi tiết icon | Nút Play (ghost `icon-sm`, góc trên phải khung xem trước, `UiIcon play`); icon lớn chạy một lượt khi mở / đổi style và khi rê chuột. Tab code thứ tư "Animated": `SegmentedControl` Loop / Once / Hover và một dòng ghi chú, code từ `animatedSvg` |
 | Trang `/motion/` | 12 icon có keyframe riêng (`MotionShowcase`): `SegmentedControl` chọn style, nút Play all (outline), ô `rounded-3xl bg-muted/60`; lưới 2 / 3 / 6 cột. Link ở footer (Animated icons) |
-| Trang `/skill/` | Skill cho AI: khối code có nút copy (`CopyBlock`), nút tải ZIP (outline), danh sách đường dẫn cố định. Link ở menu đầu trang, footer (AI skill) và mục `skill` trong Docs hai ngôn ngữ |
+| Trang `/skill/` | Skill cho AI: khối code có nút copy (`CopyBlock`), nút tải ZIP (outline), danh sách đường dẫn cố định (`/icons.json`, `/svg/`, `/svg-animated/`, SKILL.md). Link ở menu đầu trang, footer (AI skill) và mục `skill` trong Docs hai ngôn ngữ |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
 

@@ -198,11 +198,38 @@ export function simplify(fr: Sample[]) {
 }
 
 export const num = (n: number) => String(+n.toFixed(3));
-const fnList = (v: number[], [ox, oy]: [number, number]) =>
-  `translate(${num(ox + v[1])}px,${num(oy + v[2])}px) rotate(${num(v[0])}deg) scale(${num(v[3])},${num(v[4])}) translate(${num(-ox)}px,${num(-oy)}px)`;
-/** Transform của một khung: root rồi bộ phận, luôn đủ danh sách hàm để trình duyệt nội suy từng hàm (không qua ma trận). */
-export function transformOf(plan: Plan, s: Sample) {
-  return [s.root.length && plan.rootO ? fnList(s.root, plan.rootO) : "", s.part.length && plan.partO ? fnList(s.part, plan.partO) : ""]
-    .filter(Boolean)
-    .join(" ");
+/** Hàm nào thay đổi trong cả lượt: [r, tx/ty, sx, sy] của root và của bộ phận. Hàm đứng yên ở giá trị gốc thì bỏ. */
+type Mask = { r: boolean; t: boolean; s: boolean; sxy: boolean };
+function maskOf(vs: number[][]): Mask {
+  const m: Mask = { r: false, t: false, s: false, sxy: false };
+  for (const v of vs) {
+    if (!v.length) continue;
+    if (Math.abs(v[0]) > 1e-4) m.r = true;
+    if (Math.abs(v[1]) > 1e-4 || Math.abs(v[2]) > 1e-4) m.t = true;
+    if (Math.abs(v[3] - 1) > 1e-4 || Math.abs(v[4] - 1) > 1e-4) m.s = true;
+    if (Math.abs(v[3] - v[4]) > 1e-4) m.sxy = true;
+  }
+  return m;
+}
+const fnList = (v: number[], [ox, oy]: [number, number], m: Mask) => {
+  if (!m.r && !m.t && !m.s) return "";
+  const f: string[] = [];
+  const pivot = m.r || m.s;
+  if (pivot || m.t) f.push(`translate(${num((pivot ? ox : 0) + v[1])}px,${num((pivot ? oy : 0) + v[2])}px)`);
+  if (m.r) f.push(`rotate(${num(v[0])}deg)`);
+  if (m.s) f.push(m.sxy ? `scale(${num(v[3])},${num(v[4])})` : `scale(${num(v[3])})`);
+  if (pivot) f.push(`translate(${num(-ox)}px,${num(-oy)}px)`);
+  return f.join(" ");
+};
+/**
+ * Transform của từng khung: root rồi bộ phận. Mọi khung cùng một danh sách hàm (trình duyệt nội suy từng hàm,
+ * không qua ma trận), chỉ giữ hàm có thay đổi để file gọn.
+ */
+export function transformsOf(plan: Plan, samples: Sample[]) {
+  const mr = maskOf(samples.map((s) => s.root)), mp = maskOf(samples.map((s) => s.part));
+  return samples.map((s) =>
+    [s.root.length && plan.rootO ? fnList(s.root, plan.rootO, mr) : "", s.part.length && plan.partO ? fnList(s.part, plan.partO, mp) : ""]
+      .filter(Boolean)
+      .join(" "),
+  );
 }

@@ -22,6 +22,10 @@ import { strToU8, zipSync } from "fflate";
 import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
 import { UI_ICONS } from "./ui-icons.ts";
+import { attr, bboxOf, parseSvgBody, serialize, setAttr, strokedShapes } from "./lib/svg-node.ts";
+import { animationCss, type ExportEl } from "../src/lib/motion-css.ts";
+import { presetFor, presetSpec } from "../src/lib/motion-presets.ts";
+import type { KeyframeSpec } from "../src/lib/motion-core.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ICONS_DIR = path.join(ROOT, "icons");
@@ -214,6 +218,38 @@ for (const icon of sorted) {
     );
   }
 }
+// Animated SVG cố định (lặp, nghỉ 1,2 giây): /svg-animated/<style>/<tên>.svg. Cùng CSS với tab Animated ở web.
+const animDir = path.join(ROOT, "public/svg-animated");
+rmSync(animDir, { recursive: true, force: true });
+for (const style of STYLES) mkdirSync(path.join(animDir, style), { recursive: true });
+const resolvedKf: Record<string, KeyframeSpec> = JSON.parse(kfJson);
+let animBytes = 0;
+for (const icon of sorted) {
+  for (const style of STYLES) {
+    const body = icon.bodies[style];
+    if (!body) continue;
+    const spec = resolvedKf[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style));
+    const kids = parseSvgBody(body);
+    const els: ExportEl[] = kids.map((n) => ({
+      part: attr(n, "data-part"),
+      color2: attr(n, "data-color") === "color-2" || n.children.some((c) => attr(c, "data-color") === "color-2"),
+      bbox: () => bboxOf(n),
+      dashSelf: () => setAttr(n, "pathLength", "1"),
+      dashShapes: () => {
+        const shapes = strokedShapes(n);
+        shapes.forEach((x) => setAttr(x, "pathLength", "1"));
+        return shapes.length;
+      },
+    }));
+    const cls = `hi-${icon.name}-${style}`;
+    const css = animationCss(els, spec, cls, "loop");
+    const out = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 18 18" class="${cls}">${serialize(kids)}<style>${css}</style></svg>\n`;
+    animBytes += out.length;
+    writeFileSync(path.join(animDir, style, `${icon.name}.svg`), out);
+  }
+}
+console.log(`svg-animated: ${(animBytes / 1048576).toFixed(1)} MB`);
+
 writeFileSync(
   path.join(ROOT, "public/icons.json"),
   JSON.stringify({
@@ -222,6 +258,7 @@ writeFileSync(
     viewBox: "0 0 18 18",
     styles: STYLES,
     svg: "https://healing-icons.vercel.app/svg/{style}/{name}.svg",
+    animatedSvg: "https://healing-icons.vercel.app/svg-animated/{style}/{name}.svg",
     categories: categories.map(({ slug, label }) => ({ slug, label })),
     icons: meta.map((m) => ({ name: m.n, category: m.c, styles: m.s, tags: m.t })),
   }),

@@ -23,6 +23,7 @@ const EXAMPLE = "Build a settings page with a sidebar: Profile, Notifications, S
 const ENDPOINTS = [
   { url: `${SITE}/icons.json`, text: "The catalog: every icon with its category, styles and tags." },
   { url: `${SITE}/svg/<style>/<name>.svg`, text: "One icon as a ready SVG, for example /svg/outline/heart.svg." },
+  { url: `${SITE}/svg-animated/<style>/<name>.svg`, text: "The same icon, animated with CSS (loops, no JavaScript), for example /svg-animated/outline/bell.svg." },
   { url: `${SITE}/skill/SKILL.md`, text: "The skill itself, as plain text." },
 ];
 
