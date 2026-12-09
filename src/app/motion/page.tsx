@@ -11,8 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/motion/" },
 };
 
-// Tối đa 12 icon (hiệu năng trên điện thoại, docs/motion-rules.md). Đều có keyframe riêng ở motion/keyframes/custom.json.
-const SHOWCASE = ["bell", "heart", "trash", "eye", "circle-check", "download", "map-pin", "refresh", "lock", "paper-plane", "sun", "user"];
+// Tối đa 12 icon (hiệu năng trên điện thoại, docs/motion-rules.md). Đều có keyframe riêng, lò xo (motion/keyframes/springs.json).
+const SHOWCASE = ["bell", "heart", "trash", "rocket", "circle-check", "wifi", "download", "sliders", "refresh", "gift", "eye", "sun"];
 
 export default function MotionPage() {
   const icons = SHOWCASE.map((n) => getIcon(n)).filter((i) => i !== null).map((i) => ({ n: i.n, b: i.b }));
