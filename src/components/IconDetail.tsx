@@ -8,7 +8,7 @@ import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-ty
 import { categoryLabel, useIconBody, useIconMeta } from "@/lib/icon-data";
 import { relatedIcons } from "@/lib/related";
 import { track } from "@vercel/analytics";
-import { colorValueOf, tintAttrs, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng } from "@/lib/svg-tools";
+import { colorValueOf, tintAttrs, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng, packageSnippet, FRAMEWORKS, type Framework } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -17,14 +17,16 @@ import { IconGlyph } from "@/components/IconGlyph";
 import type { ColorId } from "@/components/IconToolbar";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { playIcon } from "@/lib/motion-play";
+import { useStoredState } from "@/lib/stored-state";
 import { animatedSvg, exportSpecFor, type Trigger } from "@/lib/motion-export";
 import { lottieOf } from "@/lib/motion-lottie";
 import { LottiePreview } from "@/components/LottiePreview";
 
-type CodeTab = "svg" | "react" | "data-uri" | "animated";
+type CodeTab = "svg" | "react" | "npm" | "data-uri" | "animated";
 const TABS: { id: CodeTab; label: string }[] = [
   { id: "svg", label: "SVG" },
   { id: "react", label: "React" },
+  { id: "npm", label: "npm" },
   { id: "data-uri", label: "Data URI" },
   { id: "animated", label: "Animated" },
 ];
@@ -65,6 +67,7 @@ export function IconDetail({
   const colorValue = colorValueOf(color);
   const svg = body ? buildSvg(body, { size: EXPORT_SIZE, color: colorValue }) : "";
   const [trigger, setTrigger] = useState<Trigger>("loop");
+  const [framework, setFramework] = useStoredState<Framework>("hi:framework", "react", (v): v is Framework => FRAMEWORKS.some((f) => f.value === v));
   const [animated, setAnimated] = useState("");
   // Animated SVG cần DOM (đo bộ phận) và dữ liệu keyframe: tính khi mở tab.
   useEffect(() => {
@@ -89,8 +92,10 @@ export function IconDetail({
       ? svg
       : tab === "react"
         ? svgToJsx(icon.n, body, { size: EXPORT_SIZE, color: colorValue })
-        : tab === "animated"
-          ? animated
+        : tab === "npm"
+          ? packageSnippet(framework, icon.n, activeStyle, { size: EXPORT_SIZE, color: colorValue })
+          : tab === "animated"
+            ? animated
           : svgDataUri(svg);
 
   // Chuyển động: chạy một lượt khi mở icon / đổi style, rê chuột vào khung xem trước hoặc bấm Play để chạy lại.
@@ -274,6 +279,17 @@ export function IconDetail({
             {/* Mỗi tab có vùng nội dung riêng (luôn render, ẩn khi không chọn) để aria-controls trỏ đúng. */}
             {TABS.map(({ id: t }) => (
               <TabsContent key={t} value={t} forceMount className="space-y-2 data-[state=inactive]:hidden">
+                {t === tab && t === "npm" && (
+                  <div className="space-y-2">
+                    <SegmentedControl value={framework} onValue={setFramework} items={FRAMEWORKS} ariaLabel="Framework" />
+                    <p className="text-xs text-muted-foreground">
+                      One component per icon, with motion built in (<code className="font-mono">animate</code>: hover, click, mount, loop).{" "}
+                      <Link href="/docs/#packages" className="text-foreground underline underline-offset-4">
+                        Docs
+                      </Link>
+                    </p>
+                  </div>
+                )}
                 {t === tab && t === "animated" && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -295,11 +311,12 @@ export function IconDetail({
                 )}
                 {t === tab && (
                   <div className="relative rounded-xl border border-border bg-muted/40">
-                    <pre tabIndex={0} aria-label="Code" className="rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring max-h-44 overflow-auto p-4 pr-12 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
+                    <pre tabIndex={0} aria-label="Code" className={cn("max-h-44 overflow-auto rounded-[inherit] p-4 pr-12 font-mono text-xs leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring", tab === "npm" ? "whitespace-pre" : "break-all whitespace-pre-wrap")}>
                       <code>{code}</code>
                     </pre>
-                    <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute top-2 right-2" disabled={!code} onClick={() => {
-                        copy(code, tab === "react" ? "React component" : tab === "svg" ? "SVG" : tab === "animated" ? "animated SVG" : "data URI");
+                    <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute top-2 right-2 bg-muted/90 backdrop-blur-sm" disabled={!code} onClick={() => {
+                        copy(code, tab === "react" ? "React component" : tab === "svg" ? "SVG" : tab === "animated" ? "animated SVG" : tab === "npm" ? `${FRAMEWORKS.find((f) => f.value === framework)!.label} code` : "data URI");
+                        if (tab === "npm") track("copy_package", { icon: icon.n, style: activeStyle, framework });
                         if (tab === "animated") track("copy_animated_svg", { icon: icon.n, style: activeStyle, trigger });
                       }}>
                       <UiIcon name="copy" />

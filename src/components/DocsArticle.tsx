@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CONTAINER, TOTAL_ICONS } from "@/lib/site";
 import { getIcon } from "@/lib/icons.server";
+import { CodeCopy } from "@/components/CodeCopy";
 import { PackagesDemo, type DemoIcon } from "@/components/PackagesDemo";
 
 // Nội dung trang Docs, hai ngôn ngữ (/docs/ tiếng Anh, /docs/vi/ tiếng Việt). Sửa nội dung thì sửa cả hai.
@@ -9,13 +10,7 @@ export type DocsLang = "en" | "vi";
 
 const C = ({ children }: { children: React.ReactNode }) => <code className="font-mono text-sm text-foreground">{children}</code>;
 
-function Code({ children }: { children: string }) {
-  return (
-    <pre tabIndex={0} aria-label="Code" className="overflow-x-auto rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <code>{children}</code>
-    </pre>
-  );
-}
+const Code = ({ children }: { children: string }) => <CodeCopy code={children} />;
 
 const total = TOTAL_ICONS.toLocaleString("en-US");
 const SPRITE = `<!-- once, right after <body> -->\n<svg xmlns="http://www.w3.org/2000/svg" style="display:none">\n  <symbol id="hi-star" viewBox="0 0 18 18">...</symbol>\n  <symbol id="hi-heart" viewBox="0 0 18 18">...</symbol>\n</svg>\n\n<!-- anywhere -->\n<svg width="24" height="24" class="icon"><use href="#hi-star" /></svg>`;
@@ -55,6 +50,27 @@ const PROPS: Record<DocsLang, [string, string, string][]> = {
     ["animate", "\"none\"", "\"hover\", \"click\", \"mount\", \"loop\" hoặc \"none\""],
   ],
 };
+// Version đang có trên npm (shields.io đọc trực tiếp từ npm, luôn mới).
+function NpmBadges() {
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {(["react", "vue", "svelte"] as const).map((f) => (
+        <li key={f}>
+          <a href={`https://www.npmjs.com/package/@healing-icons/${f}`} className="block rounded outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`https://img.shields.io/npm/v/@healing-icons/${f}?label=%40healing-icons%2F${f}&color=059669`}
+              alt={`@healing-icons/${f} version on npm`}
+              height={20}
+              className="h-5 w-auto"
+              loading="lazy"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
 function PropsTable({ lang }: { lang: DocsLang }) {
   const head = lang === "vi" ? ["Prop", "Mặc định", "Ý nghĩa"] : ["Prop", "Default", "Description"];
   return (
@@ -175,6 +191,7 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               One component per icon for React, Vue and Svelte, in all 4 styles, with motion built in. Import only what you use; the
               rest is left out of your bundle.
             </p>
+            <NpmBadges />
             <Code>{INSTALL}</Code>
             <p>
               Outline is the default entry. Other styles have their own path: <C>/outline-duo</C>, <C>/fill</C>, <C>/fill-duo</C>.
@@ -307,6 +324,7 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               Mỗi icon là một component cho React, Vue và Svelte, đủ 4 style, có sẵn chuyển động. Chỉ import icon cần dùng; phần
               còn lại không vào bundle.
             </p>
+            <NpmBadges />
             <Code>{INSTALL}</Code>
             <p>
               Outline là mặc định. Style khác có đường dẫn riêng: <C>/outline-duo</C>, <C>/fill</C>, <C>/fill-duo</C>. Tên

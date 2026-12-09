@@ -1,5 +1,7 @@
 # @healing-icons/svelte
 
+[![npm](https://img.shields.io/npm/v/@healing-icons/svelte?color=059669)](https://www.npmjs.com/package/@healing-icons/svelte) [![downloads](https://img.shields.io/npm/dm/@healing-icons/svelte?color=059669)](https://www.npmjs.com/package/@healing-icons/svelte)
+
 3,500+ icons in 4 styles as Svelte 5 components, with built-in spring animations. Tree-shakable, typed, MIT.
 
 [Browse all icons](https://healing-icons.vercel.app)

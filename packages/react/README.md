@@ -1,5 +1,7 @@
 # @healing-icons/react
 
+[![npm](https://img.shields.io/npm/v/@healing-icons/react?color=059669)](https://www.npmjs.com/package/@healing-icons/react) [![downloads](https://img.shields.io/npm/dm/@healing-icons/react?color=059669)](https://www.npmjs.com/package/@healing-icons/react)
+
 3,500+ icons in 4 styles as React components, with built-in spring animations. Tree-shakable, typed, MIT.
 
 [Browse all icons](https://healing-icons.vercel.app)
