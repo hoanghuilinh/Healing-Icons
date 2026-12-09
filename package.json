@@ -11,7 +11,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "icons:import": "node --experimental-strip-types scripts/icons-import.ts",
-    "motion:check": "node --experimental-strip-types scripts/motion-check.ts"
+    "motion:check": "node --experimental-strip-types scripts/motion-check.ts",
+    "motion:verify": "node --experimental-strip-types scripts/motion-verify.ts"
   },
   "dependencies": {
     "@tanstack/react-virtual": "^3.14.32",

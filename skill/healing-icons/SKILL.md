@@ -29,6 +29,7 @@ Shape:
   "styles": ["outline", "outline-duo", "fill", "fill-duo"],
   "svg": "https://healing-icons.vercel.app/svg/{style}/{name}.svg",
   "animatedSvg": "https://healing-icons.vercel.app/svg-animated/{style}/{name}.svg",
+  "lottie": "https://healing-icons.vercel.app/lottie/{style}/{name}.json",
   "categories": [{ "slug": "bookmarks-favorites", "label": "Bookmarks & Favorites" }],
   "icons": [{ "name": "heart", "category": "bookmarks-favorites", "styles": ["outline", "outline-duo", "fill", "fill-duo"], "tags": ["favorite", "like", "love"] }]
 }
@@ -106,6 +107,17 @@ Example: `https://healing-icons.vercel.app/svg-animated/outline/bell.svg`
 - It respects `prefers-reduced-motion`: users who turn off motion see a still icon.
 - Use animation sparingly: an empty state, a success message, a hero or feature card. Keep interface controls (toolbars, menus, buttons) on the static SVG.
 - To play once or on hover instead of looping, open the icon on the website and use the Animated tab (Loop, Once, Hover).
+
+### Lottie
+
+For native apps (iOS, Android, Flutter, React Native) or After Effects, use the Lottie JSON of the same motion:
+
+```
+https://healing-icons.vercel.app/lottie/<style>/<name>.json
+```
+
+- 72 x 72 px, 60 fps, loops. Black: recolor it in the player (for example lottie-ios `ColorValueProvider`, lottie-android `KeyPath` + `LottieProperty.COLOR`) or pick a color on the website before downloading.
+- On the web, prefer the animated SVG above: it needs no player library.
 
 ## 6. Credit
 

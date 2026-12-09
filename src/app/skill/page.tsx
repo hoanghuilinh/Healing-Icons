@@ -24,6 +24,7 @@ const ENDPOINTS = [
   { url: `${SITE}/icons.json`, text: "The catalog: every icon with its category, styles and tags." },
   { url: `${SITE}/svg/<style>/<name>.svg`, text: "One icon as a ready SVG, for example /svg/outline/heart.svg." },
   { url: `${SITE}/svg-animated/<style>/<name>.svg`, text: "The same icon, animated with CSS (loops, no JavaScript), for example /svg-animated/outline/bell.svg." },
+  { url: `${SITE}/lottie/<style>/<name>.json`, text: "The same motion as Lottie JSON (72 px, 60 fps, loops, black) for native apps and After Effects." },
   { url: `${SITE}/skill/SKILL.md`, text: "The skill itself, as plain text." },
 ];
 

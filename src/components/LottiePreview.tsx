@@ -19,17 +19,20 @@ function textHex(el: HTMLElement) {
 /**
  * Nút Lottie: mở khung phát thử (lottie-web bản light, chỉ tải khi mở) và nút tải JSON.
  * make(color): tạo Lottie JSON; color null là màu đang chọn của người dùng (dùng cho file tải về).
+ * trigger: phát thử đúng kiểu đang chọn: loop lặp, once chạy một lượt khi mở, hover chạy khi rê chuột; once / hover có nút Replay.
  */
-export function LottiePreview({ disabled, make, fileBase, onDownload }: {
+export function LottiePreview({ disabled, make, trigger, onDownload }: {
   disabled?: boolean;
+  trigger: "loop" | "once" | "hover";
   make: (previewColor: string | null) => Promise<object>;
-  fileBase: string;
   onDownload: (json: object) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [size, setSize] = useState<number | null>(null);
   // Khung nằm trong Portal nên gắn sau effect của lần mở: dùng callback ref.
   const [el, setEl] = useState<HTMLDivElement | null>(null);
+  const anim = useRef<AnimationItem | null>(null);
+  const replay = () => anim.current?.goToAndPlay(0, true);
   // Giữ hàm make mới nhất mà không chạy lại player mỗi lần component cha render.
   const makeRef = useRef(make);
   useEffect(() => {
@@ -38,21 +41,21 @@ export function LottiePreview({ disabled, make, fileBase, onDownload }: {
 
   useEffect(() => {
     if (!open || !el) return;
-    let anim: AnimationItem | null = null;
     let live = true;
     (async () => {
       const [json, file, { default: lottie }] = await Promise.all([makeRef.current(textHex(el)), makeRef.current(null), import("lottie-web/build/player/lottie_light")]);
       if (!live) return;
       setSize(new Blob([JSON.stringify(file)]).size);
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      anim = lottie.loadAnimation({ container: el, renderer: "svg", loop: true, autoplay: !still, animationData: json });
-      if (still) anim.goToAndStop(0, true);
+      anim.current = lottie.loadAnimation({ container: el, renderer: "svg", loop: trigger === "loop", autoplay: !still && trigger !== "hover", animationData: json });
+      if (still || trigger === "hover") anim.current.goToAndStop(0, true);
     })();
     return () => {
       live = false;
-      anim?.destroy();
+      anim.current?.destroy();
+      anim.current = null;
     };
-  }, [open, el]);
+  }, [open, el, trigger]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -63,9 +66,20 @@ export function LottiePreview({ disabled, make, fileBase, onDownload }: {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64" aria-label="Lottie preview">
-        <div ref={setEl} role="img" aria-label="Animation preview" className="mx-auto size-36 rounded-2xl bg-muted/60 p-6 text-foreground" />
+        <div
+          ref={setEl}
+          role="img"
+          aria-label="Animation preview"
+          onMouseEnter={trigger === "hover" ? replay : undefined}
+          className="mx-auto size-36 rounded-2xl bg-muted/60 p-6 text-foreground"
+        />
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-muted-foreground">JSON{size !== null && ` · ${(size / 1024).toFixed(1)} KB`}</span>
+          <span className="text-xs whitespace-nowrap text-muted-foreground">JSON{size !== null && ` · ${(size / 1024).toFixed(1)} KB`}</span>
+          {trigger !== "loop" && (
+            <Button variant="ghost" size="icon-sm" aria-label="Replay animation" className="ml-auto" onClick={replay}>
+              <UiIcon name="play" />
+            </Button>
+          )}
           <Button
             size="sm"
             onClick={async () => {
