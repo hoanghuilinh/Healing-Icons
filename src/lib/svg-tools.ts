@@ -119,3 +119,24 @@ export async function svgToPng(svg: string, size: number): Promise<Blob> {
 export async function copyText(text: string) {
   await navigator.clipboard.writeText(text);
 }
+
+export type Framework = "react" | "vue" | "svelte";
+export const FRAMEWORKS: { value: Framework; label: string }[] = [
+  { value: "react", label: "React" },
+  { value: "vue", label: "Vue" },
+  { value: "svelte", label: "Svelte" },
+];
+
+/** Đoạn code dùng icon qua gói npm @healing-icons/<framework> (Outline là đường dẫn gốc của gói). */
+export function packageSnippet(framework: Framework, name: string, style: string, opts: { size?: number; color?: string | null } = {}) {
+  const pkg = `@healing-icons/${framework}${style === "outline" ? "" : `/${style}`}`;
+  const comp = componentName(name);
+  const size = opts.size ?? 24;
+  const color = opts.color ? ` color="${opts.color}"` : "";
+  const install = `npm i @healing-icons/${framework}`;
+  if (framework === "react")
+    return `// ${install}\nimport { ${comp} } from "${pkg}";\n\n<${comp} size={${size}}${color} animate="hover" />`;
+  if (framework === "vue")
+    return `<!-- ${install} -->\n<script setup>\nimport { ${comp} } from "${pkg}";\n</script>\n\n<template>\n  <${comp} :size="${size}"${color} animate="hover" />\n</template>`;
+  return `<!-- ${install} -->\n<script>\n  import { ${comp} } from "${pkg}";\n</script>\n\n<${comp} size={${size}}${color} animate="hover" />`;
+}

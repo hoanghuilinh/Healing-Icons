@@ -4,6 +4,16 @@ Open source icon library: 3,500+ icons in 4 styles (Outline, Outline Duo, Fill, 
 
 Website: https://healing-icons.vercel.app
 
+## Packages
+
+| Package | Version |
+|---|---|
+| [@healing-icons/react](packages/react) | [![npm](https://img.shields.io/npm/v/@healing-icons/react?color=059669)](https://www.npmjs.com/package/@healing-icons/react) |
+| [@healing-icons/vue](packages/vue) | [![npm](https://img.shields.io/npm/v/@healing-icons/vue?color=059669)](https://www.npmjs.com/package/@healing-icons/vue) |
+| [@healing-icons/svelte](packages/svelte) | [![npm](https://img.shields.io/npm/v/@healing-icons/svelte?color=059669)](https://www.npmjs.com/package/@healing-icons/svelte) |
+
+Docs: https://healing-icons.vercel.app/docs/#packages
+
 ## Develop
 
 ```bash

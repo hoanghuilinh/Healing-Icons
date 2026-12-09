@@ -1,5 +1,7 @@
 # @healing-icons/vue
 
+[![npm](https://img.shields.io/npm/v/@healing-icons/vue?color=059669)](https://www.npmjs.com/package/@healing-icons/vue) [![downloads](https://img.shields.io/npm/dm/@healing-icons/vue?color=059669)](https://www.npmjs.com/package/@healing-icons/vue)
+
 3,500+ icons in 4 styles as Vue 3 components, with built-in spring animations. Tree-shakable, typed, MIT.
 
 [Browse all icons](https://healing-icons.vercel.app)
