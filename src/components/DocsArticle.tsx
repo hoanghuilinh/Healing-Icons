@@ -24,6 +24,11 @@ const lib = (text: string) => (
     {text}
   </Link>
 );
+const skill = (text: string) => (
+  <Link href="/skill/" className="text-foreground underline underline-offset-4">
+    {text}
+  </Link>
+);
 const kbd = <kbd className="rounded bg-muted px-1.5 font-sans text-xs">/</kbd>;
 
 type Section = { id: string; title: string; body: React.ReactNode };
@@ -112,6 +117,17 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               copying if you want to recolor them with CSS.
             </p>
           </>
+        ),
+      },
+      {
+        id: "skill",
+        title: "AI skill",
+        body: (
+          <p>
+            Working with Claude or another coding agent? Install the {skill("Healing Icons skill")} and the agent will pick icons from this
+            library, fetch the SVG from <C>/svg/&lt;style&gt;/&lt;name&gt;.svg</C> and inline it with <C>currentColor</C>. The full catalog is at{" "}
+            <C>/icons.json</C>.
+          </p>
         ),
       },
       {
@@ -207,6 +223,16 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
               thì chọn màu Black trước khi copy.
             </p>
           </>
+        ),
+      },
+      {
+        id: "skill",
+        title: "Skill cho AI",
+        body: (
+          <p>
+            Dùng Claude hoặc AI viết code khác? Cài {skill("skill Healing Icons")} để AI tự chọn icon trong bộ này, lấy SVG từ{" "}
+            <C>/svg/&lt;style&gt;/&lt;tên&gt;.svg</C> và chèn thẳng vào code với <C>currentColor</C>. Danh sách đầy đủ ở <C>/icons.json</C>.
+          </p>
         ),
       },
       {

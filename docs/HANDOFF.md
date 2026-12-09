@@ -10,6 +10,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
   - `image-plus-2`: chỉ có Fill Duo (`fill-duo/no-category/`, trong zip là `glyph-duo/no-category/`); thiếu Outline, Outline Duo, Fill. Nên xếp vào `editing` (cùng chỗ `image-plus`).
   - `video-2`: có Outline, Fill, Fill Duo (`photography-video/`); thiếu Outline Duo.
 - Sau Đợt 1 (PR #29 đến #35, 08/12/2026): màu Mixed + màu tự chọn, segmented gọn, sidebar scroll-spy, toolbar dính, phím tắt, icon liên quan, copy nhanh trên ô, gợi ý tìm kiếm, Vercel Analytics, copy SVG sprite, mục "Recently added" ở trang chủ (`data/added.json`, hiện khi lần import sau có icon mới), mục SVG sprite ở `/docs`, Copy link, ảnh Open Graph cho từng icon (thêm khoảng 140 MB vào bản build, build lâu hơn khoảng 1 phút), sidebar đếm theo style. Đã sửa 2 tag gõ sai (`seach`, `scibble`). Ảnh chia sẻ cho trang chủ và danh mục, sitemap.xml + robots.txt, thanh Copy SVG dính đáy ở trang icon trên điện thoại. Trang 404 gợi ý icon, trang `/changelog/`, sửa trợ năng (axe 0 lỗi), nén ảnh OG (40 MB), Docs tiếng Việt `/docs/vi/`.
+- Skill cho AI (09/12/2026): trang https://healing-icons.vercel.app/skill/, nội dung skill ở `skill/healing-icons/SKILL.md` (sửa ở đây, `npm run icons` tự đóng zip vào `public/skill/`). Build sinh thêm `public/svg/` (14.012 SVG) và `public/icons.json`, không commit.
 - Cập nhật sau này: Linh gửi zip cùng cấu trúc, Claude chạy `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo, Linh duyệt rồi `--apply`.
 
 ## Quyết định đã chốt
@@ -21,6 +22,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 | 08/12/2026 | Giữ tag tìm kiếm cũ | Khớp theo tên icon |
 | 08/12/2026 | Build tĩnh (`output: "export"`), website tiếng Anh | Brief yêu cầu build tĩnh; thư viện cho người dùng quốc tế |
 | 08/12/2026 | Chưa làm gói npm, Skill, Submit, Partners, Icon sets | Ngoài phạm vi Đợt 1 |
+| 09/12/2026 | Làm skill cho AI (Linh duyệt): đường dẫn cố định `/svg/<style>/<tên>.svg`, `/icons.json`, `skill/healing-icons/SKILL.md` tự viết, tải zip ở trang `/skill/` | Tham khảo cách Kubai làm skill nhưng chữ tự viết; tải zip từ web thay vì clone repo (repo private) |
 | 08/12/2026 | Đợt 2 bản đầu: animation bằng CSS/SVG (không Lottie), có bộ quy tắc chuyển động riêng (`docs/motion-rules.md`, bản nháp) | Nhẹ, đổi màu được; Healing không giống Iconly |
 | 08/12/2026 | Đợt 2 bám sát Iconly nhất có thể (Linh: "rất đúng kỳ vọng"): học và tái hiện cách chuyển động (phần nào động, kiểu, nhịp, easing, thời lượng) trên hình vẽ của Healing, rồi cải tiến. Thay cho quyết định "Healing không giống Iconly" trước đó | Giới hạn: không đưa file, đường vẽ hay keyframe gốc của Iconly vào Healing (bản quyền Iconly, Healing là MIT công khai); keyframe tự viết lại theo số đo |
 | 08/12/2026 | Tham khảo Iconly (tài khoản Pro của Linh) tải về `references/` bằng `scripts/references-iconly.py`, chỉ để học, không chép | Môi trường cloud giữ Developer API Key của Iconly (network secret cho `mcp.iconly.pro`); key tạo / thu hồi ở https://web.iconly.pro/settings/developer |

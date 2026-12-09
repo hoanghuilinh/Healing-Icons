@@ -18,6 +18,7 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { strToU8, zipSync } from "fflate";
 import { VIEWBOX, normalizeSvg } from "./lib/svg-normalize.ts";
 import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "../src/lib/icon-types.ts";
 import { UI_ICONS } from "./ui-icons.ts";
@@ -184,6 +185,41 @@ writeFileSync(
   path.join(genDir, "icons.json"),
   JSON.stringify(sorted.map((i) => ({ ...meta.find((m) => m.n === i.name)!, b: i.bodies }))),
 );
+
+// Đường dẫn cố định cho AI và skill: /svg/<style>/<tên>.svg và /icons.json (không hash, không commit).
+const svgDir = path.join(ROOT, "public/svg");
+rmSync(svgDir, { recursive: true, force: true });
+for (const style of STYLES) mkdirSync(path.join(svgDir, style), { recursive: true });
+for (const icon of sorted) {
+  for (const style of STYLES) {
+    const body = icon.bodies[style];
+    if (!body) continue;
+    writeFileSync(
+      path.join(svgDir, style, `${icon.name}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 18 18">${body}</svg>\n`,
+    );
+  }
+}
+writeFileSync(
+  path.join(ROOT, "public/icons.json"),
+  JSON.stringify({
+    name: "Healing Icons",
+    license: "MIT",
+    viewBox: "0 0 18 18",
+    styles: STYLES,
+    svg: "https://healing-icons.vercel.app/svg/{style}/{name}.svg",
+    categories: categories.map(({ slug, label }) => ({ slug, label })),
+    icons: meta.map((m) => ({ name: m.n, category: m.c, styles: m.s, tags: m.t })),
+  }),
+);
+
+// Skill cho AI: zip từ skill/healing-icons/ để tải ở trang /skill/.
+const skillSrc = path.join(ROOT, "skill/healing-icons");
+const skillFiles: Record<string, Uint8Array> = {};
+for (const f of readdirSync(skillSrc)) skillFiles[`healing-icons/${f}`] = strToU8(readFileSync(path.join(skillSrc, f), "utf8"));
+mkdirSync(path.join(ROOT, "public/skill"), { recursive: true });
+writeFileSync(path.join(ROOT, "public/skill/SKILL.md"), readFileSync(path.join(skillSrc, "SKILL.md")));
+writeFileSync(path.join(ROOT, "public/skill/healing-icons.zip"), zipSync(skillFiles, { mtime: new Date("2026-01-01") }));
 
 // Icon giao diện: chỉ các icon khai báo trong scripts/ui-icons.ts.
 const uiOut: Record<string, string> = {};

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Vẽ khung đứng yên (frame đầu và cuối) của từng animation Iconly ra PNG 96px để so hình.
 const { chromium } = require("playwright"); const fs = require("fs"); const path = require("path"); const sharp = require("sharp");
 const ROOT = path.join(__dirname, "../../references/iconly-animations/");
