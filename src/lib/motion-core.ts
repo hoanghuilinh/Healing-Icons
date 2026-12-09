@@ -102,7 +102,8 @@ export function stateAt(spec: PartSpec, t: number): State {
 
 export type Box = { x: number; y: number; width: number; height: number };
 /** Mô tả một phần tử con trực tiếp của <svg>. */
-export type ElInfo = { part: string | null; color2: boolean; bbox: () => Box };
+/** opacity: độ mờ gốc của phần tử (thuộc tính opacity); animation độ mờ nhân với nó, không đè lên. */
+export type ElInfo = { part: string | null; color2: boolean; bbox: () => Box; opacity?: number };
 
 export type Plan = {
   root?: PartSpec;
@@ -116,6 +117,7 @@ export type Plan = {
   dSelf: boolean;
   dShapes: boolean;
   op: boolean;
+  baseOp: number;
 };
 
 function originOf(o: string, el: ElInfo): [number, number] {
@@ -142,6 +144,7 @@ export function planFor(spec: KeyframeSpec, el: ElInfo): Plan | null {
     dSelf: !!part && "d" in part,
     dShapes: !!spec.draw && !!root && "d" in root,
     op: !!root && "op" in root,
+    baseOp: el.opacity ?? 1,
   };
 }
 
@@ -165,8 +168,9 @@ export function samplePlan(plan: Plan, dur: number): Sample[] {
     t,
     root: plan.rootTf ? vec(plan.root, t) : [],
     part: vec(plan.part, t),
-    d: plan.dSelf ? (stateAt(plan.part!, t).d ?? 0) : plan.dShapes ? (stateAt(plan.root!, t).d ?? 0) : null,
-    op: plan.op ? (stateAt(plan.root!, t).op ?? 1) : null,
+    // d nhân 1,01: lúc ẩn hẳn, đoạn nét nằm trọn trước điểm đầu nên đầu nét bo tròn không hiện thành chấm.
+    d: plan.dSelf ? (stateAt(plan.part!, t).d ?? 0) * 1.01 : plan.dShapes ? (stateAt(plan.root!, t).d ?? 0) * 1.01 : null,
+    op: plan.op ? (stateAt(plan.root!, t).op ?? 1) * plan.baseOp : null,
   }));
 }
 

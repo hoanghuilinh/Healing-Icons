@@ -4,7 +4,7 @@
 // CSS sinh ở motion-css.ts (không cần DOM, build dùng để tạo /svg-animated/); animatedSvg là bản cho trình duyệt.
 import type { KeyframeSpec } from "./motion-core";
 import { animationCss, type ExportEl, type Trigger } from "./motion-css";
-import { isColor2, loadKeyframes, strokedShapes } from "./motion-keyframes";
+import { baseOpacity, isColor2, loadKeyframes, strokedShapes } from "./motion-keyframes";
 import { specFor } from "./motion-play";
 import type { IconStyle } from "./motion-types";
 
@@ -36,6 +36,7 @@ export function animatedSvg(body: string, spec: KeyframeSpec, opts: { id: string
       part: el.getAttribute("data-part"),
       color2: isColor2(el),
       bbox: () => el.getBBox(),
+      opacity: baseOpacity(el),
       dashSelf: () => el.setAttribute("pathLength", "1"),
       dashShapes: () => {
         const shapes = strokedShapes(el);

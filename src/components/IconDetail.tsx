@@ -18,6 +18,7 @@ import type { ColorId } from "@/components/IconToolbar";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { playIcon } from "@/lib/motion-play";
 import { animatedSvg, exportSpecFor, type Trigger } from "@/lib/motion-export";
+import { lottieOf } from "@/lib/motion-lottie";
 
 type CodeTab = "svg" | "react" | "data-uri" | "animated";
 const TABS: { id: CodeTab; label: string }[] = [
@@ -268,9 +269,25 @@ export function IconDetail({
               <TabsContent key={t} value={t} forceMount className="space-y-2 data-[state=inactive]:hidden">
                 {t === tab && t === "animated" && (
                   <div className="space-y-2">
-                    <SegmentedControl value={trigger} onValue={setTrigger} items={TRIGGERS} ariaLabel="Play animation" />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <SegmentedControl value={trigger} onValue={setTrigger} items={TRIGGERS} ariaLabel="Play animation" />
+                      <Button
+                        variant="outline"
+                        disabled={!body}
+                        onClick={async () => {
+                          if (!body) return;
+                          const spec = await exportSpecFor(icon.n, icon.c, activeStyle);
+                          const json = lottieOf(body, spec, { name: fileBase, color: colorValue ?? PNG_DEFAULT_COLOR, loop: trigger === "loop" });
+                          downloadBlob(new Blob([JSON.stringify(json)], { type: "application/json" }), `${fileBase}.json`);
+                          track("download_lottie", { icon: icon.n, style: activeStyle });
+                        }}
+                      >
+                        <UiIcon name="download" data-icon="inline-start" />
+                        Lottie
+                      </Button>
+                    </div>
                     <p className="text-xs text-muted-foreground">
-                      {trigger === "hover" ? "Plays on hover when the SVG is inline in HTML." : "Works in <img>, CSS backgrounds and inline HTML. No JavaScript needed."}
+                      {trigger === "hover" ? "Plays on hover when the SVG is inline in HTML." : "Works in <img>, CSS backgrounds and inline HTML. No JavaScript needed."} Lottie JSON for apps and After Effects uses the selected color.
                     </p>
                   </div>
                 )}
