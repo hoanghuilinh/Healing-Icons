@@ -2,8 +2,8 @@
 // Mỗi phần tử con của <svg>: một null layer mang chuyển động cả khối (root) và một shape layer mang chuyển động
 // bộ phận và độ mờ (Lottie không truyền opacity qua parent), cùng nằm dưới null layer phóng 400% (khung 18 thành 72 px). Transform của Lottie (vị trí, gốc, xoay,
 // co giãn) trùng đúng cách website ghép transform, nên chuyển động giống hệt. Vẽ nét (d) thành Trim Paths.
-// Khung hình lấy từ lõi (samplePlan, simplify): nội suy tuyến tính giữa các khung đã rút gọn.
-import { planFor, samplePlan, simplify, type KeyframeSpec, type Sample } from "./motion-core.ts";
+// Khung hình lấy từ lõi (samplePlan, 60 fps), ghép thành đoạn easing bezier của Lottie (xem animated()).
+import { planFor, samplePlan, type KeyframeSpec, type Sample } from "./motion-core.ts";
 import { attr, bboxOf, parseSvgBody, strokedShapes, type XNode } from "./svg-node.ts";
 
 const FR = 60;
@@ -309,11 +309,75 @@ function group(n: XNode, color: string, inh: Paint, trim: ((stroked: boolean) =>
 
 // ---------- chuyển động ----------
 type Kf = { t: number; s: number[]; o?: object; i?: object };
-function animated(times: number[], vals: number[][]) {
+
+// Ghép đoạn bằng easing bezier của Lottie thay cho từng khung 60 fps: mỗi chiều của đoạn [i, j] là đường Hermite bậc ba
+// (tay nắm x cố định 1/3 và 2/3, nên bezier của Lottie trùng đúng đường đó), độ dốc hai đầu tìm bằng bình phương tối thiểu.
+// Đoạn được nhận khi mọi mẫu bên trong lệch dưới tol; tham lam kéo dài đoạn tới hết mức. Lò xo cần vài đoạn, ease thường một đoạn.
+type Seg = { m0: number[]; m1: number[] };
+function fitSeg(ts: number[], vs: number[][], i: number, j: number, tol: number): Seg | null {
+  const T = ts[j] - ts[i];
+  const m0: number[] = [], m1: number[] = [];
+  for (let d = 0; d < vs[i].length; d++) {
+    const a = vs[i][d], b = vs[j][d];
+    // v(u) - (a·h00 + b·h01) = M0·h10 + M1·h11: hai ẩn, giải hệ chuẩn 2x2.
+    let s11 = 0, s12 = 0, s22 = 0, r1 = 0, r2 = 0;
+    for (let k = i + 1; k < j; k++) {
+      const u = (ts[k] - ts[i]) / T, u2 = u * u, u3 = u2 * u;
+      const h10 = u3 - 2 * u2 + u, h11 = u3 - u2, base = a * (2 * u3 - 3 * u2 + 1) + b * (3 * u2 - 2 * u3);
+      const y = vs[k][d] - base;
+      s11 += h10 * h10; s12 += h10 * h11; s22 += h11 * h11; r1 += h10 * y; r2 += h11 * y;
+    }
+    // Ít hơn 2 mẫu bên trong (hệ suy biến): độ dốc hai đầu lấy theo sai phân của mẫu kề (đoạn 2 điểm thành đường thẳng).
+    let M0 = ((vs[i + 1][d] - a) / (ts[i + 1] - ts[i])) * T;
+    let M1 = ((b - vs[j - 1][d]) / (ts[j] - ts[j - 1])) * T;
+    const det = s11 * s22 - s12 * s12;
+    if (j - i > 2 && Math.abs(det) > 1e-9 * Math.max(1, s11 * s22)) {
+      M0 = (r1 * s22 - r2 * s12) / det;
+      M1 = (r2 * s11 - r1 * s12) / det;
+    }
+    const D = b - a;
+    // Không đổi giá trị (D = 0) thì easing không chở được dao động: chỉ nhận đoạn đứng yên.
+    if (Math.abs(D) < 1e-9) {
+      if (Math.abs(M0) > 1e-9 || Math.abs(M1) > 1e-9) return null;
+      M0 = M1 = 0;
+    }
+    for (let k = i + 1; k < j; k++) {
+      const u = (ts[k] - ts[i]) / T, u2 = u * u, u3 = u2 * u;
+      const v = a * (2 * u3 - 3 * u2 + 1) + b * (3 * u2 - 2 * u3) + M0 * (u3 - 2 * u2 + u) + M1 * (u3 - u2);
+      if (Math.abs(v - vs[k][d]) > tol) return null;
+    }
+    m0.push(Math.abs(D) < 1e-9 ? 0 : M0 / D);
+    m1.push(Math.abs(D) < 1e-9 ? 0 : M1 / D);
+  }
+  return { m0, m1 };
+}
+function animated(times: number[], vals: number[][], tol: number) {
   if (vals.every((v) => v.every((x, j) => Math.abs(x - vals[0][j]) < 1e-6))) return st(vals[0].length === 1 ? vals[0][0] : vals[0]);
-  const k: Kf[] = times.map((t, i) => ({ t: r3(t), s: vals[i].map(r3), ...(i < times.length - 1 ? { o: { x: [0], y: [0] }, i: { x: [1], y: [1] } } : {}) }));
+  const k: Kf[] = [];
+  let i = 0;
+  while (i < times.length - 1) {
+    let j = i + 1, seg: Seg = fitSeg(times, vals, i, j, tol)!;
+    for (let n = j + 1; n < times.length; n++) {
+      const f = fitSeg(times, vals, i, n, tol);
+      if (!f) break;
+      j = n;
+      seg = f;
+    }
+    // Chiều đứng yên trong đoạn mượn easing của chiều đang chạy; mọi chiều cùng easing thì ghi một giá trị (lottie-web dùng x[0], y[0]).
+    const moving = vals[i].map((v, d) => Math.abs(vals[j][d] - v) > 1e-9);
+    const ref = Math.max(0, moving.indexOf(true));
+    const oy = seg.m0.map((m, d) => r3((moving[d] ? m : seg.m0[ref]) / 3));
+    const iy = seg.m1.map((m, d) => r3(1 - (moving[d] ? m : seg.m1[ref]) / 3));
+    const one = oy.every((y) => y === oy[0]) && iy.every((y) => y === iy[0]);
+    const ease = (x: number, ys: number[]) => (one ? { x: [x], y: [ys[0]] } : { x: ys.map(() => x), y: ys });
+    k.push({ t: r3(times[i]), s: vals[i].map(r3), o: ease(0.333, oy), i: ease(0.667, iy) });
+    i = j;
+  }
+  k.push({ t: r3(times[times.length - 1]), s: vals[vals.length - 1].map(r3) });
   return { a: 1, k };
 }
+// Sai số cho phép theo đơn vị của từng thuộc tính Lottie.
+const TOL = { p: 0.005, s: 0.15, r: 0.15, o: 0.5, trim: 0.2 };
 const toFrame = (ms: number) => (ms / 1000) * FR;
 
 function ks(o: Num2 | null, samples: Sample[], key: "root" | "part", lag: number, opacity: boolean) {
@@ -323,10 +387,10 @@ function ks(o: Num2 | null, samples: Sample[], key: "root" | "part", lag: number
   const [ox, oy] = o ?? [0, 0];
   return {
     a: st([ox, oy, 0]),
-    p: has ? animated(times, vs.map((v) => [ox + v[1], oy + v[2], 0])) : st([ox, oy, 0]),
-    s: has ? animated(times, vs.map((v) => [v[3] * 100, v[4] * 100, 100])) : st([100, 100, 100]),
-    r: has ? animated(times, vs.map((v) => [v[0]])) : st(0),
-    o: opacity ? animated(times, samples.map((s) => [(s.op ?? 1) * 100])) : st(100),
+    p: has ? animated(times, vs.map((v) => [ox + v[1], oy + v[2], 0]), TOL.p) : st([ox, oy, 0]),
+    s: has ? animated(times, vs.map((v) => [v[3] * 100, v[4] * 100, 100]), TOL.s) : st([100, 100, 100]),
+    r: has ? animated(times, vs.map((v) => [v[0]]), TOL.r) : st(0),
+    o: opacity ? animated(times, samples.map((s) => [(s.op ?? 1) * 100]), TOL.o) : st(100),
   };
 }
 
@@ -342,6 +406,9 @@ export function lottieOf(body: string, spec: KeyframeSpec, opts: { name: string;
   const op = Math.ceil(toFrame(total));
   const base = { ddd: 0, sr: 1, st: 0, ip: 0, op, ao: 0 };
   const layers: object[] = [];
+  const nulls: object[] = [];
+  const roots = new Map<string, number>();
+  let next = 2;
   const inh: Paint = { fill: color, stroke: null, fo: 1, so: 1, op: 1, w: 1, lc: 1, lj: 1, rule: 1 };
   kids.forEach((n, k) => {
     const plan = planFor(spec, {
@@ -350,7 +417,8 @@ export function lottieOf(body: string, spec: KeyframeSpec, opts: { name: string;
       bbox: () => bboxOf(n),
       stroked: strokedShapes(n).length > 0,
     });
-    const samples = plan ? simplify(samplePlan(plan, spec.dur)) : [];
+    // Mẫu 60 fps đầy đủ: animated() tự ghép thành ít đoạn easing.
+    const samples = plan ? samplePlan(plan, spec.dur) : [];
     const lag = plan?.lag ?? 0;
     // Trim Paths cho bộ phận vẽ nét (d của chính nó) hoặc preset draw (mọi nét bên trong).
     const trimOf = (stroked: boolean) => {
@@ -360,18 +428,26 @@ export function lottieOf(body: string, spec: KeyframeSpec, opts: { name: string;
       const at = samples.map((s) => toFrame(s.t + lag));
       const ds = samples.map((s) => s.d ?? 0);
       const clamp = (v: number) => Math.min(100, Math.max(0, v * 100));
-      return { ty: "tm", s: animated(at, ds.map((d) => [clamp(-d)])), o: st(0), m: 1, e: animated(at, ds.map((d) => [clamp(1 - d)])) };
+      return { ty: "tm", s: animated(at, ds.map((d) => [clamp(-d)]), TOL.trim), o: st(0), m: 1, e: animated(at, ds.map((d) => [clamp(1 - d)]), TOL.trim) };
     };
     const g = group(n, color, inh, plan ? trimOf : null);
     if (!g) return;
-    const rootInd = 2 + 2 * k, shapeInd = 3 + 2 * k;
-    layers.push(
-      { ...base, ty: 4, ind: shapeInd, parent: rootInd, nm: attr(n, "data-part") ?? `layer ${k + 1}`, ks: plan ? ks(plan.partO, samples, "part", lag, plan.op) : ks(null, [], "part", 0, false), shapes: [g], bm: 0 },
-      { ...base, ty: 3, ind: rootInd, parent: 1, nm: `motion ${k + 1}`, ks: plan ? ks(plan.rootO, samples, "root", lag, false) : ks(null, [], "root", 0, false) },
-    );
+    // Chuyển động gốc: phần tử có cùng chuyển động gốc (cùng tâm, cùng độ trễ) dùng chung một null layer; đứng yên thì gắn thẳng vào layer phóng.
+    const rootKs = plan ? ks(plan.rootO, samples, "root", lag, false) : null;
+    const rootKey = rootKs ? JSON.stringify(rootKs) : "";
+    let parent = 1;
+    if (rootKs && rootKey.includes('"a":1')) {
+      parent = roots.get(rootKey) ?? 0;
+      if (!parent) {
+        parent = next++;
+        roots.set(rootKey, parent);
+        nulls.push({ ...base, ty: 3, ind: parent, parent: 1, nm: `motion ${roots.size}`, ks: rootKs });
+      }
+    }
+    layers.push({ ...base, ty: 4, ind: next++, parent, nm: attr(n, "data-part") ?? `layer ${k + 1}`, ks: plan ? ks(plan.partO, samples, "part", lag, plan.op) : ks(null, [], "part", 0, false), shapes: [g], bm: 0 });
   });
   layers.reverse(); // Lottie: layer đầu nằm trên cùng; SVG: phần tử sau nằm trên
-  // đưa các null layer ra sau shape layer cùng cặp vẫn đúng thứ tự vẽ (null không vẽ gì)
+  layers.push(...nulls);
   return {
     v: "5.7.4",
     fr: FR,
