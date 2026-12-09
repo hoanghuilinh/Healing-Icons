@@ -19,3 +19,6 @@ Sửa ở `scripts/motion-springs/gen.py` rồi chạy `python3 scripts/motion-s
 `motion/keyframes/springs.json`. Không sửa tay hai file đó. Build gộp `auto.json` < `custom.json` < `springs.json`
 (`custom.json` do `scripts/motion-iconly/gen.py` ghi đè nên để riêng). Sau khi sửa: `npm run icons`, `npm run motion:check`,
 `npm run build`, `npm run motion:verify`.
+
+20 icon theo Iconly (`custom.json`) cũng được `gen.py` đổi sang lò xo và ghi vào `springs.json` (09/12/2026): sửa số đo gốc
+ở `scripts/motion-iconly/gen.py`, rồi chạy lại `scripts/motion-springs/gen.py`.

@@ -132,7 +132,50 @@ icon("rocket", 750, tint="body", root={"o": C, **slide(4, -4)},
               "fill": ["body", "flame"], "fill-duo": ["body", "body", "body", "flame", "body"]})
 
 assert len(ICONS) == 30, len(ICONS)
-out = {}
+
+# 20 icon làm theo số đo Iconly (motion/keyframes/custom.json, scripts/motion-iconly/gen.py) đổi sang lò xo (Linh duyệt
+# 09/12/2026): giữ đoạn đầu tới đỉnh đầu tiên, phần dao động tính tay phía sau thay bằng một đoạn lò xo về đích.
+# Độ nảy theo số lần đổi chiều sau đỉnh: 0 hoặc 1 bouncy, 2 wobbly, từ 3 shake; cú lật (scale qua số âm) snappy. Độ mờ (op) và nét (d) giữ nguyên.
+def springify(tr):
+    if len(tr) < 3:
+        return tr
+    final = tr[-1][1]
+    vals = [v for _, v, _ in tr]
+    peak = None
+    for i in range(1, len(vals) - 1):
+        a, b, c = vals[i - 1], vals[i], vals[i + 1]
+        if (b - a) * (c - b) < 0 and abs(b - final) > 1e-6:
+            peak = i
+            break
+    if peak is None:
+        # Giữ một lúc rồi về đúng điểm xuất phát (ví dụ co lại, giữ, bung ra): đoạn về đích thành lò xo.
+        if abs(vals[0] - final) < 1e-6 and abs(vals[-2] - final) > 1e-6:
+            out = [list(k) for k in tr]
+            out[-2][2] = BO
+            out[-1][2] = None
+            return out
+        return tr
+    dev = [v - final for v in vals[peak:-1]]
+    flips = sum(1 for x, y in zip(dev, dev[1:]) if x * y < 0)
+    name = SH if flips >= 3 else WO if flips == 2 else BO
+    if vals[peak] * final < 0:  # lật (scale qua số âm): lò xo ít nảy như icon tự sinh
+        name = SN
+    head = [list(k) for k in tr[:peak + 1]]
+    head[-1][2] = name
+    return head + [[tr[-1][0], final, None]]
+
+def springify_part(ps):
+    return {k: (v if k == "o" or k in ("op", "d") else springify(v)) for k, v in ps.items()}
+
+converted = {}
+for name, sp in json.load(open(os.path.join(ROOT, "motion/keyframes/custom.json"))).items():
+    c = dict(sp)
+    c["src"] = sp.get("src", "") + " (lò xo)"
+    if "root" in sp: c["root"] = springify_part(sp["root"])
+    if "parts" in sp: c["parts"] = {p: springify_part(ps) for p, ps in sp["parts"].items()}
+    converted[name] = c
+
+out = dict(converted)
 for name, (spec, pm) in ICONS.items():
     out[name] = spec
     if pm:
@@ -142,4 +185,4 @@ for name, (spec, pm) in ICONS.items():
             f.write("\n")
 with open(os.path.join(ROOT, "motion/keyframes/springs.json"), "w") as f:
     json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-print("ghi", len(out), "icon")
+print("ghi", len(out), "icon (30 làm tay, 20 đổi từ custom.json)")
