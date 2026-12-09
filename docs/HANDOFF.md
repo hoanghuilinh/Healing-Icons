@@ -50,6 +50,7 @@ Trạng thái dự án và việc tiếp theo. Cập nhật cuối mỗi phiên.
 - Ra mắt: chữ viết sẵn và 5 ảnh gallery ở `docs/launch/` (`launch-kit.md`), Linh tự đăng Product Hunt và gửi awesome list. Repo đang private: muốn gửi awesome list thì chuyển Public ở https://github.com/hoanghuilinh/Healing-Icons/settings (lịch sử git đã quét, không có secret).
 - Sau khi Release 1.0.0 xong (Linh duyệt 09/12/2026): đánh dấu bản 0.x lỗi thời trên npm, chạy ở máy có Node, cần đăng nhập npm (`npm login`, hỏi mã 2FA). Gỡ lại được bằng cách chạy lại với chuỗi rỗng `""`.
   `npm deprecate @healing-icons/react@"<1.0.0 || 0.0.0-stage" "Upgrade to 1.x: new API, see https://healing-icons.vercel.app/docs/#packages"` (làm tương tự cho `vue`, `svelte`). Các gói cũ khác của bản 0.x (nếu có) để nguyên.
+- Khoảng 06/01/2027 (Linh duyệt 09/12/2026): xem sự kiện `copy_package` theo `framework` ở https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (cần Vercel Pro mới thấy sự kiện; Hobby chỉ có lượt xem trang), gửi Claude để quyết định đầu tư framework nào (ví dụ thêm Angular, Solid, hoặc bỏ bớt).
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 
 ## Việc tiếp theo
