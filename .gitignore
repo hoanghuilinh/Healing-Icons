@@ -54,6 +54,6 @@ next-env.d.ts
 /public/svg/
 /public/icons.json
 /public/skill/
-/scripts/motion-iconly20/motion20.css
-/scripts/motion-iconly20/meta20.json
-/scripts/motion-iconly20/index.html
+/scripts/motion-iconly/motion20.css
+/scripts/motion-iconly/meta20.json
+/scripts/motion-iconly/index.html

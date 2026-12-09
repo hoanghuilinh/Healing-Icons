@@ -38,7 +38,10 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 ## Trên website (đã làm 08/12/2026, mặc định tắt)
 - Nút Animation trên thanh công cụ (cạnh Select), lưu `hi:motion`. Bật thì rê chuột hoặc chạm vào ô, icon chạy một lần theo preset (`presetFor`).
 - `prefers-reduced-motion: reduce`: luôn đứng yên, không phụ thuộc công tắc.
-- Build tự gắn `data-part` theo `partMap` (`tagParts` ở `scripts/icons-build.ts`) cho 20 icon thử nghiệm; animation riêng từng phần chưa bật trên web, chờ chốt hướng giống Iconly.
+- Build tự gắn `data-part` theo `partMap` (`tagParts` ở `scripts/icons-build.ts`) cho 20 icon thử nghiệm. Sau khi sửa `motion/`: `npm run motion:check` (bộ phận phải nằm cùng chỗ ở mọi style).
+- Keyframe riêng (09/12/2026), thứ tự ưu tiên: `motion/keyframes/custom.json` (20 icon làm tay, từng bộ phận) > `auto.json` (1.488 icon mức Sát nhất và Trung bình, cả khối) > preset. Build gộp thành `/data/motion.<hash>.json` (khoảng 62 KB gzip), chỉ tải khi bật Animation; chạy bằng Web Animations API (`src/lib/motion-keyframes.ts`), mỗi phần tử con một animation đã gộp gốc + bộ phận, lấy mẫu 60 khung/giây.
+- Nguồn keyframe: `scripts/motion-iconly/` (`gen.py` spec 20 icon; `auto.py` nhận dạng kiểu chuyển động của mẫu Iconly khớp nhất: lật, xoay, nghiêng, lắc, nhảy, nhún, phồng, rồi dựng lại bằng đường cong của Healing). Không chép keyframe gốc.
+- Trang `/motion/`: 12 icon có keyframe riêng, chạy một lượt khi mở và khi đổi style.
 
 ## Preset dùng chung (Linh duyệt 08/12/2026)
 Bản 2 (09/12/2026) theo số đo Iconly (`docs/motion-iconly.md`): easy ease `cubic-bezier(0.33, 0, 0.67, 1)`; bounce bật từ 60% lên 114% rồi nhún tắt dần; pulse phồng 117% rồi dao động tắt dần; wiggle lắc tắt dần 16 độ, 2 nhịp; rotate một vòng dài hơn 1,35 lần; slide 3,4 đơn vị. Dao động tính theo A(1-t)sin(kπt), kết thúc đứng yên hẳn.

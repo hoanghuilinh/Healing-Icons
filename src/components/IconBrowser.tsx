@@ -14,6 +14,7 @@ import { track } from "@vercel/analytics";
 import { useStoredState } from "@/lib/stored-state";
 import { presetFor } from "@/lib/motion-presets";
 import { playMotion } from "@/lib/motion-play";
+import { keyframesFor, loadKeyframes, playKeyframes } from "@/lib/motion-keyframes";
 import { ICON_COLORS, buildSprite, buildSvg, colorValueOf, copyText, downloadBlob, isCustomColor, mixedColor, tintAttrs } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -45,6 +46,10 @@ export function IconBrowser({ category = "all" }: { category?: string }) {
   );
   const [size, setSize] = useStoredState<number>("hi:size", 32, (v): v is number => (SIZE_PRESETS as readonly unknown[]).includes(v));
   const [motion, setMotion] = useStoredState<boolean>("hi:motion", false, (v): v is boolean => typeof v === "boolean");
+  // Bật Animation thì tải keyframe riêng của icon (một file, khoảng 100 KB gzip); chưa tải xong thì dùng preset.
+  useEffect(() => {
+    if (motion) void loadKeyframes();
+  }, [motion]);
 
   // Sidebar danh mục: đổi danh mục là sang trang khác nên sidebar dựng lại; khôi phục vị trí cuộn cũ
   // và nếu mục đang chọn nằm ngoài khung nhìn thì cuộn sidebar (không cuộn trang) tới đúng mục đó.
@@ -626,7 +631,10 @@ function IconCell({
   const onEnter = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!motion || !has) return;
     const svg = e.currentTarget.querySelector<SVGSVGElement>("svg.icon-glyph");
-    if (svg) playMotion(svg, presetFor(icon.n, icon.c, style));
+    if (!svg) return;
+    const spec = keyframesFor(icon.n);
+    if (spec) playKeyframes(svg, spec);
+    else playMotion(svg, presetFor(icon.n, icon.c, style));
   };
   return (
     // Ô là một khung chứa 2 nút anh em (mở chi tiết, copy nhanh): không lồng nút trong nút.

@@ -53,7 +53,8 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Icon mới (trang chủ) | Mục "Recently added", tối đa 24 icon, lấy từ `data/added.json` (do `icons:import --apply` ghi ngày). Không có icon mới thì ẩn |
 | Thống kê | `@vercel/analytics` (`<Analytics />` ở layout). Sự kiện: `copy_svg`, `download_svg`, `download_png`, `download_zip`, `copy_sprite`, `copy_link`, (`copy_svg` có `from`: grid, detail, detail-sticky), `search_no_results` (kèm từ khoá) |
 | Docs song ngữ | Nội dung ở `src/components/DocsArticle.tsx` (`CONTENT.en`, `CONTENT.vi`): sửa Docs thì sửa cả hai ngôn ngữ, cùng id mục. Nút chuyển English / Tiếng Việt ở đầu trang; hai trang khai báo `alternates.languages` (hreflang) |
-| Animation (Đợt 2) | Nút icon `animation-fast` cạnh Select (`aria-pressed`, mặc định tắt, lưu `hi:motion`). Bật thì rê chuột / chạm vào ô, icon chạy một lần (`playMotion` ở `src/lib/motion-play.ts`, preset theo `presetFor`). CSS ở `motion/presets.css` (import trong `globals.css`); máy bật giảm chuyển động luôn đứng yên |
+| Animation (Đợt 2) | Nút icon `animation-fast` cạnh Select (`aria-pressed`, mặc định tắt, lưu `hi:motion`). Bật thì rê chuột / chạm vào ô, icon chạy một lần: keyframe riêng nếu có (`playKeyframes` ở `src/lib/motion-keyframes.ts`, dữ liệu tải khi bật), không thì preset (`playMotion` ở `src/lib/motion-play.ts`, theo `presetFor`). CSS ở `motion/presets.css` (import trong `globals.css`); máy bật giảm chuyển động luôn đứng yên |
+| Trang `/motion/` | 12 icon có keyframe riêng (`MotionShowcase`): `SegmentedControl` chọn style, nút Play all (outline), ô `rounded-3xl bg-muted/60`; lưới 2 / 3 / 6 cột. Link ở footer (Animated icons) |
 | Trang `/skill/` | Skill cho AI: khối code có nút copy (`CopyBlock`), nút tải ZIP (outline), danh sách đường dẫn cố định. Link ở menu đầu trang, footer (AI skill) và mục `skill` trong Docs hai ngôn ngữ |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |
