@@ -36,7 +36,7 @@ function bezier(e: string | null, x: number) {
   return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3;
 }
 
-function value(track: Track, t: number) {
+export function value(track: Track, t: number) {
   if (t <= track[0][0]) return track[0][1];
   for (let i = 0; i < track.length - 1; i++) {
     const [t0, v0, e] = track[i], [t1, v1] = track[i + 1];
@@ -45,8 +45,8 @@ function value(track: Track, t: number) {
   return track[track.length - 1][1];
 }
 
-type State = { r: number; tx: number; ty: number; sx: number; sy: number; d: number | null };
-function stateAt(spec: PartSpec, t: number): State {
+export type State = { r: number; tx: number; ty: number; sx: number; sy: number; d: number | null };
+export function stateAt(spec: PartSpec, t: number): State {
   const s: State = { r: 0, tx: 0, ty: 0, sx: 1, sy: 1, d: null };
   for (const [key, tr] of Object.entries(spec)) {
     if (key === "o") continue;
@@ -62,7 +62,7 @@ function stateAt(spec: PartSpec, t: number): State {
   return s;
 }
 
-function originOf(o: string, el: SVGGraphicsElement): [number, number] {
+export function originOf(o: string, el: SVGGraphicsElement): [number, number] {
   const [kind, x, y] = o.split(" ");
   if (kind === "vb") return [parseFloat(x), parseFloat(y)];
   const b = el.getBBox();

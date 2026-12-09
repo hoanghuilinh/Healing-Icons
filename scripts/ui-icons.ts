@@ -40,6 +40,7 @@ export const UI_ICONS: Record<string, { name: string; style: StyleId }> = {
   shapes: o("shapes"),
   keyboard: o("keyboard"),
   pause: o("media-pause"),
+  play: o("media-play"),
   motion: o("animation-fast"),
   "motion-fill": f("animation-fast"),
   error: o("circle-xmark"),

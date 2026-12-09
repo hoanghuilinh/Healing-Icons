@@ -15,8 +15,22 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { UiIcon } from "@/components/UiIcon";
 import { IconGlyph } from "@/components/IconGlyph";
 import type { ColorId } from "@/components/IconToolbar";
+import { SegmentedControl } from "@/components/SegmentedControl";
+import { playIcon } from "@/lib/motion-play";
+import { animatedSvg, exportSpecFor, type Trigger } from "@/lib/motion-export";
 
-type CodeTab = "svg" | "react" | "data-uri";
+type CodeTab = "svg" | "react" | "data-uri" | "animated";
+const TABS: { id: CodeTab; label: string }[] = [
+  { id: "svg", label: "SVG" },
+  { id: "react", label: "React" },
+  { id: "data-uri", label: "Data URI" },
+  { id: "animated", label: "Animated" },
+];
+const TRIGGERS: { value: Trigger; label: string }[] = [
+  { value: "loop", label: "Loop" },
+  { value: "once", label: "Once" },
+  { value: "hover", label: "Hover" },
+];
 const PREVIEW_SIZES = [16, 24, 32, 48];
 const EXPORT_SIZE = 24;
 const PNG_SIZE = 256;
@@ -48,7 +62,41 @@ export function IconDetail({
   const [tab, setTab] = useState<CodeTab>("svg");
   const colorValue = colorValueOf(color);
   const svg = body ? buildSvg(body, { size: EXPORT_SIZE, color: colorValue }) : "";
-  const code = !body ? "" : tab === "svg" ? svg : tab === "react" ? svgToJsx(icon.n, body, { size: EXPORT_SIZE, color: colorValue }) : svgDataUri(svg);
+  const [trigger, setTrigger] = useState<Trigger>("loop");
+  const [animated, setAnimated] = useState("");
+  // Animated SVG cần DOM (đo bộ phận) và dữ liệu keyframe: tính khi mở tab.
+  useEffect(() => {
+    if (tab !== "animated" || !body) return;
+    let live = true;
+    void exportSpecFor(icon.n, icon.c, activeStyle).then((spec) => {
+      if (live) setAnimated(animatedSvg(body, spec, { id: `${icon.n}-${activeStyle}`, size: EXPORT_SIZE, color: colorValue, trigger }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [tab, body, icon.n, icon.c, activeStyle, colorValue, trigger]);
+  const code = !body
+    ? ""
+    : tab === "svg"
+      ? svg
+      : tab === "react"
+        ? svgToJsx(icon.n, body, { size: EXPORT_SIZE, color: colorValue })
+        : tab === "animated"
+          ? animated
+          : svgDataUri(svg);
+
+  // Chuyển động: chạy một lượt khi mở icon / đổi style, rê chuột vào khung xem trước hoặc bấm Play để chạy lại.
+  const preview = useRef<HTMLDivElement>(null);
+  const play = () => {
+    const el = preview.current?.querySelector("svg");
+    if (el) void playIcon(el, icon.n, icon.c, activeStyle);
+  };
+  useEffect(() => {
+    if (!body) return;
+    const t = window.setTimeout(play, 250);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [body, icon.n, activeStyle]);
 
   const copy = async (text: string, what: string) => {
     try {
@@ -88,8 +136,16 @@ export function IconDetail({
   return (
     <div>
     <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div {...tintAttrs(color)} className="icon-tint flex flex-col items-center justify-between gap-8 bg-muted/60 p-6 md:p-8">
-        <div className="flex flex-1 items-center justify-center py-6">
+      <div {...tintAttrs(color)} className="icon-tint relative flex flex-col items-center justify-between gap-8 bg-muted/60 p-6 md:p-8">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon-sm" aria-label="Play animation" className="absolute top-3 right-3 text-foreground" disabled={!body} onClick={play}>
+              <UiIcon name="play" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Play animation</TooltipContent>
+        </Tooltip>
+        <div ref={preview} onPointerEnter={play} className="flex flex-1 items-center justify-center py-6">
           <IconGlyph name={icon.n} category={icon.c} style={activeStyle} size={96} />
         </div>
         <div className="flex items-end gap-6">
@@ -201,19 +257,32 @@ export function IconDetail({
         <div className="space-y-2">
           <Tabs value={tab} onValueChange={(v) => setTab(v as CodeTab)} className="gap-2">
             <TabsList>
-              <TabsTrigger value="svg">SVG</TabsTrigger>
-              <TabsTrigger value="react">React</TabsTrigger>
-              <TabsTrigger value="data-uri">Data URI</TabsTrigger>
+              {TABS.map((t) => (
+                <TabsTrigger key={t.id} value={t.id}>
+                  {t.label}
+                </TabsTrigger>
+              ))}
             </TabsList>
             {/* Mỗi tab có vùng nội dung riêng (luôn render, ẩn khi không chọn) để aria-controls trỏ đúng. */}
-            {(["svg", "react", "data-uri"] as const).map((t) => (
-              <TabsContent key={t} value={t} forceMount className="data-[state=inactive]:hidden">
+            {TABS.map(({ id: t }) => (
+              <TabsContent key={t} value={t} forceMount className="space-y-2 data-[state=inactive]:hidden">
+                {t === tab && t === "animated" && (
+                  <div className="space-y-2">
+                    <SegmentedControl value={trigger} onValue={setTrigger} items={TRIGGERS} ariaLabel="Play animation" />
+                    <p className="text-xs text-muted-foreground">
+                      {trigger === "hover" ? "Plays on hover when the SVG is inline in HTML." : "Works in <img>, CSS backgrounds and inline HTML. No JavaScript needed."}
+                    </p>
+                  </div>
+                )}
                 {t === tab && (
                   <div className="relative rounded-xl border border-border bg-muted/40">
                     <pre tabIndex={0} aria-label="Code" className="rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring max-h-44 overflow-auto p-4 pr-12 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">
                       <code>{code}</code>
                     </pre>
-                    <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute top-2 right-2" disabled={!code} onClick={() => copy(code, tab === "react" ? "React component" : tab === "svg" ? "SVG" : "data URI")}>
+                    <Button variant="ghost" size="icon-sm" aria-label="Copy code" className="absolute top-2 right-2" disabled={!code} onClick={() => {
+                        copy(code, tab === "react" ? "React component" : tab === "svg" ? "SVG" : tab === "animated" ? "animated SVG" : "data URI");
+                        if (tab === "animated") track("copy_animated_svg", { icon: icon.n, style: activeStyle, trigger });
+                      }}>
                       <UiIcon name="copy" />
                     </Button>
                   </div>
