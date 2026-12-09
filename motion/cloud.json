@@ -1,0 +1,26 @@
+{
+  "icon": "cloud",
+  "parts": [
+    "arc",
+    "cloud",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "cloud",
+      "arc"
+    ],
+    "outline-duo": [
+      "tint",
+      "cloud",
+      "arc"
+    ],
+    "fill": [
+      "cloud"
+    ],
+    "fill-duo": [
+      "cloud"
+    ]
+  },
+  "options": []
+}

@@ -17,7 +17,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "out");
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"];
 // 12 icon có keyframe làm tay + vài icon dùng preset / keyframe tự sinh.
-const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle"];
+const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle", "sliders", "wifi", "battery", "xmark"];
 const LOTTIE_ICONS = [...WEB_ICONS, "apple", "arrow-rotate", "candy", "download", "envelope", "eye", "heart", "lock", "user"];
 const MAX_WEB = 0.05;
 const MAX_LOTTIE_MEDIAN = 0.005;

@@ -1,0 +1,36 @@
+{
+  "icon": "gift",
+  "parts": [
+    "box",
+    "lid",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "box",
+      "lid",
+      "lid",
+      "box",
+      "lid"
+    ],
+    "outline-duo": [
+      "tint",
+      "box",
+      "lid",
+      "lid",
+      "box",
+      "lid"
+    ],
+    "fill": [
+      "box",
+      "box",
+      "lid"
+    ],
+    "fill-duo": [
+      "box",
+      "box",
+      "lid"
+    ]
+  },
+  "options": []
+}

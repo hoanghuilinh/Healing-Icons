@@ -1,0 +1,33 @@
+{
+  "icon": "wifi",
+  "parts": [
+    "dot",
+    "mid",
+    "outer",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "dot",
+      "mid",
+      "outer"
+    ],
+    "outline-duo": [
+      "tint",
+      "dot",
+      "mid",
+      "outer"
+    ],
+    "fill": [
+      "dot",
+      "mid",
+      "outer"
+    ],
+    "fill-duo": [
+      "dot",
+      "mid",
+      "outer"
+    ]
+  },
+  "options": []
+}

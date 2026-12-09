@@ -1,0 +1,28 @@
+{
+  "icon": "copy",
+  "parts": [
+    "back",
+    "front",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "back",
+      "front"
+    ],
+    "outline-duo": [
+      "back",
+      "tint",
+      "front"
+    ],
+    "fill": [
+      "back",
+      "front"
+    ],
+    "fill-duo": [
+      "back",
+      "front"
+    ]
+  },
+  "options": []
+}

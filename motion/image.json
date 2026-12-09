@@ -1,0 +1,33 @@
+{
+  "icon": "image",
+  "parts": [
+    "frame",
+    "mountain",
+    "sun",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "mountain",
+      "frame",
+      "sun"
+    ],
+    "outline-duo": [
+      "tint",
+      "mountain",
+      "frame",
+      "sun"
+    ],
+    "fill": [
+      "mountain",
+      "sun",
+      "frame"
+    ],
+    "fill-duo": [
+      "frame",
+      "mountain",
+      "sun"
+    ]
+  },
+  "options": []
+}
