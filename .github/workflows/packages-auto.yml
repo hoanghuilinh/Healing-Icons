@@ -15,6 +15,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: packages-auto
@@ -50,3 +51,13 @@ jobs:
           git push origin HEAD:main
           gh workflow run release.yml --ref main
           echo "Đã đẩy bản $V lên main và chạy Release." >> "$GITHUB_STEP_SUMMARY"
+      - name: Báo lỗi bằng issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Packages auto: tự phát hành không đạt"
+        run: |
+          URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          BODY="Packages auto (commit ${GITHUB_SHA::7}) không đạt: $URL"
+          N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$N" ]; then gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "$BODY"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"; fi
