@@ -1,0 +1,24 @@
+# Mỗi tuần cài thử bản mới nhất của 3 gói trên npm với React / Vue / Svelte mới nhất (packages:smoke --from npm --latest):
+# phát hiện sớm khi framework ra bản mới làm hỏng gói đã phát hành. Lỗi thì GitHub gửi email báo workflow thất bại.
+name: Packages weekly
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # Playwright cài toàn cục như motion-verify.yml; script chỉ dùng thư viện có sẵn của Node
+      - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
+      - run: NODE_PATH=$(npm root -g) npm run packages:smoke -- --from npm --latest

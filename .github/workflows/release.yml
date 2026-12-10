@@ -1,5 +1,5 @@
 # Phát hành @healing-icons/react, @healing-icons/vue, @healing-icons/svelte lên npm (chung một version), rồi tạo
-# GitHub Release v<version> kèm danh sách thay đổi tự sinh từ các PR đã merge kể từ bản trước.
+# GitHub Release v<version>, nội dung lấy từ mục Changelog của packages/react/README.md.
 # Chạy tay: GitHub > Actions > Release > Run workflow.
 # Đổi version: sửa "version" trong cả 3 packages/*/package.json qua một PR trước (3 file phải giống nhau).
 # Đăng nhập npm: Trusted Publishing (OIDC), không cần token. Trên npmjs.com, mỗi gói > Settings > Trusted Publisher phải là
@@ -65,7 +65,11 @@ jobs:
         run: |
           if gh release view "v$V" > /dev/null 2>&1; then echo "skip: release v$V already exists"; exit 0; fi
           printf 'Packages: [@healing-icons/react](https://www.npmjs.com/package/@healing-icons/react/v/%s), [@healing-icons/vue](https://www.npmjs.com/package/@healing-icons/vue/v/%s), [@healing-icons/svelte](https://www.npmjs.com/package/@healing-icons/svelte/v/%s)\n' "$V" "$V" "$V" > "$RUNNER_TEMP/head.md"
-          gh release create "v$V" --target "$GITHUB_SHA" --title "v$V" --generate-notes --notes-file "$RUNNER_TEMP/head.md"
+          # Nội dung: mục "### <version>" trong "## Changelog" của packages/react/README.md (smoke test đã bắt phải có)
+          awk -v v="### $V" '/^## Changelog/{c=1;next} c&&/^## /{exit} c&&$0==v{p=1;next} p&&/^### /{exit} p' packages/react/README.md > "$RUNNER_TEMP/log.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/log.md"; then echo "::error::packages/react/README.md has no Changelog entry for $V"; exit 1; fi
+          { cat "$RUNNER_TEMP/head.md"; echo; cat "$RUNNER_TEMP/log.md"; } > "$RUNNER_TEMP/notes.md"
+          gh release create "v$V" --target "$GITHUB_SHA" --title "v$V" --notes-file "$RUNNER_TEMP/notes.md"
       - name: Smoke test (from npm)
         env:
           V: ${{ steps.version.outputs.version }}

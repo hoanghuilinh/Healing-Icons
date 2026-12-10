@@ -3,7 +3,7 @@
 // (exports, files, types) trước khi phát hành. --from npm: thử bản đã phát hành trên npm (đúng version ở package.json).
 // Kiểm tra: dòng import mỗi kiểu (gốc, /glyph-duo, một icon theo đường dẫn), 4 kiểu animate chạy, title / color /
 // secondaryColor / strokeWidth, tree-shaking (chỉ icon được import vào bundle), types (tsc cho React, Vue).
-// Chạy: npm run packages:smoke [-- --from npm] [-- react vue svelte]. Cần Playwright như motion:verify.
+// Chạy: npm run packages:smoke [-- --from npm [--latest]] [-- react vue svelte]. Cần Playwright như motion:verify.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -15,6 +15,8 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
 const fromNpm = args.includes("--from") && args[args.indexOf("--from") + 1] === "npm";
+// --latest (cùng --from npm): thử bản mới nhất trên npm thay vì version ở package.json (kiểm tra hằng tuần).
+const latest = fromNpm && args.includes("--latest");
 const KINDS = ["react", "vue", "svelte"].filter((k) => !args.some((a) => ["react", "vue", "svelte"].includes(a)) || args.includes(k));
 
 const DEPS: Record<string, string[]> = {
@@ -87,7 +89,9 @@ const browser = await chromium.launch();
 try {
   for (const kind of KINDS) {
     const pkgDir = path.join(ROOT, "packages", kind);
-    const { name, version } = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+    const pkg = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8"));
+    const name: string = pkg.name;
+    const version: string = latest ? run("npm", ["view", name, "version"], ROOT).trim() : pkg.version;
     console.log(`\n${name}@${version} (${fromNpm ? "npm" : "local"})`);
     const dir = path.join(work, kind);
     mkdirSync(dir);
@@ -106,7 +110,7 @@ try {
     const readme = readFileSync(path.join(instDir, "README.md"), "utf8");
     const meta = readFileSync(path.join(instDir, "package.json"), "utf8");
     check(kind, !/github\.com\/hoanghuilinh/i.test(readme + meta), "README, package.json không link tới repo private");
-    check(kind, new RegExp(`^### ${version.replace(/\./g, "\\.")}\\b`, "m").test(readme.split(/^## Changelog/m)[1] ?? ""), `README có mục Changelog cho ${version}`);
+    if (!fromNpm) check(kind, new RegExp(`^### ${version.replace(/\./g, "\\.")}\\b`, "m").test(readme.split(/^## Changelog/m)[1] ?? ""), `README có mục Changelog cho ${version}`);
 
     if (kind !== "svelte") {
       let out = "";
