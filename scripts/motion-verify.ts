@@ -3,6 +3,7 @@
 //      và độ mờ của từng phần tử con, mỗi 37 ms. Lệch tối đa cho phép 0,05 đơn vị viewBox.
 //   2. Lottie cố định (/lottie/, chạy bằng lottie-web) so với Animated SVG cố định (/svg-animated/): tỉ lệ điểm ảnh lệch
 //      ở 8 thời điểm. Trung vị phải dưới 0,5%, từng file dưới 25% (lottie-web giữ độ dày nét khi phóng không đều: envelope).
+// Chạy song song 5 trang (3 trang phần 1, 2 trang phần 2), khoảng 1 phút.
 // Chạy: npm run build rồi npm run motion:verify. Cần Playwright (có sẵn ở phiên cloud; máy riêng: npm i -g playwright
 // rồi npx playwright install chromium).
 import { createServer } from "node:http";
@@ -42,11 +43,14 @@ const BASE = `http://localhost:${(server.address() as { port: number }).port}`;
 const browser = await chromium.launch();
 let failed = false;
 
+// Chạy song song nhiều trang (10/12/2026): mỗi trang một phần danh sách icon; kết quả gộp lại như trước.
+const split = <T,>(a: T[], n: number) => Array.from({ length: n }, (_, i) => a.filter((_, k) => k % n === i));
+
 // 1. Web so với Animated SVG
-{
+async function webCheck(names: string[]) {
   const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   let worst = 0;
-  for (const name of WEB_ICONS) {
+  for (const name of names) {
     await p.goto(`${BASE}/icons/${name}/`);
     await p.waitForSelector("text=Animated");
     for (const style of STYLES) {
@@ -100,20 +104,20 @@ let failed = false;
       }
     }
   }
-  console.log(`1. Web so với Animated SVG: ${WEB_ICONS.length} icon x 4 style, lệch tối đa ${worst.toFixed(3)} (cho phép ${MAX_WEB})`);
   await p.close();
+  return worst;
 }
 
 // 2. Lottie so với Animated SVG
-{
-  const LW = readFileSync(path.join(ROOT, "node_modules/lottie-web/build/player/lottie_light.min.js"), "utf8");
+const LW = readFileSync(path.join(ROOT, "node_modules/lottie-web/build/player/lottie_light.min.js"), "utf8");
+async function lottieCheck(names: string[]) {
   const PX = 144;
   const p = await browser.newPage({ viewport: { width: 400, height: 200 } });
   await p.goto(`${BASE}/404.html`);
   await p.setContent(`<style>body{margin:0;background:#fff}#a,#b{position:absolute;top:0;width:${PX}px;height:${PX}px;color:#000}#a{left:0}#b{left:200px}#b svg{width:100%;height:100%}</style><div id=a></div><div id=b></div>`);
   await p.addScriptTag({ content: LW });
   const res: [string, number][] = [];
-  for (const name of LOTTIE_ICONS) {
+  for (const name of names) {
     for (const style of STYLES) {
       const lf = path.join(OUT, "lottie", style, `${name}.json`);
       if (!existsSync(lf)) continue;
@@ -154,12 +158,22 @@ let failed = false;
       }
     }
   }
+  await p.close();
+  return res;
+}
+
+const [webWorst, lottieRes] = await Promise.all([
+  Promise.all(split(WEB_ICONS, 3).map(webCheck)).then((w) => Math.max(...w)),
+  Promise.all(split(LOTTIE_ICONS, 2).map(lottieCheck)).then((r) => r.flat()),
+]);
+console.log(`1. Web so với Animated SVG: ${WEB_ICONS.length} icon x 4 style, lệch tối đa ${webWorst.toFixed(3)} (cho phép ${MAX_WEB})`);
+{
+  const res = lottieRes;
   const sorted = res.map((r) => r[1]).sort((a, b) => a - b);
   const median = sorted[sorted.length >> 1];
   if (median > MAX_LOTTIE_MEDIAN) failed = true;
   const top = [...res].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, w]) => `${c} ${(w * 100).toFixed(1)}%`).join(", ");
   console.log(`2. Lottie so với Animated SVG: ${res.length} file, trung vị ${(median * 100).toFixed(2)}% (cho phép ${MAX_LOTTIE_MEDIAN * 100}%), lệch nhiều nhất: ${top}`);
-  await p.close();
 }
 
 await browser.close();
