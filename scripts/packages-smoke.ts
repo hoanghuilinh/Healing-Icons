@@ -2,7 +2,8 @@
 // Mặc định thử bản local (npm pack từ packages/<tên>/, cần chạy npm run packages:build trước): bắt lỗi đóng gói
 // (exports, files, types) trước khi phát hành. --from npm: thử bản đã phát hành trên npm (đúng version ở package.json).
 // Kiểm tra: dòng import mỗi kiểu (gốc, /glyph-duo, một icon theo đường dẫn), 4 kiểu animate chạy, title / color /
-// secondaryColor / strokeWidth, tree-shaking (chỉ icon được import vào bundle), types (tsc cho React, Vue).
+// secondaryColor / strokeWidth, tree-shaking (chỉ icon được import vào bundle), types (tsc cho React, Vue),
+// ví dụ React trong SKILL.md mục 6 (tsc).
 // Chạy: npm run packages:smoke [-- --from npm [--latest]] [-- react vue svelte]. Cần Playwright như motion:verify.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -111,6 +112,18 @@ try {
     const meta = readFileSync(path.join(instDir, "package.json"), "utf8");
     check(kind, !/github\.com\/hoanghuilinh/i.test(readme + meta), "README, package.json không link tới repo private");
     if (!fromNpm) check(kind, new RegExp(`^### ${version.replace(/\./g, "\\.")}\\b`, "m").test(readme.split(/^## Changelog/m)[1] ?? ""), `README có mục Changelog cho ${version}`);
+
+    // SKILL.md mục 6 (skill cho AI): ví dụ React và mọi đường dẫn style phải đúng với gói thật, tsc kiểm tra cùng app.tsx.
+    if (kind === "react") {
+      const sec = readFileSync(path.join(ROOT, "skill/healing-icons/SKILL.md"), "utf8").split(/^## 6\. /m)[1]?.split(/^## /m)[0] ?? "";
+      const code = sec.match(/```jsx\n([\s\S]*?)```/)?.[1] ?? "";
+      const imports = code.split("\n").filter((l) => l.startsWith("import "));
+      const jsx = code.split("\n").filter((l) => l.trim() && !l.startsWith("import "));
+      const styles = [...sec.matchAll(/`\/(outline-duo|fill-duo|fill)`/g)].map((m) => m[1]);
+      check(kind, imports.length > 0 && jsx.length > 0 && styles.length === 3, `SKILL.md mục 6 có ví dụ jsx và 3 đường dẫn style (${styles.length})`);
+      writeFileSync(path.join(dir, "skill.tsx"), [...imports, ...styles.map((s, i) => `import { BellIcon as S${i} } from "${name}/${s}";`),
+        `export const Example = (<>`, ...jsx, ...styles.map((_, i) => `<S${i} />`), `</>);`].join("\n"));
+    }
 
     if (kind !== "svelte") {
       let out = "";

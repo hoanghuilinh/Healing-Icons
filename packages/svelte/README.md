@@ -58,6 +58,10 @@ icons.
 
 ## Changelog
 
+### 1.0.2
+
+- The npm page shows this Changelog. No code changes.
+
 ### 1.0.1
 
 - README links to the upgrade guide. The npm page no longer links to the source repository, which is private. No code changes.
