@@ -19,13 +19,10 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ### Gói npm
 - `@healing-icons/react`, `vue`, `svelte` 1.0.3. Nguồn `packages/*`, dùng chung `motion-runtime.ts` với website. Docs mục `packages`, `upgrade`; tab code "npm" ở chi tiết icon.
 - Phát hành: icon đổi thì tự động (Packages drift comment vào PR, Packages auto sau merge: nâng bản vá, Changelog, commit, Release). Code gói đổi thì nâng bản tay qua PR rồi `gh workflow run release.yml`.
-- An toàn: smoke test trước / sau khi đăng và mỗi thứ Hai; Release hoặc weekly lỗi thì tự mở issue. Repo private nên `--provenance=false`, không có trường `repository` (public repo thì bật lại).
+- An toàn: smoke test trước / sau khi đăng và mỗi thứ Hai; Release, Packages auto hoặc weekly lỗi thì tự mở issue. Repo private nên `--provenance=false`, không có trường `repository` (public repo thì bật lại).
 
 ### Skill cho AI
 - https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (zip tự đóng khi `npm run icons`). Mục 6 (gói npm) được smoke test chạy tsc: sửa thì giữ ví dụ đúng API.
-
-### Đang chờ Linh
-- Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (Ổn / Cần sửa, Copy kết quả).
 
 ### Chưa làm
 - Demo StackBlitz trong Docs: phiên cloud không mở được stackblitz.com để kiểm tra (Linh không mở host, 10/12/2026).
@@ -68,7 +65,7 @@ Chi tiết, lý do và lịch sử từng việc ở `docs/history.md` (mục "1
 
 ### Ghi nhớ (không cần làm)
 - KHÔNG xoá `public/googlee20fee7ccd1d8107.html` (xác minh Search Console; `vercel.json` có rewrite cho đường dẫn này).
-- Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN) báo về điện thoại.
+- Tác vụ hẹn giờ báo về điện thoại: "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN; web, trợ năng, version npm, issue lỗi tự động); "Nhắc Linh gửi số liệu Analytics hằng tháng" (20:17 ngày 1, `trig_014yffPBqHKobuTwqww2ZeEp`: chụp Pages, Referrers, Countries gửi Claude).
 - Kho riêng `hoanghuilinh/healing-references` giữ file tham khảo Iconly; không đưa nội dung sang Healing Icons.
 
 ## Việc tiếp theo
