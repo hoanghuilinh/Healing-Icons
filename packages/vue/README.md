@@ -48,7 +48,7 @@ To play on your own trigger, take a template ref and call `play()`.
 
 ## Upgrading from 0.x
 
-1.0 keeps the props above. `absolute-stroke-width`, `createHealingIcons`, `DynamicIcon` and `animations.css` are gone: use `animate` for motion.
+1.0 keeps the props above. `absolute-stroke-width`, `createHealingIcons`, `DynamicIcon` and `animations.css` are gone: use `animate` for motion. Full list: https://healing-icons.vercel.app/docs/#upgrade
 
 ## Animation
 

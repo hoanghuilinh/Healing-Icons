@@ -100,6 +100,62 @@ function PropsTable({ lang }: { lang: DocsLang }) {
     </div>
   );
 }
+const UPGRADE: Record<DocsLang, { head: [string, string]; rows: [React.ReactNode, React.ReactNode][] }> = {
+  en: {
+    head: ["0.x", "1.0"],
+    rows: [
+      [<>Component names, e.g. <C>BellIcon</C></>, "Unchanged, in all 4 styles"],
+      [<C key="a">/glyph-duo</C>, <><C>/fill-duo</C> (the old path still works)</>],
+      [<><C>animations.css</C> and classes like <C>hi-spin</C></>, <>The <C>animate</C> prop: <C>hover</C>, <C>click</C>, <C>mount</C>, <C>loop</C></>],
+      [<C key="a">@healing-icons/react/outline/BellIcon</C>, <C key="b">@healing-icons/react/outline/bell</C>],
+      [<><C>HealingIconsProvider</C>, <C>createHealingIcons</C></>, "Removed: pass props, or wrap the icon in your own component"],
+      [<><C>DynamicIcon</C>, <C>/dynamic</C></>, <>Removed: import icons by name, or fetch <C>/svg/&lt;style&gt;/&lt;name&gt;.svg</C></>],
+      [<C key="a">absoluteStrokeWidth</C>, <>Removed: <C>strokeWidth</C> is in viewBox units (18), so use <C>px × 18 / size</C></>],
+      [<><C>strokeWidth=&quot;2&quot;</C> (string)</>, <><C>strokeWidth={2}</C> (number)</>],
+      [<>Types <C>Icon</C>, <C>IconName</C>, <C>IconStyle</C></>, <><C>HealingIcon</C>; the name list is in <C>/icons.json</C></>],
+    ],
+  },
+  vi: {
+    head: ["0.x", "1.0"],
+    rows: [
+      [<>Tên component, ví dụ <C>BellIcon</C></>, "Giữ nguyên, đủ 4 style"],
+      [<C key="a">/glyph-duo</C>, <><C>/fill-duo</C> (đường dẫn cũ vẫn chạy)</>],
+      [<><C>animations.css</C> và class như <C>hi-spin</C></>, <>Prop <C>animate</C>: <C>hover</C>, <C>click</C>, <C>mount</C>, <C>loop</C></>],
+      [<C key="a">@healing-icons/react/outline/BellIcon</C>, <C key="b">@healing-icons/react/outline/bell</C>],
+      [<><C>HealingIconsProvider</C>, <C>createHealingIcons</C></>, "Đã bỏ: truyền props, hoặc bọc icon trong component riêng của bạn"],
+      [<><C>DynamicIcon</C>, <C>/dynamic</C></>, <>Đã bỏ: import icon theo tên, hoặc tải <C>/svg/&lt;style&gt;/&lt;tên&gt;.svg</C></>],
+      [<C key="a">absoluteStrokeWidth</C>, <>Đã bỏ: <C>strokeWidth</C> tính theo viewBox (18), nên dùng <C>px × 18 / size</C></>],
+      [<><C>strokeWidth=&quot;2&quot;</C> (chuỗi)</>, <><C>strokeWidth={2}</C> (số)</>],
+      [<>Kiểu <C>Icon</C>, <C>IconName</C>, <C>IconStyle</C></>, <><C>HealingIcon</C>; danh sách tên ở <C>/icons.json</C></>],
+    ],
+  },
+};
+function UpgradeTable({ lang }: { lang: DocsLang }) {
+  const t = UPGRADE[lang];
+  return (
+    <div tabIndex={0} aria-label={lang === "vi" ? "Bảng thay đổi từ 0.x lên 1.0" : "Changes from 0.x to 1.0"} className="overflow-x-auto rounded-xl border border-border outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <table className="w-full table-fixed text-left text-sm [overflow-wrap:anywhere]">
+        <thead className="bg-muted/40">
+          <tr>
+            {t.head.map((h) => (
+              <th key={h} scope="col" className="px-3 py-2 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map(([a, b], i) => (
+            <tr key={i} className="border-t border-border">
+              <td className="px-3 py-2 align-top text-muted-foreground">{a}</td>
+              <td className="px-3 py-2 align-top text-muted-foreground">{b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 const lib = (text: string) => (
   <Link href="/icons/" className="text-foreground underline underline-offset-4">
     {text}
@@ -211,6 +267,19 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
             <p>Every icon has the same motion as on this site. Try the 4 modes:</p>
             <PackagesDemo icons={DEMO} lang="en" />
             <p>Animation stays still when the device asks for reduced motion.</p>
+          </>
+        ),
+      },
+      {
+        id: "upgrade",
+        title: "Upgrading from 0.x",
+        body: (
+          <>
+            <p>
+              1.0 is a new API with motion built in. Imports such as <C>{'import { BellIcon } from "@healing-icons/react"'}</C> keep working; the rest changes as below. Update the package
+              with <C>npm i @healing-icons/react@latest</C> (or <C>vue</C>, <C>svelte</C>).
+            </p>
+            <UpgradeTable lang="en" />
           </>
         ),
       },
@@ -351,6 +420,19 @@ const CONTENT: Record<DocsLang, { title: string; lead: string; onPage: string; s
             <p>Mọi icon chuyển động giống hệt trên website. Thử 4 kiểu:</p>
             <PackagesDemo icons={DEMO} lang="vi" />
             <p>Máy bật giảm chuyển động thì icon đứng yên.</p>
+          </>
+        ),
+      },
+      {
+        id: "upgrade",
+        title: "Nâng cấp từ 0.x",
+        body: (
+          <>
+            <p>
+              1.0 là API mới, có sẵn chuyển động. Dòng import như <C>{'import { BellIcon } from "@healing-icons/react"'}</C> vẫn chạy; phần còn lại đổi như bảng dưới. Cập nhật gói bằng{" "}
+              <C>npm i @healing-icons/react@latest</C> (hoặc <C>vue</C>, <C>svelte</C>).
+            </p>
+            <UpgradeTable lang="vi" />
           </>
         ),
       },

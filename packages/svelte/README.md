@@ -44,7 +44,7 @@ Other attributes (`class`, `style`, `onclick`, `aria-*`) are passed to the `<svg
 
 ## Upgrading from 0.x
 
-1.0 keeps the props above. Extra helpers from 0.x are gone: use `animate` for motion.
+1.0 keeps the props above. Extra helpers from 0.x are gone: use `animate` for motion. Full list: https://healing-icons.vercel.app/docs/#upgrade
 
 ## Animation
 

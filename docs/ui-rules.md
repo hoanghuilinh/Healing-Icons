@@ -60,6 +60,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 | Tab code "npm" trong chi tiết icon | Sau tab React: `SegmentedControl` React / Vue / Svelte (lưu `hi:framework`), một dòng ghi chú có link Docs, code import đúng icon và style đang xem từ gói (`packageSnippet` ở `src/lib/svg-tools.ts`, kèm màu đang chọn và `animate="hover"`). Không làm 3 tab riêng vì 6 tab tràn ở 375px. Link `?tab=npm` (thêm `&framework=vue` tuỳ chọn) mở thẳng tab đó và cuộn tới; Docs mục `packages` link `/icons/bell/?tab=npm` |
 | Khối code trong Docs | `CodeCopy`: nút copy ghost `icon-sm` góc trên phải; nhãn và thông báo theo ngôn ngữ trang (`<Code vi>` ở `CONTENT.vi`) |
 | Docs mục `packages` | Huy hiệu version npm (shields.io, đọc thẳng từ npm), lệnh cài, code React / Vue / Svelte, bảng props (khung cuộn `tabIndex={0}`), demo `PackagesDemo`: 4 ô `rounded-2xl bg-muted/60` (bell hover, heart click, circle-check mount có nút Replay ghost `icon-sm`, refresh loop), dùng đúng `createIcon` của gói React |
+| Docs mục `upgrade` | Sau `packages`: bảng 0.x / 1.0 (`UpgradeTable`, `table-fixed` và `[overflow-wrap:anywhere]` để 375px thấy đủ hai cột, không cuộn ngang). README 3 gói link tới `/docs/#upgrade` |
 | Trang `/skill/` | Skill cho AI: khối code có nút copy (`CopyBlock`), nút tải ZIP (outline), danh sách đường dẫn cố định (`/icons.json`, `/svg/`, `/svg-animated/`, `/lottie/`, SKILL.md). Link ở menu đầu trang, footer (AI skill) và mục `skill` trong Docs hai ngôn ngữ |
 | Thông báo | `toast` (sonner) |
 | Gợi ý nút icon | `Tooltip` |

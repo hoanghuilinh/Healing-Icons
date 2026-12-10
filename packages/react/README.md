@@ -45,7 +45,7 @@ All SVG props, plus:
 
 ## Upgrading from 0.x
 
-1.0 keeps `size`, `color`, `secondaryColor`, `strokeWidth` and `title`. `absoluteStrokeWidth`, `HealingIconsProvider`, `DynamicIcon` and `animations.css` are gone: use `animate` for motion.
+1.0 keeps `size`, `color`, `secondaryColor`, `strokeWidth` and `title`. `absoluteStrokeWidth`, `HealingIconsProvider`, `DynamicIcon` and `animations.css` are gone: use `animate` for motion. Full list: https://healing-icons.vercel.app/docs/#upgrade
 
 ## Animation
 
