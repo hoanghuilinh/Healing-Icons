@@ -6,7 +6,7 @@ Website thư viện icon Healing Icons (do Linh vẽ), dùng lâu dài. Repo nà
 @docs/ui-rules.md
 
 ## Mở đầu phiên
-1. `git pull`, đọc file này rồi `docs/HANDOFF.md` (trạng thái, việc tiếp theo, quyết định đã chốt).
+1. `git pull`, đọc file này rồi `docs/HANDOFF.md` (trạng thái, việc tiếp theo, quyết định đã chốt). Nhật ký chi tiết cũ ở `docs/history.md`, chỉ đọc khi cần.
 2. Mọi thứ cần biết nằm trong repo, không dựa vào bộ nhớ phiên cũ.
 
 ## Lộ trình
@@ -24,8 +24,8 @@ Next.js 16.5.1 (App Router, Turbopack, `output: "export"`), React 19.3.1, TypeSc
 - `npm run motion:verify`: sau `npm run build`, so web với Animated SVG và Lottie với Animated SVG (Playwright, 5 trang chạy song song, khoảng 1 phút); phải in "đạt". Chạy mỗi khi sửa `src/lib/motion-*.ts`, `svg-node.ts`, keyframe hoặc preset.
 - `npm run motion:sheet -- <tên,tên>`: sau `npm run icons`, chụp bảng khung hình Animated SVG (mỗi hàng icon x style, mỗi cột một thời điểm) ra `reports/motion-sheet.png` (không commit) để duyệt chuyển động bằng mắt. Tuỳ chọn `--styles`, `--times`, `--out`, `--random 40` (ngẫu nhiên trong icon tự sinh).
 - `npm run motion:noflip`: sau `npm run icons`, chọn icon tự sinh không nên lật (soi gương: chữ, số, tiền, mũi tên lệch trái phải; và mỗi danh mục tối đa 30% kiểu flip), ghi `motion/no-flip.json` rồi đổi trong `auto.json` sang pop / wiggle. Chạy sau mỗi lần sinh lại `auto.json` hoặc nhập icon mới (`-- --dry` để chỉ xem danh sách).
-- `npm run packages:build`: sau `npm run icons`, sinh 3 gói `@healing-icons/react`, `vue`, `svelte` vào `packages/<tên>/dist/` (không commit; `npm run packages:build -- vue` để build một gói). Phát hành: sửa version cả 3 `packages/*/package.json` (phải bằng nhau) và thêm mục `### <version>` vào `## Changelog` của cả 3 `packages/*/README.md` qua PR (smoke test chặn nếu thiếu, hoặc nếu README / package.json có link tới repo GitHub private), rồi chạy workflow Release (GitHub Actions, npm Trusted Publishing; Claude tự chạy bằng `gh workflow run release.yml`, Linh cho phép 10/12/2026); workflow tự tạo GitHub Release `v<version>` với ghi chú tự sinh.
-- `npm run packages:smoke`: sau `packages:build`, cài thử tarball 3 gói vào dự án React / Vue / Svelte trống, bundle bằng esbuild, chạy trong Chromium (4 kiểu animate, props, tree-shaking, types); phải in "đạt". `-- --from npm` để thử bản đã phát hành. Chạy trong CI Motion verify và trong Release (trước khi đăng và sau khi đăng).
+- `npm run packages:build`: sau `npm run icons`, sinh 3 gói `@healing-icons/react`, `vue`, `svelte` vào `packages/<tên>/dist/` (không commit; `npm run packages:build -- vue` để build một gói). Phát hành: sửa version cả 3 `packages/*/package.json` (phải bằng nhau) và thêm mục `### <version>` vào `## Changelog` của cả 3 `packages/*/README.md` qua PR (smoke test chặn nếu thiếu, hoặc nếu README / package.json có link tới repo GitHub private), rồi chạy workflow Release (GitHub Actions, npm Trusted Publishing; Claude tự chạy bằng `gh workflow run release.yml`, Linh cho phép 10/12/2026); workflow tự tạo GitHub Release `v<version>` với nội dung lấy từ mục Changelog của `packages/react/README.md`.
+- `npm run packages:smoke`: sau `packages:build`, cài thử tarball 3 gói vào dự án React / Vue / Svelte trống, bundle bằng esbuild, chạy trong Chromium (4 kiểu animate, props, tree-shaking, types); phải in "đạt". `-- --from npm` để thử bản đã phát hành (thêm `--latest` để thử bản mới nhất trên npm thay vì version ở package.json). Chạy trong CI Motion verify, trong Release (trước khi đăng và sau khi đăng) và mỗi thứ Hai (workflow Packages weekly, `--from npm --latest`).
 - `npm run dev`, `npm run build` (ra thư mục `out/`), `npm run lint`, `npm run typecheck`.
 - Xem bản build: `cd out && python3 -m http.server 3100`.
 
@@ -45,4 +45,4 @@ Next.js 16.5.1 (App Router, Turbopack, `output: "export"`), React 19.3.1, TypeSc
 - Mỗi lần Linh góp ý: làm xong thì luôn kèm mục **Đề xuất thêm** (2 đến 4 cải tiến hoặc tư vấn liên quan, có lý do ngắn), Linh duyệt rồi mới làm. (Linh yêu cầu 08/12/2026.)
 - Khi cần Linh làm gì trên dịch vụ ngoài (Vercel, GitHub, Figma...): luôn gửi link thẳng tới đúng trang cài đặt, không chỉ mô tả đường đi. Vercel: `https://vercel.com/hoanghuilinhs-projects/healing-icons/<trang>` (ví dụ `/analytics`, `/settings/environment-variables`). (Linh yêu cầu 08/12/2026.)
 - Linh cho phép Claude tự làm và tự chạy mọi việc (merge, Release, kiểm tra) mà không cần Linh thao tác thêm (10/12/2026). Việc cần tài khoản riêng của Linh (token npm, Figma) thì báo một lần kèm link.
-- Cuối phiên: cập nhật `docs/HANDOFF.md`.
+- Cuối phiên: cập nhật `docs/HANDOFF.md` (ngắn, theo mục; chi tiết dài để `docs/history.md`).
