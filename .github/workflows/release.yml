@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  issues: write
 
 env:
   PACKAGES: react vue svelte
@@ -79,3 +80,15 @@ jobs:
             for i in $(seq 1 120); do npm view "@healing-icons/$p@$V" version > /dev/null 2>&1 && break; sleep 15; done
           done
           NODE_PATH=$(npm root -g) npm run packages:smoke -- --from npm
+      # Release chạy tự động (Packages auto) nên lỗi phải hiện ra ngoài tab Actions: mở issue (đã có issue mở thì thêm comment).
+      - name: Báo lỗi bằng issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Release: phát hành gói không đạt"
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          BODY="Phát hành gói npm bản ${V:-?} không đạt: $URL"
+          N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$N" ]; then gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "$BODY"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"; fi

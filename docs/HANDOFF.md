@@ -7,7 +7,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ### Website
 - Chạy ở https://healing-icons.vercel.app (Vercel, tự deploy khi push `main`). Bản cũ ở nhánh `legacy-final`.
 - Trang: `/`, `/icons` (lưới, tìm kiếm, màu, style, cỡ, chọn nhiều, ZIP, sprite), `/icons/<tên>`, `/icons/category/<slug>`, `/docs` + `/docs/vi/`, `/changelog/`, `/motion/`, `/skill/`, 404 gợi ý icon. Quy tắc giao diện ở `docs/ui-rules.md`.
-- Dữ liệu: 3.503 icon, 36 danh mục, đủ 4 style (10/12/2026: thêm Outline Duo cho `video-2` từ SVG của Linh, chỉnh theo quy ước Outline Duo; xoá `image-plus-2` vì trùng `image-plus`, Linh xác nhận; link cũ chuyển hướng sang `image-plus` trong `vercel.json`, nguồn `data/renamed.json`; link không có `/` cuối qua 2 lần chuyển vì Next tự thêm `/` trước khi Vercel đọc redirect, chấp nhận). `icons:import` báo lỗi màu khác đen và lớp mờ Duo sai quy ước.
+- Dữ liệu: 3.503 icon, 36 danh mục, đủ 4 style. Icon xoá / đổi tên: `data/renamed.json` + redirect trong `vercel.json` (`npm run icons` kiểm tra).
 - SEO: sitemap, robots, ảnh Open Graph từng icon và trang; Search Console đã xác minh.
 
 ### Animation (Đợt 2)
@@ -17,15 +17,12 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - Kiểm tra: `motion:check`, `motion:verify` (CI "Motion verify" trên PR), `motion:sheet` để duyệt bằng mắt.
 
 ### Gói npm
-- `@healing-icons/react`, `vue`, `svelte` bản 1.0.3 (10/12/2026; 1.0.2 đưa Changelog lên trang npm; 1.0.3 thêm `Video2Icon` Outline Duo, `ImagePlus2Icon` thành alias @deprecated). Nguồn `packages/*`, build `npm run packages:build`, dùng chung `motion-runtime.ts` với website.
-- Release (`.github/workflows/release.yml`, Claude tự chạy): npm Trusted Publishing (OIDC), `--provenance=false` vì repo private; không có trường `repository` (link ra 404). Smoke test trước và sau khi đăng; chặn nếu README thiếu mục `### <version>` trong `## Changelog` hoặc có link `github.com/hoanghuilinh`. Nội dung GitHub Release lấy từ mục Changelog đó. npm có thể mất hơn 10 phút mới hiện bản mới; bước thử sau khi đăng chờ tối đa 30 phút.
-- Tự phát hành theo icon (10/12/2026): `packages:drift`, workflow Packages drift (comment vào PR) và Packages auto (sau merge: nâng bản vá, Changelog, `data/package-since.json`, commit lên main, chạy Release). Tab npm ghi "Needs ... X or later" cho icon có sau 1.0.0.
-- Kiểm tra hằng tuần (`.github/workflows/packages-weekly.yml`, thứ Hai 02:17 UTC): cài bản mới nhất trên npm với React / Vue / Svelte mới nhất (`packages:smoke -- --from npm --latest`); lỗi thì tự mở issue "Packages weekly: smoke test không đạt" (đã có issue mở thì thêm comment; đã thử thật 10/12/2026, issue #87).
-- Docs: mục `packages` (demo chạy thật, bảng props) và `upgrade` (bảng 0.x / 1.0). Changelog web có mục "npm packages 1.0". Chi tiết icon có tab code "npm".
-- Nếu public repo: thêm lại `repository` và bật provenance.
+- `@healing-icons/react`, `vue`, `svelte` 1.0.3. Nguồn `packages/*`, dùng chung `motion-runtime.ts` với website. Docs mục `packages`, `upgrade`; tab code "npm" ở chi tiết icon.
+- Phát hành: icon đổi thì tự động (Packages drift comment vào PR, Packages auto sau merge: nâng bản vá, Changelog, commit, Release). Code gói đổi thì nâng bản tay qua PR rồi `gh workflow run release.yml`.
+- An toàn: smoke test trước / sau khi đăng và mỗi thứ Hai; Release hoặc weekly lỗi thì tự mở issue. Repo private nên `--provenance=false`, không có trường `repository` (public repo thì bật lại).
 
 ### Skill cho AI
-- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026). Smoke test chạy tsc với ví dụ React và 3 đường dẫn style của mục 6, nên sửa mục này phải giữ ví dụ đúng API. Code mẫu Docs mục `packages` cũng được kiểm tra (React: tsc; Vue, Svelte: biên dịch và chạy thật), cả code tab npm (`packageSnippet`).
+- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (zip tự đóng khi `npm run icons`). Mục 6 (gói npm) được smoke test chạy tsc: sửa thì giữ ví dụ đúng API.
 
 ### Đang chờ Linh
 - Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (Ổn / Cần sửa, Copy kết quả).
@@ -75,10 +72,11 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - Release 1.0.0 đã xong (10/12/2026), còn việc này (Linh duyệt 09/12/2026): đánh dấu bản 0.x lỗi thời trên npm, chạy ở máy có Node, cần đăng nhập npm (`npm login`, hỏi mã 2FA). Gỡ lại được bằng cách chạy lại với chuỗi rỗng `""`.
   `npm deprecate @healing-icons/react@"<1.0.0 || 0.0.0-stage" "Upgrade to 1.x: new API, see https://healing-icons.vercel.app/docs/#upgrade"` (làm tương tự cho `vue`, `svelte`). Các gói cũ khác của bản 0.x (nếu có) để nguyên.
 - Khoảng 06/01/2027 (Linh duyệt 09/12/2026): xem sự kiện `copy_package` theo `framework` ở https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (cần Vercel Pro mới thấy sự kiện; Hobby chỉ có lượt xem trang), gửi Claude để quyết định đầu tư framework nào (ví dụ thêm Angular, Solid, hoặc bỏ bớt).
+- Xoá nhánh tạm `claude/test-weekly-fail` (proxy không cho Claude xoá): https://github.com/hoanghuilinh/Healing-Icons/branches
 - Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
 
 ## Việc tiếp theo
 1. Khi Linh gửi zip icon: `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo + ảnh xem trước, Linh duyệt rồi `--apply`; bổ sung tag, chạy `motion:check` và `motion:noflip`, PR.
 2. Khi Linh gửi kết quả trang duyệt lò xo: sửa keyframe trong `scripts/motion-springs/gen.py`, chạy `npm run icons`, `motion:check`, `motion:verify`.
-3. Phát hành gói lần sau: nâng version cả 3 `packages/*/package.json`, thêm mục Changelog trong cả 3 README, PR, rồi `gh workflow run release.yml`.
+3. Lần đầu Packages auto chạy thật (PR đổi icon đầu tiên sau 10/12/2026): kiểm tra commit nâng bản trên main, Vercel deploy được, Release đạt, npm có bản mới.
 4. Tham khảo Iconly (chỉ học, không chép): `references/` mất khi máy cloud bị thu hồi; tải lại bằng `python3 scripts/references-iconly.py icons` hoặc lấy từ kho `hoanghuilinh/healing-references`.
