@@ -101,6 +101,12 @@ try {
     for (const [f, c] of Object.entries(APP[kind])) writeFileSync(path.join(dir, f), c);
     const installed = JSON.parse(readFileSync(path.join(dir, "node_modules", name, "package.json"), "utf8")).version;
     check(kind, installed === version, `cài được ${name}@${installed}`);
+    // Repo GitHub đang private: link tới đó ra 404 trên trang npm. README phải có mục Changelog cho đúng version này.
+    const instDir = path.join(dir, "node_modules", name);
+    const readme = readFileSync(path.join(instDir, "README.md"), "utf8");
+    const meta = readFileSync(path.join(instDir, "package.json"), "utf8");
+    check(kind, !/github\.com\/hoanghuilinh/i.test(readme + meta), "README, package.json không link tới repo private");
+    check(kind, new RegExp(`^### ${version.replace(/\./g, "\\.")}\\b`, "m").test(readme.split(/^## Changelog/m)[1] ?? ""), `README có mục Changelog cho ${version}`);
 
     if (kind !== "svelte") {
       let out = "";
