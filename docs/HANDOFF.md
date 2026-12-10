@@ -7,7 +7,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ### Website
 - Chạy ở https://healing-icons.vercel.app (Vercel, tự deploy khi push `main`). Bản cũ ở nhánh `legacy-final`.
 - Trang: `/`, `/icons` (lưới, tìm kiếm, màu, style, cỡ, chọn nhiều, ZIP, sprite), `/icons/<tên>`, `/icons/category/<slug>`, `/docs` + `/docs/vi/`, `/changelog/`, `/motion/`, `/skill/`, 404 gợi ý icon. Quy tắc giao diện ở `docs/ui-rules.md`.
-- Dữ liệu: 3.504 icon, 14.012 SVG, khớp zip của Linh (08/12/2026). Thiếu style (`reports/icons-report.md`): `image-plus-2` chỉ có Fill Duo (`fill-duo/no-category/`, zip `glyph-duo/no-category/`; nên xếp vào `editing` cạnh `image-plus`), `video-2` thiếu Outline Duo (`photography-video/`).
+- Dữ liệu: 3.503 icon, 36 danh mục, đủ 4 style (10/12/2026: thêm Outline Duo cho `video-2` từ SVG của Linh, chỉnh theo quy ước Outline Duo; xoá `image-plus-2` vì trùng `image-plus`, Linh xác nhận).
 - SEO: sitemap, robots, ảnh Open Graph từng icon và trang; Search Console đã xác minh.
 
 ### Animation (Đợt 2)
@@ -19,12 +19,12 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ### Gói npm
 - `@healing-icons/react`, `vue`, `svelte` bản 1.0.2 (10/12/2026; 1.0.2 chỉ đưa Changelog lên trang npm). Nguồn `packages/*`, build `npm run packages:build`, dùng chung `motion-runtime.ts` với website.
 - Release (`.github/workflows/release.yml`, Claude tự chạy): npm Trusted Publishing (OIDC), `--provenance=false` vì repo private; không có trường `repository` (link ra 404). Smoke test trước và sau khi đăng; chặn nếu README thiếu mục `### <version>` trong `## Changelog` hoặc có link `github.com/hoanghuilinh`. Nội dung GitHub Release lấy từ mục Changelog đó. npm có thể mất hơn 10 phút mới hiện bản mới; bước thử sau khi đăng chờ tối đa 30 phút.
-- Kiểm tra hằng tuần (`.github/workflows/packages-weekly.yml`, thứ Hai 02:17 UTC): cài bản mới nhất trên npm với React / Vue / Svelte mới nhất (`packages:smoke -- --from npm --latest`); lỗi thì tự mở issue "Packages weekly: smoke test không đạt" (đã có issue mở thì thêm comment).
+- Kiểm tra hằng tuần (`.github/workflows/packages-weekly.yml`, thứ Hai 02:17 UTC): cài bản mới nhất trên npm với React / Vue / Svelte mới nhất (`packages:smoke -- --from npm --latest`); lỗi thì tự mở issue "Packages weekly: smoke test không đạt" (đã có issue mở thì thêm comment; đã thử thật 10/12/2026, issue #87).
 - Docs: mục `packages` (demo chạy thật, bảng props) và `upgrade` (bảng 0.x / 1.0). Changelog web có mục "npm packages 1.0". Chi tiết icon có tab code "npm".
 - Nếu public repo: thêm lại `repository` và bật provenance.
 
 ### Skill cho AI
-- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026). Smoke test chạy tsc với ví dụ React và 3 đường dẫn style của mục 6, nên sửa mục này phải giữ ví dụ đúng API.
+- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026). Smoke test chạy tsc với ví dụ React và 3 đường dẫn style của mục 6, nên sửa mục này phải giữ ví dụ đúng API. Code mẫu Docs mục `packages` cũng được kiểm tra (React: tsc; Vue, Svelte: biên dịch và chạy thật).
 
 ### Đang chờ Linh
 - Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (Ổn / Cần sửa, Copy kết quả).

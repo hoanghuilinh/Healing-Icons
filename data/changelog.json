@@ -1,6 +1,40 @@
 [
   {
     "date": "2026-12-10",
+    "title": "Icon update",
+    "summary": "video-2 now has an Outline Duo style, so it comes in all 4 styles. image-plus-2 was a duplicate of image-plus and has been removed; use image-plus instead.",
+    "added": [],
+    "redrawn": [
+      "video-2"
+    ],
+    "removed": [
+      "image-plus-2"
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "title": "npm packages 1.0.2",
+    "summary": "The npm pages of the three packages now show the changelog. No code changes, so updating is optional.",
+    "added": [],
+    "redrawn": [],
+    "removed": [],
+    "links": [
+      {
+        "label": "React on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/react"
+      },
+      {
+        "label": "Vue on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/vue"
+      },
+      {
+        "label": "Svelte on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/svelte"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10",
     "title": "npm packages 1.0",
     "summary": "@healing-icons/react, @healing-icons/vue and @healing-icons/svelte 1.0 are out: every icon in all 4 styles as a component, with the same spring motion as this site. Set animate to hover, click, mount or loop. This is a new API, so code written for 0.x needs updating.",
     "added": [],
