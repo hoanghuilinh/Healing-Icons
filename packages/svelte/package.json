@@ -1,16 +1,11 @@
 {
   "name": "@healing-icons/svelte",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Healing Icons: 3,500+ icons in 4 styles as Svelte 5 components, with built-in spring animations",
   "license": "MIT",
   "homepage": "https://healing-icons.vercel.app",
   "type": "module",
   "sideEffects": false,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/hoanghuilinh/Healing-Icons.git",
-    "directory": "packages/svelte"
-  },
   "files": [
     "dist"
   ],
