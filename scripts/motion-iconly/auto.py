@@ -5,6 +5,7 @@
 # scripts/references-match (WORK, mặc định /tmp/hl-match). Ra: motion/keyframes/auto.json.
 #   python3 scripts/motion-iconly/auto.py
 import json, math, os, sys
+from unflip import no_flip, unflip
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "../..")
@@ -136,11 +137,13 @@ if __name__ == "__main__":
     assign = json.load(open(os.path.join(WORK, "assign.json")))
     custom = json.load(open(os.path.join(ROOT, "motion/keyframes/custom.json")))
     out, stat = {}, {}
+    nf = no_flip()
     for name, a in sorted(assign.items()):
         if a["tier"] > 1 or name in custom: continue
         src = a["c"][0][0]
         spec = build(classify(json.load(open(os.path.join(REF, idx[src]["file"])))))
         if not spec: stat["none"] = stat.get("none", 0) + 1; continue
+        if name in nf and spec["kind"] == "flip": unflip(spec, nf[name])
         spec["src"] = f'{idx[src]["name"]} ({src})'
         out[name] = spec; stat[spec["kind"]] = stat.get(spec["kind"], 0) + 1
     json.dump(out, open(os.path.join(ROOT, "motion/keyframes/auto.json"), "w"), separators=(",", ":"), ensure_ascii=False)

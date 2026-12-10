@@ -22,3 +22,6 @@ Sửa ở `scripts/motion-springs/gen.py` rồi chạy `python3 scripts/motion-s
 
 20 icon theo Iconly (`custom.json`) cũng được `gen.py` đổi sang lò xo và ghi vào `springs.json` (09/12/2026): sửa số đo gốc
 ở `scripts/motion-iconly/gen.py`, rồi chạy lại `scripts/motion-springs/gen.py`.
+
+Icon không dùng kiểu lật (chữ, số, ký hiệu tiền, mũi tên lệch trái phải, vì lật sang gương làm ngược hình): `motion/no-flip.json`
+(tên -> `pop` hoặc `wiggle`). Thêm icon vào file này rồi chạy `python3 scripts/motion-iconly/unflip.py` (10/12/2026).
