@@ -6,7 +6,7 @@ import { getChangelog, getIcon } from "@/lib/icons.server";
 
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "New, redrawn and removed icons in each Healing Icons update.",
+  description: "New, redrawn, animated and removed icons in each Healing Icons update.",
 };
 
 const MAX_TILES = 48;
@@ -38,7 +38,7 @@ export default function ChangelogPage() {
     <main className={cn(CONTAINER, "max-w-3xl space-y-12 py-10")}>
       <header className="space-y-3">
         <h1 className="text-4xl font-semibold tracking-tight">Changelog</h1>
-        <p className="text-lg text-muted-foreground">New, redrawn and removed icons in each update.</p>
+        <p className="text-lg text-muted-foreground">New, redrawn, animated and removed icons in each update.</p>
       </header>
       <ol className="space-y-10">
         {log.map((e) => (
@@ -63,6 +63,18 @@ export default function ChangelogPage() {
                   <h3 className="text-sm font-medium">Redrawn ({e.redrawn.length})</h3>
                   <IconTiles names={e.redrawn} />
                   {e.redrawn.length > MAX_TILES && <p className="text-sm text-muted-foreground">And {e.redrawn.length - MAX_TILES} more.</p>}
+                </section>
+              )}
+              {e.animated && e.animated.length > 0 && (
+                <section className="space-y-2">
+                  <h3 className="text-sm font-medium">
+                    Animated ({e.animated.length}),{" "}
+                    <Link href="/motion/" className="font-normal text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                      see them in motion
+                    </Link>
+                  </h3>
+                  <IconTiles names={e.animated} />
+                  {e.animated.length > MAX_TILES && <p className="text-sm text-muted-foreground">And {e.animated.length - MAX_TILES} more.</p>}
                 </section>
               )}
               {e.removed.length > 0 && (
