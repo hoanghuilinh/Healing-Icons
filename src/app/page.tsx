@@ -129,7 +129,11 @@ export default function HomePage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">In motion</h2>
-            <p className="text-sm text-muted-foreground">Each part moves on its own and settles with a spring. Hover an icon to play it again.</p>
+            <p className="text-sm text-muted-foreground">
+              Each part moves on its own and settles with a spring.{" "}
+              <span className="hidden pointer-fine:inline">Hover an icon to play it again.</span>
+              <span className="pointer-fine:hidden">Tap an icon to open it.</span>
+            </p>
           </div>
           <Button asChild variant="outline">
             <Link href="/motion/">
