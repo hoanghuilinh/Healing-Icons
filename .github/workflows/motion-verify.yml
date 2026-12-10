@@ -17,6 +17,9 @@ on:
       - "scripts/packages-build.ts"
       - "scripts/packages-smoke.ts"
       - "packages/*/src/**"
+      - "packages/*/package.json"
+      - "packages/*/README.md"
+      - "skill/healing-icons/SKILL.md"
       - ".github/workflows/motion-verify.yml"
   workflow_dispatch:
 

@@ -17,14 +17,14 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - Kiểm tra: `motion:check`, `motion:verify` (CI "Motion verify" trên PR), `motion:sheet` để duyệt bằng mắt.
 
 ### Gói npm
-- `@healing-icons/react`, `vue`, `svelte` bản 1.0.1 (10/12/2026). Nguồn `packages/*`, build `npm run packages:build`, dùng chung `motion-runtime.ts` với website.
+- `@healing-icons/react`, `vue`, `svelte` bản 1.0.2 (10/12/2026; 1.0.2 chỉ đưa Changelog lên trang npm). Nguồn `packages/*`, build `npm run packages:build`, dùng chung `motion-runtime.ts` với website.
 - Release (`.github/workflows/release.yml`, Claude tự chạy): npm Trusted Publishing (OIDC), `--provenance=false` vì repo private; không có trường `repository` (link ra 404). Smoke test trước và sau khi đăng; chặn nếu README thiếu mục `### <version>` trong `## Changelog` hoặc có link `github.com/hoanghuilinh`. Nội dung GitHub Release lấy từ mục Changelog đó. npm có thể mất hơn 10 phút mới hiện bản mới; bước thử sau khi đăng chờ tối đa 30 phút.
-- Kiểm tra hằng tuần (`.github/workflows/packages-weekly.yml`, thứ Hai 02:17 UTC): cài bản mới nhất trên npm với React / Vue / Svelte mới nhất (`packages:smoke -- --from npm --latest`); lỗi thì GitHub gửi email.
+- Kiểm tra hằng tuần (`.github/workflows/packages-weekly.yml`, thứ Hai 02:17 UTC): cài bản mới nhất trên npm với React / Vue / Svelte mới nhất (`packages:smoke -- --from npm --latest`); lỗi thì tự mở issue "Packages weekly: smoke test không đạt" (đã có issue mở thì thêm comment).
 - Docs: mục `packages` (demo chạy thật, bảng props) và `upgrade` (bảng 0.x / 1.0). Changelog web có mục "npm packages 1.0". Chi tiết icon có tab code "npm".
 - Nếu public repo: thêm lại `repository` và bật provenance.
 
 ### Skill cho AI
-- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026).
+- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026). Smoke test chạy tsc với ví dụ React và 3 đường dẫn style của mục 6, nên sửa mục này phải giữ ví dụ đúng API.
 
 ### Đang chờ Linh
 - Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (Ổn / Cần sửa, Copy kết quả).

@@ -1,5 +1,5 @@
 # Mỗi tuần cài thử bản mới nhất của 3 gói trên npm với React / Vue / Svelte mới nhất (packages:smoke --from npm --latest):
-# phát hiện sớm khi framework ra bản mới làm hỏng gói đã phát hành. Lỗi thì GitHub gửi email báo workflow thất bại.
+# phát hiện sớm khi framework ra bản mới làm hỏng gói đã phát hành. Lỗi thì mở issue (một issue mở duy nhất, lần sau ghi thêm comment).
 name: Packages weekly
 
 on:
@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   smoke:
@@ -22,3 +23,13 @@ jobs:
       # Playwright cài toàn cục như motion-verify.yml; script chỉ dùng thư viện có sẵn của Node
       - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
       - run: NODE_PATH=$(npm root -g) npm run packages:smoke -- --from npm --latest
+      - name: Báo lỗi bằng issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Packages weekly: smoke test không đạt"
+        run: |
+          URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          BODY="Kiểm tra hằng tuần 3 gói npm (packages:smoke --from npm --latest) không đạt: $URL"
+          N=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$N" ]; then gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "$BODY"; else gh issue create -R "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"; fi
