@@ -57,6 +57,18 @@ see a still icon.
 Use animation sparingly: an empty state, a success message, a feature card. Keep toolbars, menus and buttons on static
 icons.
 
+## Changelog
+
+### 1.0.1
+
+- README links to the upgrade guide. The npm page no longer links to the source repository, which is private. No code changes.
+
+### 1.0.0
+
+- New API with motion built in: every icon plays its own animation with `animate` (`hover`, `click`, `mount`, `loop`).
+- `/fill-duo` is the new name of `/glyph-duo` (the old path still works).
+- Upgrading from 0.x: https://healing-icons.vercel.app/docs/#upgrade
+
 ## Other formats
 
 Plain SVG, animated SVG (CSS only) and Lottie JSON for every icon: see https://healing-icons.vercel.app/skill/
