@@ -5,10 +5,13 @@ import type { StyleId } from "@/lib/icon-types";
 import { STYLES, STYLE_LABELS } from "@/lib/icon-types";
 import { loadKeyframes, playKeyframes, type KeyframeSpec } from "@/lib/motion-keyframes";
 import { SegmentedControl } from "@/components/SegmentedControl";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { UiIcon } from "@/components/UiIcon";
 
 // Trang /motion/: tối đa 12 icon có animation riêng (giới hạn hiệu năng, docs/motion-rules.md).
 // Mở trang thì chạy lần lượt một lượt; rê chuột / chạm vào ô thì chạy lại ô đó.
+// Mỗi ô có nút Replay (bàn phím, màn hình cảm ứng) và tên là link sang trang chi tiết icon.
 export function MotionShowcase({ icons }: { icons: { n: string; b: Partial<Record<StyleId, string>> }[] }) {
   const [style, setStyle] = useState<StyleId>("outline-duo");
   const [specs, setSpecs] = useState<Record<string, KeyframeSpec> | null>(null);
@@ -45,24 +48,37 @@ export function MotionShowcase({ icons }: { icons: { n: string; b: Partial<Recor
         {icons.map((icon) => {
           const body = icon.b[style] ?? icon.b.outline!;
           return (
-            <li key={icon.n}>
-              <button
-                type="button"
-                aria-label={`Play ${icon.n}`}
-                onPointerEnter={(e) => play(e.currentTarget.querySelector("svg"), icon.n)}
-                onClick={(e) => play(e.currentTarget.querySelector("svg"), icon.n)}
-                className="flex aspect-square w-full flex-col items-center justify-center gap-4 rounded-3xl bg-muted/60 outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+            <li
+              key={icon.n}
+              onPointerEnter={(e) => e.pointerType === "mouse" && play(e.currentTarget.querySelector("svg[data-name]"), icon.n)}
+              onClick={(e) => {
+                if (!(e.target as HTMLElement).closest("a,button")) play(e.currentTarget.querySelector("svg[data-name]"), icon.n);
+              }}
+              className="relative flex aspect-square flex-col items-center justify-center gap-4 rounded-3xl bg-muted/60 transition-colors hover:bg-muted"
+            >
+              <svg
+                key={style}
+                data-name={icon.n}
+                viewBox="0 0 18 18"
+                className="size-16 overflow-visible"
+                aria-hidden="true"
+                dangerouslySetInnerHTML={{ __html: body }}
+              />
+              <Link
+                href={`/icons/${icon.n}/`}
+                className="rounded-md text-sm text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <svg
-                  key={style}
-                  data-name={icon.n}
-                  viewBox="0 0 18 18"
-                  className="size-16 overflow-visible"
-                  aria-hidden="true"
-                  dangerouslySetInnerHTML={{ __html: body }}
-                />
-                <span className="text-sm text-muted-foreground">{icon.n}</span>
-              </button>
+                {icon.n}
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Replay ${icon.n}`}
+                className="absolute top-2 right-2"
+                onClick={(e) => play(e.currentTarget.parentElement!.querySelector("svg[data-name]"), icon.n)}
+              >
+                <UiIcon name="play" />
+              </Button>
             </li>
           );
         })}

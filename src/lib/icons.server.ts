@@ -28,7 +28,7 @@ export function getRecentlyAdded(limit = 24): { icon: IconFull; date: string }[]
     .slice(0, limit);
 }
 
-export type ChangelogEntry = { date: string; title: string; summary: string; added: string[]; redrawn: string[]; removed: string[] };
+export type ChangelogEntry = { date: string; title: string; summary: string; added: string[]; redrawn: string[]; removed: string[]; animated?: string[] };
 
 /** Nhật ký cập nhật icon (data/changelog.json, mới nhất trước). */
 export function getChangelog(): ChangelogEntry[] {
