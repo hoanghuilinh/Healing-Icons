@@ -62,6 +62,11 @@ icons.
 
 ## Changelog
 
+### 1.0.3
+
+- New: `Video2Icon` in `/outline-duo`, so video-2 has all 4 styles.
+- `ImagePlus2Icon` (`/fill-duo`) was a duplicate of `ImagePlusIcon`. It still works as a deprecated alias; switch to `ImagePlusIcon`.
+
 ### 1.0.2
 
 - The npm page shows this Changelog. No code changes.

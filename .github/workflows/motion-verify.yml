@@ -22,6 +22,8 @@ on:
       - "skill/healing-icons/SKILL.md"
       - "src/components/DocsArticle.tsx"
       - "src/lib/svg-tools.ts"
+      - "data/renamed.json"
+      - "vercel.json"
       - ".github/workflows/motion-verify.yml"
   workflow_dispatch:
 
