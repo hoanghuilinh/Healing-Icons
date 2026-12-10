@@ -48,32 +48,28 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 | 08/12/2026 | Tham khảo Iconly (tài khoản Pro của Linh) tải về `references/` bằng `scripts/references-iconly.py`, chỉ để học, không chép | Môi trường cloud giữ Developer API Key của Iconly (network secret cho `mcp.iconly.pro`); key tạo / thu hồi ở https://web.iconly.pro/settings/developer |
 
 ## Việc Linh cần làm
-- ~~Vercel Root Directory~~: đã để trống (08/12/2026; ở Project Settings, Build and Deployment). Còn lại: xoá biến môi trường cũ `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO` và biến OAuth.
-- GitHub: xoá OAuth App "Healing Icons Admin", token fine-grained cũ, fork `hoanghuilinh/raycast-extensions` (proxy của phiên cloud không cho Claude xoá).
-- Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (bấm Enable). Gói Hobby chỉ có lượt xem trang; sự kiện copy/tải/tìm không ra cần Pro.
-- Google Search Console: file xác minh `public/googlee20fee7ccd1d8107.html` đã lên web (08/12/2026), KHÔNG xoá file này. Vercel tự bỏ đuôi `.html` nên `vercel.json` có rewrite để đường dẫn đúng `/googlee20fee7ccd1d8107.html` vẫn trả 200. Linh bấm Xác minh rồi vào Sitemaps nhập `sitemap.xml`: https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fhealing-icons.vercel.app%2F
-- Tên miền riêng (khi Linh mua): thêm ở https://vercel.com/hoanghuilinhs-projects/healing-icons/settings/domains, trỏ DNS theo hướng dẫn Vercel hiện ra; sau đó Claude đổi `metadataBase`, `BASE` trong `sitemap.ts`, `robots.ts` và thêm property mới trong Search Console.
-- Search Console đã xác minh và gửi sitemap (08/12/2026; trạng thái "Không thể tìm nạp" lúc đầu là bình thường, sitemap trả 200 cho Googlebot). Khoảng 22/12/2026: Linh chụp báo cáo Trang và Hiệu suất gửi Claude để chỉnh tiêu đề, mô tả theo từ khoá thật.
-- Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN, báo về điện thoại): kiểm tra URL, lưới icon và trợ năng (axe-core).
-- Thử ảnh chia sẻ: https://www.opengraph.xyz/url/https%3A%2F%2Fhealing-icons.vercel.app%2Ficons%2Fheart%2F
-- Figma (Đợt 2, Linh duyệt 08/12/2026): ở style Fill, 6 icon gộp nhiều phần thành 1 path nên chỉ chuyển động được cả khối. Hai loại:
-  - Tách được mà không đổi hình: `paper-plane` (đuôi liền thân: tách đuôi thành path riêng để đuôi chạy trễ khi bay), `calendar` Fill Duo (dải đầu lịch và hai vòng: tách 2 path để vòng lật riêng). Nên làm.
-  - Phần là lỗ đục (khoảng trống), không phải hình: `gear` (lỗ giữa), `circle-check` (dấu check), `lock` (lỗ khoá), `eye` (con ngươi), `map-pin` (chấm ghim). Muốn lỗ chuyển động riêng thì phải vẽ lại (ví dụ dấu check thành nét riêng đè lên hình tròn), tức đổi hình Fill so với hiện tại. Đề xuất giữ nguyên: ở Fill các icon này chuyển động cả khối (xoay, nảy), Outline và Duo vẫn chuyển động từng phần.
-  - Thêm từ 30 icon lò xo (Linh duyệt 09/12/2026): ở Fill các icon sau là một khối liền nên chỉ nhún cả khối. Tách path trong Figma (giữ nguyên hình) thì Fill chuyển động từng phần như Outline:
-    - `sliders` (ui-layout) Fill: tách thành 4 đoạn thanh + 2 núm như Fill Duo (hiện 2 path, mỗi hàng một path).
-    - `battery` (technology-devices) Fill: tách thân pin, núm pin (hiện 1 path).
-    - `clock` (time) Fill: kim là lỗ khoét; muốn kim quay thì vẽ kim thành path riêng đè lên mặt (đổi hình như circle-check).
-    - `circle-info`, `triangle-warning` (ui-layout) Fill: chữ i / dấu ! là lỗ khoét; giữ nguyên là được.
-    - `camera` (photography-video) Fill: ống kính, đèn flash là lỗ khoét; giữ nguyên là được.
-    - `lightbulb` (business-finance) Fill: tách bóng và đui đèn như Fill Duo (hiện 1 path).
-  - Tách xong: xuất lại, gửi zip như mọi lần; `icons:import` sẽ báo phân phần lệch để Claude cập nhật `motion/`.
-- Kho riêng tư `hoanghuilinh/healing-references` (Linh tạo 09/12/2026): giữ `iconly-animations.zip` (3.879 Lottie) và `iconly-icons.zip` (41.108 SVG), commit thẳng vào repo vì phiên cloud không được tạo Release. Phiên mới cần tham khảo: thêm repo vào phiên (add_repo), clone, giải nén 2 file vào `references/` của repo này. Không đưa nội dung đó sang Healing Icons.
-- Ra mắt: chữ viết sẵn và 5 ảnh gallery ở `docs/launch/` (`launch-kit.md`), Linh tự đăng Product Hunt và gửi awesome list. Repo đang private: muốn gửi awesome list thì chuyển Public ở https://github.com/hoanghuilinh/Healing-Icons/settings (lịch sử git đã quét, không có secret).
-- Release 1.0.0 đã xong (10/12/2026), còn việc này (Linh duyệt 09/12/2026): đánh dấu bản 0.x lỗi thời trên npm, chạy ở máy có Node, cần đăng nhập npm (`npm login`, hỏi mã 2FA). Gỡ lại được bằng cách chạy lại với chuỗi rỗng `""`.
-  `npm deprecate @healing-icons/react@"<1.0.0 || 0.0.0-stage" "Upgrade to 1.x: new API, see https://healing-icons.vercel.app/docs/#upgrade"` (làm tương tự cho `vue`, `svelte`). Các gói cũ khác của bản 0.x (nếu có) để nguyên.
-- Khoảng 06/01/2027 (Linh duyệt 09/12/2026): xem sự kiện `copy_package` theo `framework` ở https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (cần Vercel Pro mới thấy sự kiện; Hobby chỉ có lượt xem trang), gửi Claude để quyết định đầu tư framework nào (ví dụ thêm Angular, Solid, hoặc bỏ bớt).
-- Xoá nhánh tạm `claude/test-weekly-fail` (proxy không cho Claude xoá): https://github.com/hoanghuilinh/Healing-Icons/branches
-- Khi rảnh: VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt. Gói npm cũ để nguyên.
+Chi tiết, lý do và lịch sử từng việc ở `docs/history.md` (mục "10/12/2026: Việc Linh cần làm, bản đầy đủ").
+
+### Nên làm sớm
+- Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (lời nhắc điện thoại tối thứ Hai 20:13, tác vụ `trig_01JSC1mWqfvW6KqkWLY5UQV5`; duyệt xong thì xoá dòng này để lời nhắc tự báo dừng).
+- Bật tự xoá nhánh sau merge (proxy không cho Claude đổi): https://github.com/hoanghuilinh/Healing-Icons/settings, mục Pull Requests, tick "Automatically delete head branches". Rồi xoá nhánh tạm `claude/test-weekly-fail` ở https://github.com/hoanghuilinh/Healing-Icons/branches
+- Đánh dấu bản 0.x lỗi thời trên npm (máy có Node, `npm login`, hỏi 2FA): `npm deprecate @healing-icons/react@"<1.0.0 || 0.0.0-stage" "Upgrade to 1.x: new API, see https://healing-icons.vercel.app/docs/#upgrade"`, làm tương tự cho `vue`, `svelte`.
+- Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (Hobby chỉ có lượt xem trang).
+
+### Khi có thời gian
+- Figma, tách path ở style Fill để chuyển động từng phần (giữ nguyên hình): `paper-plane`, `calendar` Fill Duo, `sliders`, `battery`, `lightbulb`. Các icon có phần là lỗ khoét (`gear`, `circle-check`, `lock`, `eye`, `map-pin`, `clock`, `circle-info`, `triangle-warning`, `camera`) giữ nguyên. Xong thì gửi zip như mọi lần.
+- Dọn tài khoản cũ: biến môi trường Vercel `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO`, biến OAuth; GitHub OAuth App "Healing Icons Admin", token fine-grained cũ, fork `hoanghuilinh/raycast-extensions`; VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt.
+- Ra mắt: chữ và ảnh ở `docs/launch/` (Product Hunt, awesome list). Gửi awesome list cần chuyển repo Public: https://github.com/hoanghuilinh/Healing-Icons/settings
+
+### Hẹn ngày
+- Khoảng 22/12/2026: chụp báo cáo Trang và Hiệu suất ở Search Console gửi Claude để chỉnh tiêu đề, mô tả: https://search.google.com/search-console?resource_id=https%3A%2F%2Fhealing-icons.vercel.app%2F
+- Khoảng 06/01/2027: xem sự kiện `copy_package` theo `framework` (cần Vercel Pro) để chọn framework đầu tư tiếp.
+- Khi mua tên miền: thêm ở https://vercel.com/hoanghuilinhs-projects/healing-icons/settings/domains, rồi Claude đổi `metadataBase`, `sitemap.ts`, `robots.ts` và thêm property Search Console.
+
+### Ghi nhớ (không cần làm)
+- KHÔNG xoá `public/googlee20fee7ccd1d8107.html` (xác minh Search Console; `vercel.json` có rewrite cho đường dẫn này).
+- Tác vụ hẹn giờ "Kiểm tra web Healing Icons hằng ngày" (7:47 sáng giờ VN) báo về điện thoại.
+- Kho riêng `hoanghuilinh/healing-references` giữ file tham khảo Iconly; không đưa nội dung sang Healing Icons.
 
 ## Việc tiếp theo
 1. Khi Linh gửi zip icon: `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo + ảnh xem trước, Linh duyệt rồi `--apply`; bổ sung tag, chạy `motion:check` và `motion:noflip`, PR.
