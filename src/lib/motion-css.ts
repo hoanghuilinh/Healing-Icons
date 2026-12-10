@@ -25,6 +25,7 @@ export function animationCss(els: ExportEl[], spec: KeyframeSpec, cls: string, t
   const lagged: number[] = [];
   const base: string[] = [];
   let draw: { rules: string; lagged: number[] } | null = null;
+  const drawn: number[] = [];
   els.forEach((el, k) => {
     const plan = planFor(spec, el);
     if (!plan) return;
@@ -50,18 +51,23 @@ export function animationCss(els: ExportEl[], spec: KeyframeSpec, cls: string, t
     if (plan.dShapes && el.dashShapes()) {
       draw ??= { rules: body(keep.map((s) => `${pct(s.t)}{stroke-dashoffset:${num(s.d ?? 0)}}`)), lagged: [] };
       if (plan.lag) draw.lagged.push(k);
+      drawn.push(k);
     }
   });
 
   const css = [`.${cls}>*{transform-box:view-box;transform-origin:0 0}`, ...base];
   let i = 0;
+  const groupOf = new Map<number, string>();
   for (const [rules, idx] of groups) {
     const name = `${cls}-${i++}`;
+    idx.forEach((k) => groupOf.set(k, name));
     css.push(`@keyframes ${name}{${rules}}`, `${idx.map((k) => child(k)).join(",")}{animation:${run(name)}}`);
   }
   if (draw) {
     const d = draw as { rules: string; lagged: number[] };
     css.push(`.${cls} [pathLength]{stroke-dasharray:1 2}`, `@keyframes ${cls}-d{${d.rules}}`, `.${cls}${hov} [pathLength]{animation:${run(`${cls}-d`)}}`);
+    // Phần tử con trực tiếp vừa biến đổi vừa vẽ nét: gộp hai animation, không để luật vẽ nét đè mất biến đổi.
+    for (const k of drawn.filter((k) => groupOf.has(k))) css.push(`${child(k)}[pathLength]{animation:${run(groupOf.get(k)!)},${run(`${cls}-d`)}}`);
     if (d.lagged.length) css.push(`${d.lagged.flatMap((k) => [`${child(k)} [pathLength]`, `${child(k)}[pathLength]`]).join(",")}{animation-delay:50ms}`);
   }
   const lagSel = lagged.filter((k) => [...groups.values()].some((idx) => idx.includes(k)));

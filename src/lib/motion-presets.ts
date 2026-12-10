@@ -105,6 +105,7 @@ function makePreset(c: PresetChoice): KeyframeSpec {
       return { ...base, dur: 650, root: { o, tx: go(dx), ty: go(dy), op: at([[0, 1, EI], [220, 0, null], [226, 0, EO], [420, 1, null]]) } };
     }
     case "draw":
-      return { ...base, draw: true, dur: 600, root: { o, d: at([[0, 1, E], [600, 0, null]]) } };
+      // Vẽ xong thì nảy nhẹ một nhịp (10/12/2026) cho đồng đều với các preset lò xo khác.
+      return { ...base, draw: true, dur: 950, root: { o, d: at([[0, 1, E], [600, 0, null]]), s: at([[0, 1, null], [520, 1, EO], [600, 1.12, sp("bouncy")], [950, 1, null]]) } };
   }
 }
