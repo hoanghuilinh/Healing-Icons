@@ -75,7 +75,7 @@ Inline the SVG so it follows the text color. Do not reference it through `<img>`
 </button>
 ```
 
-React: put the inner markup in a small component, keep `viewBox="0 0 18 18"`, and pass `width`, `height` and `className`. Remove `data-*` attributes only if your framework complains; they are harmless.
+React, Vue and Svelte projects: prefer the npm packages (section 6). Without them, put the inner markup in a small component, keep `viewBox="0 0 18 18"`, and pass `width`, `height` and `className`. Remove `data-*` attributes only if your framework complains; they are harmless.
 
 ### Color
 
@@ -119,6 +119,31 @@ https://healing-icons.vercel.app/lottie/<style>/<name>.json
 - 72 x 72 px, 60 fps, loops. Black: recolor it in the player (for example lottie-ios `ColorValueProvider`, lottie-android `KeyPath` + `LottieProperty.COLOR`) or pick a color on the website before downloading.
 - On the web, prefer the animated SVG above: it needs no player library.
 
-## 6. Credit
+## 6. npm packages (React, Vue, Svelte)
+
+When the project already uses one of these frameworks, install the package instead of pasting SVG:
+
+```bash
+npm i @healing-icons/react    # React 18+
+npm i @healing-icons/vue      # Vue 3.3+
+npm i @healing-icons/svelte   # Svelte 5
+```
+
+- Every icon is a component named in PascalCase plus `Icon`: `arrow-right` is `ArrowRightIcon`. Outline is the default import; other styles have their own path: `/outline-duo`, `/fill`, `/fill-duo`.
+- Props: `size` (default 24), `color` (default `currentColor`), `secondaryColor` (Duo layer; `secondary-color` in Vue), `strokeWidth`, `title` (without it the icon is `aria-hidden`), `animate`.
+- `animate` plays the same motion as the animated SVG: `"hover"`, `"click"`, `"mount"` (once when shown), `"loop"` or `"none"` (default). The same rules apply: use it sparingly, and reduced motion shows a still icon.
+- Only the icons you import end up in the bundle.
+
+```jsx
+import { BellIcon } from "@healing-icons/react";
+import { HeartIcon } from "@healing-icons/react/fill-duo";
+
+<BellIcon size={20} animate="hover" title="Notifications" />
+<HeartIcon color="#059669" secondaryColor="#34D399" />
+```
+
+Full guide: https://healing-icons.vercel.app/docs/#packages
+
+## 7. Credit
 
 MIT license: free for personal and commercial use. A link back to https://healing-icons.vercel.app is appreciated but not required.

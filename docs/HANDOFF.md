@@ -24,11 +24,10 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - Nếu public repo: thêm lại `repository` và bật provenance.
 
 ### Skill cho AI
-- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). Phần animation trong SKILL.md viết khi Đợt 2 chốt.
+- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026).
 
 ### Đang chờ Linh
 - Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (Ổn / Cần sửa, Copy kết quả).
-- Còn mở từ 09/12/2026 (có thể đã cũ, hỏi Linh trước khi làm): độ nảy https://claude.ai/artifact/3iN5AndX2hk3TPMUT92N81, 1.488 icon tự sinh https://claude.ai/artifact/LJ3CNshUggan97eT3pyq5L, 20 icon thử https://claude.ai/artifact/AAzNsCXqSs83tBdPpuV6xw, preset nhóm Kém https://claude.ai/artifact/3FQZt9SKPDThgdvBHQ2Ph7.
 
 ### Chưa làm
 - Demo StackBlitz trong Docs: phiên cloud không mở được stackblitz.com để kiểm tra (Linh không mở host, 10/12/2026).
