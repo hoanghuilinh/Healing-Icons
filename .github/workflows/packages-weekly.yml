@@ -21,8 +21,8 @@ jobs:
         with:
           node-version: 24
       # Playwright cài toàn cục như motion-verify.yml; script chỉ dùng thư viện có sẵn của Node
-      - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
-      - run: NODE_PATH=$(npm root -g) npm run packages:smoke -- --from npm --latest
+      - run: "true"
+      - run: echo "thử đường báo lỗi" && exit 1
       - name: Báo lỗi bằng issue
         if: failure()
         env:
