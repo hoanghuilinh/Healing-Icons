@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CONTAINER } from "@/lib/site";
 import { getChangelog, getIcon } from "@/lib/icons.server";
+import { CodeCopy } from "@/components/CodeCopy";
 
 export const metadata: Metadata = {
   title: "Changelog",
@@ -46,11 +47,29 @@ export default function ChangelogPage() {
             <time dateTime={e.date} className="text-sm text-muted-foreground tabular-nums">
               {dateLabel(e.date)}
             </time>
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               <div className="space-y-1">
                 <h2 className="text-xl font-semibold tracking-tight">{e.title}</h2>
                 <p className="text-muted-foreground">{e.summary}</p>
               </div>
+              {e.install && <CodeCopy code={e.install} />}
+              {e.links && e.links.length > 0 && (
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {e.links.map((l) => (
+                    <li key={l.href}>
+                      {l.href.startsWith("/") ? (
+                        <Link href={l.href} className="underline underline-offset-4 hover:text-muted-foreground">
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <a href={l.href} className="underline underline-offset-4 hover:text-muted-foreground">
+                          {l.label}
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {e.added.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="text-sm font-medium">New icons ({e.added.length})</h3>

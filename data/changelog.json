@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "npm packages 1.0",
+    "summary": "@healing-icons/react, @healing-icons/vue and @healing-icons/svelte 1.0 are out: every icon in all 4 styles as a component, with the same spring motion as this site. Set animate to hover, click, mount or loop. This is a new API, so code written for 0.x needs updating.",
+    "added": [],
+    "redrawn": [],
+    "removed": [],
+    "install": "npm i @healing-icons/react    # React 18+\nnpm i @healing-icons/vue      # Vue 3.3+\nnpm i @healing-icons/svelte   # Svelte 5\n\nimport { BellIcon } from \"@healing-icons/react\";\n<BellIcon size={24} animate=\"hover\" />",
+    "links": [
+      {
+        "label": "Docs",
+        "href": "/docs/#packages"
+      },
+      {
+        "label": "React on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/react"
+      },
+      {
+        "label": "Vue on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/vue"
+      },
+      {
+        "label": "Svelte on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/svelte"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09",
     "title": "Animations with spring motion",
     "summary": "50 popular icons, including bell, heart, rocket and wifi, now move part by part with spring physics, and most other icons settle with a spring too. The motion is the same on the website, in Animated SVG and in Lottie.",
