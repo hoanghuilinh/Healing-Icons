@@ -84,6 +84,22 @@ if (!styleRoot) {
   process.exit(1);
 }
 
+// Quy ước lớp mờ (lớp phụ Duo) của bộ hiện tại: Outline Duo 0.3, Fill Duo 0.4 (một số icon 0.2); Outline, Fill không có.
+const DUO_OPACITY: Record<StyleId, string[]> = { outline: [], "outline-duo": ["0.3"], fill: [], "fill-duo": ["0.4", "0.2"] };
+function duoProblems(raw: string, style: StyleId): string[] {
+  const out = new Set<string>();
+  for (const tag of raw.match(/<(path|rect|circle|ellipse|polygon|polyline|line|g)\b[^>]*>/g) ?? []) {
+    const m = tag.match(/\bfill-opacity="([^"]*)"/) ?? tag.match(/fill-opacity\s*:\s*([\d.]+)/);
+    if (!m) continue;
+    const v = String(Number(m[1]));
+    const allowed = DUO_OPACITY[style];
+    if (!allowed.length) out.add(`Có lớp mờ (fill-opacity ${v}) ở style không phải Duo`);
+    else if (!allowed.includes(v)) out.add(`Lớp mờ fill-opacity ${v} (${style} dùng ${allowed.join(" hoặc ")})`);
+    if (!/data-color="color-2"/.test(tag)) out.add(`Lớp mờ thiếu data-color="color-2", website không đổi được màu lớp phụ`);
+  }
+  return [...out];
+}
+
 type Item = { style: StyleId; category: string; name: string; raw: string; body: string; from: string };
 const notes: string[] = [];
 const problems: string[] = [];
@@ -128,6 +144,8 @@ for (const styleFolder of dirs(styleRoot)) {
         const n = normalizeSvg(raw, name);
         if (n.viewBox !== VIEWBOX) problems.push(`viewBox \`${n.viewBox ?? "(không có)"}\` (cần ${VIEWBOX}): \`${relFrom}\``);
         for (const p of n.problems) problems.push(`${p}: \`${relFrom}\``);
+        if (n.colors.length) problems.push(`Có màu khác đen (${n.colors.join(", ")}), website không đổi được màu: \`${relFrom}\``);
+        for (const p of duoProblems(raw, style)) problems.push(`${p}: \`${relFrom}\``);
         incoming.set(key, { style, category: cat, name, raw, body: n.body, from: relFrom });
       } catch (err) {
         problems.push(`Không đọc được SVG \`${relFrom}\`: ${(err as Error).message}`);

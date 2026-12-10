@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/googlee20fee7ccd1d8107.html", "destination": "/googlee20fee7ccd1d8107/" }]
+  "rewrites": [{ "source": "/googlee20fee7ccd1d8107.html", "destination": "/googlee20fee7ccd1d8107/" }],
+  "redirects": [
+    { "source": "/icons/image-plus-2", "destination": "/icons/image-plus/", "permanent": true },
+    { "source": "/icons/image-plus-2/", "destination": "/icons/image-plus/", "permanent": true },
+    { "source": "/og/image-plus-2.png", "destination": "/og/image-plus.png", "permanent": true },
+    { "source": "/svg/:style/image-plus-2.svg", "destination": "/svg/:style/image-plus.svg", "permanent": true },
+    { "source": "/svg-animated/:style/image-plus-2.svg", "destination": "/svg-animated/:style/image-plus.svg", "permanent": true },
+    { "source": "/lottie/:style/image-plus-2.json", "destination": "/lottie/:style/image-plus.json", "permanent": true }
+  ]
 }

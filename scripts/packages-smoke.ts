@@ -3,7 +3,8 @@
 // (exports, files, types) trước khi phát hành. --from npm: thử bản đã phát hành trên npm (đúng version ở package.json).
 // Kiểm tra: dòng import mỗi kiểu (gốc, /glyph-duo, một icon theo đường dẫn), 4 kiểu animate chạy, title / color /
 // secondaryColor / strokeWidth, tree-shaking (chỉ icon được import vào bundle), types (tsc cho React, Vue),
-// ví dụ React trong SKILL.md mục 6 (tsc), code mẫu Docs mục packages (React: tsc; Vue, Svelte: chạy thật).
+// ví dụ React trong SKILL.md mục 6 (tsc), code mẫu Docs mục packages và code tab npm
+// (React: tsc; Vue, Svelte: chạy thật).
 // Chạy: npm run packages:smoke [-- --from npm [--latest]] [-- react vue svelte]. Cần Playwright như motion:verify.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -57,6 +58,8 @@ createApp({ render: () => h("div", [
 ]) }).mount("#r");
 import Docs from "./Docs.vue";
 createApp(Docs).mount("#d");
+import Tab from "./Tab.vue";
+createApp(Tab).mount("#n");
 `,
     "shims.d.ts": `declare module "*.vue" { const c: import("vue").Component; export default c; }\n`,
     "tsconfig.json": JSON.stringify({ compilerOptions: { strict: true, noEmit: true, module: "esnext", moduleResolution: "bundler", target: "es2022", lib: ["dom", "es2022"], skipLibCheck: false } }),
@@ -67,6 +70,8 @@ import App from "./App.svelte";
 mount(App, { target: document.getElementById("r") });
 import Docs from "./Docs.svelte";
 mount(Docs, { target: document.getElementById("d") });
+import Tab from "./Tab.svelte";
+mount(Tab, { target: document.getElementById("n") });
 `,
     "App.svelte": `<script>
   import { BellIcon, HeartIcon } from "@healing-icons/svelte";
@@ -94,6 +99,13 @@ const jsxModule = (code: string, extra: string[] = [], tags: string[] = []) => {
   const jsx = lines.filter((l) => l.trim() && !l.startsWith("import "));
   return { ok: imports.length > 0 && jsx.length > 0, text: [...imports, ...extra, "export const Example = (<>", ...jsx, ...tags, "</>);"].join("\n") };
 };
+
+// Code ở tab "npm" của chi tiết icon (packageSnippet, src/lib/svg-tools.ts): React với vài tên khó x 4 style qua tsc;
+// Vue / Svelte chạy thật một icon (video-2, Fill Duo, có màu).
+const { packageSnippet } = await import(path.join(ROOT, "src/lib/svg-tools.ts"));
+const TAB_STYLES = ["outline", "outline-duo", "fill", "fill-duo"];
+const TAB_NAMES = ["video-2", "rotation-360-2", "arrow-right"];
+const TAB_COLOR = "#059669";
 
 const run = (cmd: string, a: string[], cwd: string) => execFileSync(cmd, a, { cwd, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" });
 const fails: string[] = [];
@@ -141,9 +153,14 @@ try {
       const docs = jsxModule(DOCS.react);
       check(kind, docs.ok, "Docs có code mẫu React");
       writeFileSync(path.join(dir, "docs.tsx"), docs.text);
+      const tab = TAB_NAMES.flatMap((n) => TAB_STYLES.map((st) => (packageSnippet(kind, n, st, { size: 32, color: TAB_COLOR }) as string)
+        .replace(/import \{ (\w+) \}/, `import { $1 as T_${n.replace(/\W/g, "_")}_${st.replace(/\W/g, "_")} }`)
+        .replace(/<(\w+)( size)/, `<T_${n.replace(/\W/g, "_")}_${st.replace(/\W/g, "_")}$2`)));
+      writeFileSync(path.join(dir, "npm-tab.tsx"), jsxModule(tab.join("\n")).text);
     } else {
       check(kind, DOCS[kind].includes(`from "${name}"`), `Docs có code mẫu ${kind}`);
       writeFileSync(path.join(dir, kind === "vue" ? "Docs.vue" : "Docs.svelte"), DOCS[kind]);
+      writeFileSync(path.join(dir, kind === "vue" ? "Tab.vue" : "Tab.svelte"), packageSnippet(kind, "video-2", "fill-duo", { size: 32, color: TAB_COLOR }));
     }
 
     if (kind !== "svelte") {
@@ -170,20 +187,27 @@ try {
         });
       } });
     }
-    const r = await esbuild.build({
+    let r;
+    try {
+      r = await esbuild.build({
       entryPoints: [path.join(dir, entry)], bundle: true, format: "esm", minify: true, write: false, metafile: true, absWorkingDir: dir,
       jsx: "automatic", conditions: kind === "svelte" ? ["svelte", "browser"] : ["browser"], mainFields: kind === "svelte" ? ["svelte", "browser", "module", "main"] : undefined,
       define: { "process.env.NODE_ENV": '"production"', __VUE_OPTIONS_API__: "true", __VUE_PROD_DEVTOOLS__: "false", __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false" }, plugins, logLevel: "silent",
-    });
+      });
+    } catch (e) {
+      check(kind, false, `bundle (esbuild): ${String((e as Error).message).split("\n").slice(0, 4).join(" ")}`);
+      continue;
+    }
     type Meta = { outputs: Record<string, { inputs: Record<string, { bytesInOutput: number }> }> };
     const used = Object.entries(Object.values((r.metafile as Meta).outputs)[0].inputs).filter(([, v]) => v.bytesInOutput > 0).map(([k]) => k);
     const iconModules = used.filter((k) => k.includes(`${name}/dist/`) && /\/dist\/(outline|outline-duo|fill|fill-duo)\/[^/]+\.(js|svelte)$/.test(k) && !k.endsWith("/index.js"));
-    check(kind, iconModules.length === 4, `tree-shaking: ${iconModules.length} icon trong bundle (cần 4), ${(r.outputFiles[0].contents.length / 1024).toFixed(0)} KB`);
+    const want = kind === "react" ? 4 : 5; // Vue / Svelte thêm video-2 của tab npm
+    check(kind, iconModules.length === want, `tree-shaking: ${iconModules.length} icon trong bundle (cần ${want}), ${(r.outputFiles[0].contents.length / 1024).toFixed(0)} KB`);
 
     const page = await browser.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e: Error) => errors.push(e.message));
-    await page.setContent(`<!doctype html><body><div id="r"></div><div id="d"></div><script type="module">${r.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script></body>`);
+    await page.setContent(`<!doctype html><body><div id="r"></div><div id="d"></div><div id="n"></div><script type="module">${r.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script></body>`);
     await page.waitForSelector("svg#click");
     const anims = (id: string) => page.evaluate((i: string) => document.getElementById(i)!.getAnimations({ subtree: true }).length, id);
     const attr = (id: string, js: string) => page.evaluate(([i, f]: string[]) => new Function("el", `return ${f}`)(document.getElementById(i)), [id, js]);
@@ -204,6 +228,8 @@ try {
     check(kind, (await attr("click", "el.getAttribute('class')")) === "x", "truyền class / thuộc tính SVG");
     check(kind, (await attr("hover", "el.getAttribute('width')")) === "64", "size");
     if (kind !== "react") {
+      check(kind, (await attr("n", "(s => s && s.getAttribute('width') + '|' + s.style.color)(el.querySelector('svg'))")) === "32|rgb(5, 150, 105)", "tab npm: code chạy (size 32, màu)");
+      check(kind, (await attr("n", "!!el.querySelector('svg [data-color=\"color-2\"], svg [style*=\"--hi-c2\"]')")) === true, "tab npm: đúng style Fill Duo");
       check(kind, (await attr("d", "el.querySelector('svg')?.getAttribute('width')")) === "24", "Docs: code mẫu chạy (size 24)");
       await page.hover("#d svg");
       check(kind, (await anims("d")) > 0, "Docs: animate=\"hover\" chạy khi rê chuột");
