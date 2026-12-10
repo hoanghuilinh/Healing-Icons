@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duyệt animation Healing Icons</title>
+<meta name="claude:search" content="Trang duyệt chuyển động của bộ icon Healing Icons, đặt cạnh mẫu tham khảo Iconly khớp nhất. Mỗi icon có nút Ổn, Cần sửa, chọn mẫu tham khảo và ô nhận xét; kết quả tự lưu. Lọc theo 3 mức giống (Sát nhất, Trung bình, Kém), trạng thái, danh mục và tên.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bàn làm việc yên tĩnh, rõ ràng, như bảng duyệt bản in của xưởng in.
+   IDEA: tờ duyệt bản in: mỗi icon một ô, bản Healing đặt cạnh bản mẫu, đóng dấu Ổn / Cần sửa.
+   PICTURE: chính lưới ô duyệt, hai khung xem trước chạy liên tục trong mỗi ô.
+   COLOUR and TYPE: nền trắng / gần đen, chữ trung tính, emerald (màu logo) cho Ổn, cam cho Cần sửa; Inter.
+   LAYOUT: tiêu đề và tiến độ 3 mức trên cùng, thanh lọc dính, lưới ô, phân trang. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1110);--ink:light-dark(#16181a,#eceeed);--mut:light-dark(#5d6266,#a3a9a6);--line:light-dark(#e4e6e5,#26292a);--card:light-dark(#fafafa,#171a19);--ok:light-dark(#047857,#34d399);--okbg:light-dark(#ecfdf5,#06281d);--fix:light-dark(#c2410c,#fb923c);--fixbg:light-dark(#fff4ed,#2c1709);--acc:light-dark(#16181a,#eceeed)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:24px max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mut);margin:0 0 18px;max-width:72ch}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tier{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tier[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tier b{display:block;font-size:15px}.tier small{color:var(--mut);display:block;font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}.bar .o{background:var(--ok)}.bar .f{background:var(--fix)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px max(4vw,16px)}
+select,input[type=search]{font:inherit;font-size:16px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+input[type=search]{flex:1 1 180px}
+label.chk{display:flex;gap:6px;align-items:center;color:var(--mut);font-size:14px}
+.count{color:var(--mut);font-size:14px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:16px max(4vw,16px)}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px;display:flex;flex-direction:column;gap:10px}
+.card.s-ok{border-color:var(--ok)}.card.s-fix{border-color:var(--fix)}
+.hd{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.hd a{font-weight:600;color:inherit;text-decoration:none;overflow-wrap:anywhere}.hd a:hover{text-decoration:underline}
+.meta{color:var(--mut);font-size:13px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mut);white-space:nowrap}
+.tag.re{border-color:var(--fix);color:var(--fix)}
+.pv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv figure{margin:0;background:#fff;border-radius:12px;border:1px solid #e9ebea;aspect-ratio:1;display:grid;place-items:center;position:relative;color:#16181a}
+.pv figure>svg,.pv .lt{width:62%;height:62%}
+.pv .lt svg{width:100%!important;height:100%!important}
+.pv figcaption{position:absolute;left:8px;top:6px;font-size:11px;color:#5d6266;font-weight:600}
+.pv .nm{position:absolute;left:8px;right:8px;bottom:6px;font-size:11px;color:#5d6266;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cands{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.cands button,.acts button,.pg button,.rp{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer}
+.cands button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.acts{display:flex;gap:8px;align-items:center}
+.acts button{flex:1;min-height:40px;border-radius:10px;font-weight:600}
+.acts .ok[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.acts .fix[aria-pressed=true]{background:var(--fixbg);border-color:var(--fix);color:var(--fix)}
+textarea{font:inherit;font-size:16px;width:100%;min-height:44px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 10px}
+.saved{font-size:12px;color:var(--mut);min-height:16px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pg{display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 16px 40px;color:var(--mut)}
+.pg button{min-height:44px;padding:0 18px}
+.pg button:disabled{opacity:.4;cursor:default}
+.msg{padding:40px 16px;text-align:center;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:720px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.count{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){.pv figure>svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Duyệt animation Healing Icons</h1>
+  <p class="lede">Mỗi ô đặt chuyển động hiện tại của Healing (Outline) cạnh mẫu Iconly khớp nhất. Bấm <b>Ổn</b> hoặc <b>Cần sửa</b>, chọn mẫu tham khảo đúng nếu mẫu đầu chưa phải, ghi nhận xét khi cần. Mọi thứ tự lưu, Claude đọc trực tiếp; không cần copy.</p>
+  <div class="tiers" id="tiers"></div>
+  <p class="note" id="note">Đang tải dữ liệu…</p>
+</header>
+<div class="tools" role="search">
+  <select id="fStatus" aria-label="Trạng thái">
+    <option value="todo">Chưa duyệt</option>
+    <option value="all">Tất cả</option>
+    <option value="ok">Ổn</option>
+    <option value="fix">Cần sửa</option>
+    <option value="re">Đã làm lại, cần duyệt lại</option>
+  </select>
+  <select id="fCat" aria-label="Danh mục"><option value="">Mọi danh mục</option></select>
+  <input type="search" id="fQ" placeholder="Tìm tên icon" aria-label="Tìm tên icon">
+  <label class="chk"><input type="checkbox" id="fHand"> Chỉ 50 icon làm tay</label>
+  <span class="count" id="count"></span>
+</div>
+<main class="grid" id="grid" aria-live="polite"></main>
+<nav class="pg" id="pg" aria-label="Phân trang"></nav>
+
+<script>
+{
+const LIB=(()=>{try{new Function("return 1")();return "lottie.min.js"}catch(e){return "lottie_light.min.js"}})();
+const libReady=new Promise(res=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/"+LIB;s.onload=res;s.onerror=res;document.head.appendChild(s)});
+const TIERS=[{k:0,t:"Sát nhất",d:"Cùng vật thể, hình rất giống"},{k:1,t:"Trung bình",d:"Giống một phần"},{k:2,t:"Kém",d:"Iconly không có mẫu tương tự"},{k:"all",t:"Tất cả",d:"Cả bộ icon"}];
+const SRC={spring:"Làm tay, từng bộ phận",auto:"Tự sinh cả khối",preset:"Preset"};
+const PER=24;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let ICONS=[],META={},REV={},db=null,me=null;
+let st={tier:0,status:"todo",cat:"",q:"",hand:false,page:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem("hi-review")||"{}"))}catch(e){}
+const H={},L={},loading={};
+const anims=[];
+
+function statusOf(i){const r=REV[i.n];if(!r||!r.s)return"todo";if(r.h&&r.h!==i.h)return"re";return r.s}
+function list(){
+  const q=st.q.trim().toLowerCase();
+  return ICONS.filter(i=>(st.tier==="all"||i.t===st.tier)&&(!st.cat||i.c===st.cat)&&(!q||i.n.includes(q))&&(!st.hand||i.src==="spring")&&(st.status==="all"||statusOf(i)===st.status));
+}
+function tiersUI(){
+  $("tiers").innerHTML=TIERS.map(t=>{
+    const xs=ICONS.filter(i=>t.k==="all"||i.t===t.k);const ok=xs.filter(i=>statusOf(i)==="ok").length,fx=xs.filter(i=>statusOf(i)==="fix").length,n=xs.length||1;
+    return `<button class="tier" data-k="${t.k}" aria-pressed="${st.tier===t.k}"><b>${t.t}</b><small>${t.d}</small><small>${ok+fx} / ${xs.length} đã duyệt · ${fx} cần sửa</small><span class="bar"><i class="o" style="width:${ok/n*100}%"></i><i class="f" style="width:${fx/n*100}%"></i></span></button>`}).join("");
+}
+function save(){try{localStorage.setItem("hi-review",JSON.stringify(st))}catch(e){}}
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+function need(kind,file){
+  const key=kind+file;if(!loading[key])loading[key]=getJSON("data/"+kind+"-"+file+".json").then(d=>Object.assign(kind==="h"?H:L,d)).catch(e=>{delete loading[key];throw e});return loading[key];
+}
+function needRef(i){const ref=refOf(i);if(ref==="none"||L[ref])return Promise.resolve();return need(i.m.length&&String(i.m[0][0])===String(ref)?"i":"j",i.g)}
+function refOf(i){const r=REV[i.n];if(r&&r.ref!==undefined&&r.ref!==null)return r.ref;return i.m.length?i.m[0][0]:"none"}
+function card(i){
+  const r=REV[i.n]||{},s=statusOf(i),ref=refOf(i),mm=META[ref];
+  const cands=i.m.map((m,k)=>`<button data-act="ref" data-v="${m[0]}" aria-pressed="${String(ref)===String(m[0])}" title="${esc(META[m[0]]?META[m[0]][0]:"")}">${k+1}</button>`).join("");
+  return `<article class="card ${s==="ok"?"s-ok":s==="fix"?"s-fix":""}" data-n="${esc(i.n)}">
+  <div class="hd"><a href="https://healing-icons.vercel.app/icons/${esc(i.n)}/">${esc(i.n)}</a><span class="tag">${esc(SRC[i.src])}${i.k?": "+esc(i.k):""}</span></div>
+  <div class="meta">${esc(i.cl)}${s==="re"?' · <span class="tag re">Đã làm lại, duyệt lại</span>':""}</div>
+  <div class="pv"><figure class="hv"><figcaption>Healing</figcaption></figure><figure><figcaption>Iconly</figcaption><div class="lt"></div><span class="nm">${mm?esc(mm[0]+" · "+mm[1]+" · "+mm[2]):"Không dùng mẫu nào"}</span></figure></div>
+  <div class="cands">Mẫu tham khảo: ${cands}<button data-act="ref" data-v="none" aria-pressed="${ref==="none"}">Không mẫu nào</button><button class="rp" data-act="replay">Chạy lại</button></div>
+  <div class="acts"><button class="ok" data-act="s" data-v="ok" aria-pressed="${r.s==="ok"}">Ổn</button><button class="fix" data-act="s" data-v="fix" aria-pressed="${r.s==="fix"}">Cần sửa</button></div>
+  <textarea data-act="note" rows="2" placeholder="Nhận xét (ví dụ: lắc mạnh hơn, giống mẫu 2)" aria-label="Nhận xét cho ${esc(i.n)}">${esc(r.note||"")}</textarea>
+  <div class="saved" aria-live="polite">${r.at?"Đã lưu "+new Date(r.at).toLocaleString("vi-VN"):""}</div></article>`;
+}
+function play(el,i){
+  const hv=el.querySelector(".hv");const svg=H[i.n];
+  hv.querySelectorAll("svg").forEach(x=>x.remove());
+  if(svg){hv.insertAdjacentHTML("beforeend",svg.replace(/ width="24" height="24"/,""))}
+  const box=el.querySelector(".lt");box.innerHTML="";const ref=refOf(i);
+  if(ref!=="none"&&L[ref]&&window.lottie){
+    try{anims.push(lottie.loadAnimation({container:box,renderer:"svg",loop:true,autoplay:true,animationData:JSON.parse(JSON.stringify(L[ref]))}))}catch(e){box.textContent="Lỗi mẫu"}
+  }
+}
+async function render(){
+  tiersUI();save();
+  while(anims.length)anims.pop().destroy();
+  const xs=list(),pages=Math.max(1,Math.ceil(xs.length/PER));if(st.page>=pages)st.page=pages-1;
+  const cur=xs.slice(st.page*PER,st.page*PER+PER);
+  $("count").textContent=xs.length+" icon";
+  if(!cur.length){$("grid").innerHTML=`<p class="msg">Không có icon nào khớp bộ lọc.${st.status==="todo"?" Mức này đã duyệt xong.":""}</p>`;$("pg").innerHTML="";return}
+  $("grid").innerHTML=cur.map(card).join("");
+  $("pg").innerHTML=`<button data-p="-1" ${st.page?"":"disabled"}>Trang trước</button><span>Trang ${st.page+1} / ${pages}</span><button data-p="1" ${st.page<pages-1?"":"disabled"}>Trang sau</button>`;
+  const files=[...new Set(cur.map(i=>i.f))];
+  await Promise.all([libReady,...files.map(f=>need("h",f)),...cur.map(needRef)]).catch(e=>{$("note").textContent="Không tải được dữ liệu xem trước: "+e.message});
+  for(const i of cur){const el=$("grid").querySelector(`[data-n="${CSS.escape(i.n)}"]`);if(el)play(el,i)}
+}
+async function put(n,patch){
+  const el=$("grid").querySelector(`[data-n="${CSS.escape(n)}"] .saved`);
+  if(!db){if(el)el.textContent="Chưa kết nối nơi lưu, thử tải lại trang.";return}
+  const i=ICONS.find(x=>x.n===n);
+  const next={...(REV[n]||{}),...patch,h:i.h,t:i.t,at:Date.now()};
+  if(me)next.by=me;
+  REV[n]=next;
+  try{await db.doc("reviews/"+n).set(next);if(el)el.textContent="Đã lưu "+new Date(next.at).toLocaleString("vi-VN")}catch(e){if(el)el.textContent="Chưa lưu được: "+e.message}
+}
+$("tiers").addEventListener("click",e=>{const b=e.target.closest(".tier");if(!b)return;const k=b.dataset.k;st.tier=k==="all"?"all":+k;st.page=0;render()});
+$("pg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;st.page+=+b.dataset.p;render();window.scrollTo({top:$("grid").offsetTop-70})});
+$("fStatus").addEventListener("change",e=>{st.status=e.target.value;st.page=0;render()});
+$("fCat").addEventListener("change",e=>{st.cat=e.target.value;st.page=0;render()});
+$("fHand").addEventListener("change",e=>{st.hand=e.target.checked;st.page=0;render()});
+let qt;$("fQ").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;st.page=0;render()},250)});
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]");if(!b)return;const el=b.closest(".card"),n=el.dataset.n,i=ICONS.find(x=>x.n===n);
+  if(b.dataset.act==="replay"){play(el,i);return}
+  if(b.dataset.act==="ref"){const v=b.dataset.v==="none"?"none":+b.dataset.v;put(n,{ref:v});el.querySelectorAll('[data-act=ref]').forEach(x=>x.setAttribute("aria-pressed",String(x===b)));const lt=el.querySelector(".lt");lt.textContent="Đang tải mẫu…";const mm=META[v];el.querySelector(".nm").textContent=mm?mm[0]+" · "+mm[1]+" · "+mm[2]:"Không dùng mẫu nào";needRef(i).then(()=>play(el,i),e=>{lt.textContent="Không tải được mẫu"});return}
+  if(b.dataset.act==="s"){const v=(REV[n]||{}).s===b.dataset.v?null:b.dataset.v;put(n,{s:v});el.querySelectorAll('[data-act=s]').forEach(x=>x.setAttribute("aria-pressed",String(x===b&&!!v)));el.classList.toggle("s-ok",v==="ok");el.classList.toggle("s-fix",v==="fix");tiersUI()}
+});
+$("grid").addEventListener("change",e=>{const t=e.target;if(t.dataset.act!=="note")return;const n=t.closest(".card").dataset.n;if((REV[n]||{}).note!==t.value)put(n,{note:t.value})});
+
+(async()=>{
+  try{
+    const d=await getJSON("data/icons.json");ICONS=d.icons;META=d.meta;
+    const cats=[...new Map(ICONS.map(i=>[i.c,i.cl])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+    $("fCat").insertAdjacentHTML("beforeend",cats.map(([c,l])=>`<option value="${esc(c)}">${esc(l)}</option>`).join(""));
+    $("fStatus").value=st.status;$("fCat").value=st.cat;$("fQ").value=st.q;$("fHand").checked=st.hand;
+    $("note").textContent="Cập nhật dữ liệu: "+d.built+". Mẫu Iconly chỉ để tham khảo nội bộ; giữ trang này riêng tư.";
+    render();
+  }catch(e){$("note").textContent="Không tải được danh sách icon: "+e.message;return}
+  const timer=setTimeout(()=>{if(!db)$("note").textContent+=" Chưa kết nối được nơi lưu kết quả; đánh dấu sẽ chưa được lưu."},10000);
+  try{
+    db=await claude.use("db");const u=await claude.use("user");
+    if(u){try{me=await u.id()}catch(e){}}
+    if(!db)return;
+    clearTimeout(timer);
+    db.collection("reviews").onSnapshot(snap=>{
+      const m={};for(const s of snap.docs){m[s.id]={...s.data()}}
+      REV=m;render();
+    },err=>{$("note").textContent+=" Lỗi đọc kết quả: "+err.message});
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
