@@ -23,7 +23,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +71,7 @@ jobs:
           V: ${{ steps.version.outputs.version }}
         run: |
           for p in $PACKAGES; do
-            for i in $(seq 1 20); do npm view "@healing-icons/$p@$V" version > /dev/null 2>&1 && break; sleep 15; done
+            # npm xử lý gói lớn có thể mất hơn 10 phút (react 1.0.0: 11 phút), chờ tối đa 30 phút mỗi gói
+            for i in $(seq 1 120); do npm view "@healing-icons/$p@$V" version > /dev/null 2>&1 && break; sleep 15; done
           done
           NODE_PATH=$(npm root -g) npm run packages:smoke -- --from npm
