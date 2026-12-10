@@ -3,7 +3,7 @@
 // (exports, files, types) trước khi phát hành. --from npm: thử bản đã phát hành trên npm (đúng version ở package.json).
 // Kiểm tra: dòng import mỗi kiểu (gốc, /glyph-duo, một icon theo đường dẫn), 4 kiểu animate chạy, title / color /
 // secondaryColor / strokeWidth, tree-shaking (chỉ icon được import vào bundle), types (tsc cho React, Vue),
-// ví dụ React trong SKILL.md mục 6 (tsc).
+// ví dụ React trong SKILL.md mục 6 (tsc), code mẫu Docs mục packages (React: tsc; Vue, Svelte: chạy thật).
 // Chạy: npm run packages:smoke [-- --from npm [--latest]] [-- react vue svelte]. Cần Playwright như motion:verify.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -55,13 +55,18 @@ createApp({ render: () => h("div", [
   h(BellFillDuo, { id: "loop", animate: "loop", size: 64, color: "#047857", secondaryColor: "#6ee7b7" }),
   h(TrashIcon, { id: "click", animate: "click", size: 64, strokeWidth: 2, class: "x" }),
 ]) }).mount("#r");
+import Docs from "./Docs.vue";
+createApp(Docs).mount("#d");
 `,
+    "shims.d.ts": `declare module "*.vue" { const c: import("vue").Component; export default c; }\n`,
     "tsconfig.json": JSON.stringify({ compilerOptions: { strict: true, noEmit: true, module: "esnext", moduleResolution: "bundler", target: "es2022", lib: ["dom", "es2022"], skipLibCheck: false } }),
   },
   svelte: {
     "app.js": `import { mount } from "svelte";
 import App from "./App.svelte";
 mount(App, { target: document.getElementById("r") });
+import Docs from "./Docs.svelte";
+mount(Docs, { target: document.getElementById("d") });
 `,
     "App.svelte": `<script>
   import { BellIcon, HeartIcon } from "@healing-icons/svelte";
@@ -76,6 +81,18 @@ mount(App, { target: document.getElementById("r") });
 </div>
 `,
   },
+};
+
+// Code mẫu ở Docs mục packages (src/components/DocsArticle.tsx): React qua tsc, Vue / Svelte được biên dịch và chạy thật.
+const docsSrc = readFileSync(path.join(ROOT, "src/components/DocsArticle.tsx"), "utf8");
+const docsSnippet = (k: string) => (docsSrc.match(new RegExp(`const PKG_${k} = \`([\\s\\S]*?)\`;`))?.[1] ?? "").replace(/\\n/g, "\n");
+const DOCS: Record<string, string> = { react: docsSnippet("REACT"), vue: docsSnippet("VUE"), svelte: docsSnippet("SVELTE") };
+// Đoạn JSX rời (dòng import + các thẻ) thành file .tsx cho tsc kiểm tra.
+const jsxModule = (code: string, extra: string[] = [], tags: string[] = []) => {
+  const lines = code.split("\n").map((l) => l.replace(/\s*\/\/.*$/, ""));
+  const imports = lines.filter((l) => l.startsWith("import "));
+  const jsx = lines.filter((l) => l.trim() && !l.startsWith("import "));
+  return { ok: imports.length > 0 && jsx.length > 0, text: [...imports, ...extra, "export const Example = (<>", ...jsx, ...tags, "</>);"].join("\n") };
 };
 
 const run = (cmd: string, a: string[], cwd: string) => execFileSync(cmd, a, { cwd, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" });
@@ -117,12 +134,16 @@ try {
     if (kind === "react") {
       const sec = readFileSync(path.join(ROOT, "skill/healing-icons/SKILL.md"), "utf8").split(/^## 6\. /m)[1]?.split(/^## /m)[0] ?? "";
       const code = sec.match(/```jsx\n([\s\S]*?)```/)?.[1] ?? "";
-      const imports = code.split("\n").filter((l) => l.startsWith("import "));
-      const jsx = code.split("\n").filter((l) => l.trim() && !l.startsWith("import "));
       const styles = [...sec.matchAll(/`\/(outline-duo|fill-duo|fill)`/g)].map((m) => m[1]);
-      check(kind, imports.length > 0 && jsx.length > 0 && styles.length === 3, `SKILL.md mục 6 có ví dụ jsx và 3 đường dẫn style (${styles.length})`);
-      writeFileSync(path.join(dir, "skill.tsx"), [...imports, ...styles.map((s, i) => `import { BellIcon as S${i} } from "${name}/${s}";`),
-        `export const Example = (<>`, ...jsx, ...styles.map((_, i) => `<S${i} />`), `</>);`].join("\n"));
+      const skill = jsxModule(code, styles.map((s, i) => `import { BellIcon as S${i} } from "${name}/${s}";`), styles.map((_, i) => `<S${i} />`));
+      check(kind, skill.ok && styles.length === 3, `SKILL.md mục 6 có ví dụ jsx và 3 đường dẫn style (${styles.length})`);
+      writeFileSync(path.join(dir, "skill.tsx"), skill.text);
+      const docs = jsxModule(DOCS.react);
+      check(kind, docs.ok, "Docs có code mẫu React");
+      writeFileSync(path.join(dir, "docs.tsx"), docs.text);
+    } else {
+      check(kind, DOCS[kind].includes(`from "${name}"`), `Docs có code mẫu ${kind}`);
+      writeFileSync(path.join(dir, kind === "vue" ? "Docs.vue" : "Docs.svelte"), DOCS[kind]);
     }
 
     if (kind !== "svelte") {
@@ -139,6 +160,16 @@ try {
     const esbuild = local("esbuild");
     const entry = Object.keys(APP[kind]).find((f) => /^app\.[jt]sx?$/.test(f))!;
     const plugins = kind === "svelte" ? [(await import(local.resolve("esbuild-svelte"))).default({ compilerOptions: { css: "injected" } })] : [];
+    if (kind === "vue") {
+      // Biên dịch SFC (<script setup> + template) như Vite, bằng vue/compiler-sfc có sẵn trong gói vue.
+      const sfc = local("vue/compiler-sfc");
+      plugins.push({ name: "vue-sfc", setup(b: { onLoad: (o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: string }) => void }) {
+        b.onLoad({ filter: /\.vue$/ }, (a) => {
+          const { descriptor } = sfc.parse(readFileSync(a.path, "utf8"));
+          return { contents: sfc.compileScript(descriptor, { id: "docs", inlineTemplate: true }).content, loader: "js" };
+        });
+      } });
+    }
     const r = await esbuild.build({
       entryPoints: [path.join(dir, entry)], bundle: true, format: "esm", minify: true, write: false, metafile: true, absWorkingDir: dir,
       jsx: "automatic", conditions: kind === "svelte" ? ["svelte", "browser"] : ["browser"], mainFields: kind === "svelte" ? ["svelte", "browser", "module", "main"] : undefined,
@@ -152,7 +183,7 @@ try {
     const page = await browser.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e: Error) => errors.push(e.message));
-    await page.setContent(`<!doctype html><body><div id="r"></div><script type="module">${r.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script></body>`);
+    await page.setContent(`<!doctype html><body><div id="r"></div><div id="d"></div><script type="module">${r.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script></body>`);
     await page.waitForSelector("svg#click");
     const anims = (id: string) => page.evaluate((i: string) => document.getElementById(i)!.getAnimations({ subtree: true }).length, id);
     const attr = (id: string, js: string) => page.evaluate(([i, f]: string[]) => new Function("el", `return ${f}`)(document.getElementById(i)), [id, js]);
@@ -172,6 +203,11 @@ try {
     check(kind, (await attr("click", "[...el.querySelectorAll('[stroke-width]')].every(n => n.getAttribute('stroke-width') === '2')")) === true, "strokeWidth");
     check(kind, (await attr("click", "el.getAttribute('class')")) === "x", "truyền class / thuộc tính SVG");
     check(kind, (await attr("hover", "el.getAttribute('width')")) === "64", "size");
+    if (kind !== "react") {
+      check(kind, (await attr("d", "el.querySelector('svg')?.getAttribute('width')")) === "24", "Docs: code mẫu chạy (size 24)");
+      await page.hover("#d svg");
+      check(kind, (await anims("d")) > 0, "Docs: animate=\"hover\" chạy khi rê chuột");
+    }
     check(kind, errors.length === 0, `không lỗi JavaScript${errors.length ? ": " + errors.join("; ") : ""}`);
     await page.close();
   }
