@@ -11,6 +11,8 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - SEO: sitemap, robots, ảnh Open Graph từng icon và trang; Search Console đã xác minh.
 
 ### Animation (Đợt 2)
+- **Trang duyệt duy nhất**: https://claude.ai/artifact/LciZpr1TYCtomwkRHF1QmS (3.503 icon cạnh mẫu Iconly, 3 mức; Linh bấm Ổn / Cần sửa, chọn mẫu, ghi nhận xét; tự lưu, Claude đọc bằng `db_query`, collection `reviews`). Cách dựng lại: `scripts/motion-review/README.md`. Không tạo thêm trang duyệt animation khác; trang cũ đã bỏ.
+- Mức giống Iconly (ghép hình, 10/12/2026): Sát nhất 792, Trung bình 839, Kém 1.872.
 - 50 icon keyframe riêng từng bộ phận, lò xo (`motion/keyframes/springs.json`: 30 làm tay + 20 theo Iconly, nguồn `scripts/motion-springs/gen.py`); 1.488 icon tự sinh cả khối (`auto.json`, `scripts/motion-iconly/auto.py`); còn lại preset theo danh mục (`src/lib/motion-presets.ts`). Độ nảy chung ở `motion/springs.json`.
 - Kiểu flip giới hạn bằng `npm run motion:noflip` (`motion/no-flip.json`): còn 270 / 1.488 (18%), không danh mục nào quá 30%.
 - Xuất ra: web (lưới, chi tiết icon, trang chủ "In motion", `/motion/`), Animated SVG `/svg-animated/`, Lottie `/lottie/`.
@@ -30,6 +32,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ## Quyết định đã chốt
 | Ngày | Quyết định | Lý do |
 |---|---|---|
+| 10/12/2026 | Icon có mẫu Iconly tương tự (mức Sát nhất, Trung bình): làm chuyển động giống nhất có thể, từng bộ phận, đúng nhịp, biên độ, easing của mẫu (thay giới hạn "chỉ học số đo" ngày 08/12). File, đường vẽ Iconly vẫn không đưa vào repo hay gói. Một trang duyệt duy nhất, tự lưu | Linh: Iconly làm rất tốt, Linh đã mua bản quyền; nhiều link duyệt gây rối, dễ sót |
 | 08/12/2026 | Làm lại từ đầu, đè lên repo `Healing-Icons` | Giữ tên repo, project Vercel, địa chỉ web; bản cũ ở nhánh `legacy-final` |
 | 08/12/2026 | Style thứ 4 tên `fill-duo` (bỏ `glyph-duo`) | Theo brief của Linh |
 | 08/12/2026 | Zip là nguồn icon mới hoàn toàn; các lần cập nhật sau Linh gửi zip cùng cấu trúc | Theo brief; icon không có trong zip sẽ bị xoá |
@@ -48,7 +51,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 Chi tiết, lý do và lịch sử từng việc ở `docs/history.md` (mục "10/12/2026: Việc Linh cần làm, bản đầy đủ").
 
 ### Nên làm sớm
-- Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (lời nhắc điện thoại tối thứ Hai 20:13, tác vụ `trig_01JSC1mWqfvW6KqkWLY5UQV5`; duyệt xong thì xoá dòng này để lời nhắc tự báo dừng).
+- Duyệt animation từng icon: https://claude.ai/artifact/LciZpr1TYCtomwkRHF1QmS (gồm cả 50 icon lò xo, lọc "Chỉ 50 icon làm tay"). Lời nhắc điện thoại tối thứ Hai 20:13 (tác vụ `trig_01JSC1mWqfvW6KqkWLY5UQV5`).
 - Bật tự xoá nhánh sau merge (proxy không cho Claude đổi): https://github.com/hoanghuilinh/Healing-Icons/settings, mục Pull Requests, tick "Automatically delete head branches". Rồi xoá nhánh tạm `claude/test-weekly-fail` ở https://github.com/hoanghuilinh/Healing-Icons/branches
 - Đánh dấu bản 0.x lỗi thời trên npm (máy có Node, `npm login`, hỏi 2FA): `npm deprecate @healing-icons/react@"<1.0.0 || 0.0.0-stage" "Upgrade to 1.x: new API, see https://healing-icons.vercel.app/docs/#upgrade"`, làm tương tự cho `vue`, `svelte`.
 - Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (Hobby chỉ có lượt xem trang).
@@ -70,6 +73,7 @@ Chi tiết, lý do và lịch sử từng việc ở `docs/history.md` (mục "1
 
 ## Việc tiếp theo
 1. Khi Linh gửi zip icon: `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo + ảnh xem trước, Linh duyệt rồi `--apply`; bổ sung tag, chạy `motion:check` và `motion:noflip`, PR.
-2. Khi Linh gửi kết quả trang duyệt lò xo: sửa keyframe trong `scripts/motion-springs/gen.py`, chạy `npm run icons`, `motion:check`, `motion:verify`.
-3. Lần đầu Packages auto chạy thật (PR đổi icon đầu tiên sau 10/12/2026): kiểm tra commit nâng bản trên main, Vercel deploy được, Release đạt, npm có bản mới.
-4. Tham khảo Iconly (chỉ học, không chép): `references/` mất khi máy cloud bị thu hồi; tải lại bằng `python3 scripts/references-iconly.py icons` hoặc lấy từ kho `hoanghuilinh/healing-references`.
+2. Đọc kết quả trang duyệt (`db_query`, slug `9eda484c-5372-47d7-a539-72d9d86730ad`, collection `reviews`, lọc `s: "fix"` và `ref`), sửa keyframe, `npm run icons`, `motion:check`, `motion:verify`, rồi dựng lại và đăng lại trang (icon đã sửa tự hiện "cần duyệt lại").
+3. Mức Sát nhất: làm lại từng bộ phận, bám sát nhất mẫu Iconly (quyết định 10/12/2026); làm thử 20 icon cho Linh duyệt trên trang trước khi làm hàng loạt.
+4. Lần đầu Packages auto chạy thật (PR đổi icon đầu tiên sau 10/12/2026): kiểm tra commit nâng bản trên main, Vercel deploy được, Release đạt, npm có bản mới.
+5. Mẫu Iconly (file không đưa vào repo): `references/` mất khi máy cloud bị thu hồi; tải lại bằng `python3 scripts/references-iconly.py icons` hoặc lấy từ kho `hoanghuilinh/healing-references`.
