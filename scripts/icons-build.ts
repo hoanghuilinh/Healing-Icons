@@ -185,10 +185,10 @@ const categories = [...new Set(sorted.map((i) => i.category))].sort().map((slug)
   count: sorted.filter((i) => i.category === slug).length,
 }));
 
-// Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < làm tay bằng lò xo (springs). Tải lười khi bật Animation.
+// Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < làm tay bằng lò xo (springs) < chép từng bộ phận từ mẫu Iconly (iconly, scripts/motion-iconly2). Tải lười khi bật Animation.
 const kfDir = path.join(ROOT, "motion/keyframes");
 const readKf = (f: string) => (existsSync(path.join(kfDir, f)) ? JSON.parse(readFileSync(path.join(kfDir, f), "utf8")) : {});
-const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json"), ...readKf("springs.json") };
+const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json"), ...readKf("springs.json"), ...readKf("iconly.json") };
 for (const n of Object.keys(keyframes)) if (!icons.has(n)) delete keyframes[n];
 // Easing lò xo viết "spring:<tên>" trong nguồn, đổi thành "s<bounce>" theo motion/springs.json.
 const springs: Record<string, number> = JSON.parse(readFileSync(path.join(ROOT, "motion/springs.json"), "utf8"));

@@ -1,0 +1,34 @@
+{
+  "icon": "clock-plus",
+  "parts": [
+    "l4s0",
+    "l5",
+    "l7"
+  ],
+  "partMap": {
+    "outline": [
+      "l7",
+      "l4s0",
+      "l7",
+      "l5"
+    ],
+    "outline-duo": [
+      "l4s0",
+      "l7",
+      "l7",
+      "l5",
+      "l4s0"
+    ],
+    "fill": [
+      "l7",
+      "l4s0"
+    ],
+    "fill-duo": [
+      "l4s0",
+      "l7",
+      "l5"
+    ]
+  },
+  "options": [],
+  "source": "iconly"
+}

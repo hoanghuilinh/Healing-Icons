@@ -82,6 +82,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <select id="fCat" aria-label="Danh mục"><option value="">Mọi danh mục</option></select>
   <input type="search" id="fQ" placeholder="Tìm tên icon" aria-label="Tìm tên icon">
   <label class="chk"><input type="checkbox" id="fHand"> Chỉ 50 icon làm tay</label>
+  <label class="chk"><input type="checkbox" id="fCopy"> Chỉ icon chép từ Iconly</label>
   <span class="count" id="count"></span>
 </div>
 <main class="grid" id="grid" aria-live="polite"></main>
@@ -92,12 +93,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 const LIB=(()=>{try{new Function("return 1")();return "lottie.min.js"}catch(e){return "lottie_light.min.js"}})();
 const libReady=new Promise(res=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/"+LIB;s.onload=res;s.onerror=res;document.head.appendChild(s)});
 const TIERS=[{k:0,t:"Sát nhất",d:"Cùng vật thể, hình rất giống"},{k:1,t:"Trung bình",d:"Giống một phần"},{k:2,t:"Kém",d:"Iconly không có mẫu tương tự"},{k:"all",t:"Tất cả",d:"Cả bộ icon"}];
-const SRC={spring:"Làm tay, từng bộ phận",auto:"Tự sinh cả khối",preset:"Preset"};
+const SRC={iconly:"Chép từ Iconly, từng bộ phận",spring:"Làm tay, từng bộ phận",auto:"Tự sinh cả khối",preset:"Preset"};
 const PER=24;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 let ICONS=[],META={},REV={},db=null,me=null;
-let st={tier:0,status:"todo",cat:"",q:"",hand:false,page:0};
+let st={tier:0,status:"todo",cat:"",q:"",hand:false,copy:false,page:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem("hi-review")||"{}"))}catch(e){}
 const H={},L={},loading={};
 const anims=[];
@@ -105,7 +106,7 @@ const anims=[];
 function statusOf(i){const r=REV[i.n];if(!r||!r.s)return"todo";if(r.h&&r.h!==i.h)return"re";return r.s}
 function list(){
   const q=st.q.trim().toLowerCase();
-  return ICONS.filter(i=>(st.tier==="all"||i.t===st.tier)&&(!st.cat||i.c===st.cat)&&(!q||i.n.includes(q))&&(!st.hand||i.src==="spring")&&(st.status==="all"||statusOf(i)===st.status));
+  return ICONS.filter(i=>(st.tier==="all"||i.t===st.tier)&&(!st.cat||i.c===st.cat)&&(!q||i.n.includes(q))&&(!st.hand||i.src==="spring")&&(!st.copy||i.src==="iconly")&&(st.status==="all"||statusOf(i)===st.status));
 }
 function tiersUI(){
   $("tiers").innerHTML=TIERS.map(t=>{
@@ -167,6 +168,7 @@ $("pg").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");
 $("fStatus").addEventListener("change",e=>{st.status=e.target.value;st.page=0;render()});
 $("fCat").addEventListener("change",e=>{st.cat=e.target.value;st.page=0;render()});
 $("fHand").addEventListener("change",e=>{st.hand=e.target.checked;st.page=0;render()});
+$("fCopy").addEventListener("change",e=>{st.copy=e.target.checked;st.page=0;render()});
 let qt;$("fQ").addEventListener("input",e=>{clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;st.page=0;render()},250)});
 $("grid").addEventListener("click",e=>{
   const b=e.target.closest("button[data-act]");if(!b)return;const el=b.closest(".card"),n=el.dataset.n,i=ICONS.find(x=>x.n===n);
@@ -181,7 +183,7 @@ $("grid").addEventListener("change",e=>{const t=e.target;if(t.dataset.act!=="not
     const d=await getJSON("data/icons.json");ICONS=d.icons;META=d.meta;
     const cats=[...new Map(ICONS.map(i=>[i.c,i.cl])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
     $("fCat").insertAdjacentHTML("beforeend",cats.map(([c,l])=>`<option value="${esc(c)}">${esc(l)}</option>`).join(""));
-    $("fStatus").value=st.status;$("fCat").value=st.cat;$("fQ").value=st.q;$("fHand").checked=st.hand;
+    $("fStatus").value=st.status;$("fCat").value=st.cat;$("fQ").value=st.q;$("fHand").checked=st.hand;$("fCopy").checked=!!st.copy;
     $("note").textContent="Cập nhật dữ liệu: "+d.built+". Mẫu Iconly chỉ để tham khảo nội bộ; giữ trang này riêng tư.";
     render();
   }catch(e){$("note").textContent="Không tải được danh sách icon: "+e.message;return}

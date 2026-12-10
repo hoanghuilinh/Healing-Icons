@@ -1,0 +1,29 @@
+{
+  "icon": "arrow-down-to-line",
+  "parts": [
+    "l0",
+    "l4"
+  ],
+  "partMap": {
+    "outline": [
+      "l4",
+      "l4",
+      "l0"
+    ],
+    "outline-duo": [
+      "l4",
+      "l4",
+      "l0"
+    ],
+    "fill": [
+      "l4",
+      "l0"
+    ],
+    "fill-duo": [
+      "l0",
+      "l4"
+    ]
+  },
+  "options": [],
+  "source": "iconly"
+}

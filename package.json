@@ -17,6 +17,7 @@
     "packages:smoke": "node --experimental-strip-types scripts/packages-smoke.ts",
     "motion:sheet": "node --experimental-strip-types scripts/motion-sheet.ts",
     "motion:noflip": "node --experimental-strip-types scripts/motion-noflip.ts",
+    "motion:iconly": "node scripts/motion-iconly2/extract.cjs",
     "packages:drift": "node --experimental-strip-types scripts/packages-drift.ts"
   },
   "dependencies": {

@@ -14,6 +14,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - **Trang duyệt duy nhất**: https://claude.ai/artifact/LciZpr1TYCtomwkRHF1QmS (3.503 icon cạnh mẫu Iconly, 3 mức; Linh bấm Ổn / Cần sửa, chọn mẫu, ghi nhận xét; tự lưu, Claude đọc bằng `db_query`, collection `reviews`). Cách dựng lại: `scripts/motion-review/README.md`. Không tạo thêm trang duyệt animation khác; trang cũ đã bỏ.
 - Mức giống Iconly (ghép hình, 10/12/2026): Sát nhất 792, Trung bình 839, Kém 1.872.
 - 50 icon keyframe riêng từng bộ phận, lò xo (`motion/keyframes/springs.json`: 30 làm tay + 20 theo Iconly, nguồn `scripts/motion-springs/gen.py`); 1.488 icon tự sinh cả khối (`auto.json`, `scripts/motion-iconly/auto.py`); còn lại preset theo danh mục (`src/lib/motion-presets.ts`). Độ nảy chung ở `motion/springs.json`.
+- Chép từ Iconly từng bộ phận (`motion/keyframes/iconly.json`, ưu tiên cao nhất khi gộp; `scripts/motion-iconly2/`): làm thử 20 icon Sát nhất (10/12/2026), chờ Linh duyệt trên trang (lọc "Chỉ icon chép từ Iconly").
 - Kiểu flip giới hạn bằng `npm run motion:noflip` (`motion/no-flip.json`): còn 270 / 1.488 (18%), không danh mục nào quá 30%.
 - Xuất ra: web (lưới, chi tiết icon, trang chủ "In motion", `/motion/`), Animated SVG `/svg-animated/`, Lottie `/lottie/`.
 - Kiểm tra: `motion:check`, `motion:verify` (CI "Motion verify" trên PR), `motion:sheet` để duyệt bằng mắt.
@@ -74,6 +75,6 @@ Chi tiết, lý do và lịch sử từng việc ở `docs/history.md` (mục "1
 ## Việc tiếp theo
 1. Khi Linh gửi zip icon: `npm run icons:import -- <zip>` (chạy thử), gửi báo cáo + ảnh xem trước, Linh duyệt rồi `--apply`; bổ sung tag, chạy `motion:check` và `motion:noflip`, PR.
 2. Đọc kết quả trang duyệt (`db_query`, slug `9eda484c-5372-47d7-a539-72d9d86730ad`, collection `reviews`, lọc `s: "fix"` và `ref`), sửa keyframe, `npm run icons`, `motion:check`, `motion:verify`, rồi dựng lại và đăng lại trang (icon đã sửa tự hiện "cần duyệt lại").
-3. Mức Sát nhất: làm lại từng bộ phận, bám sát nhất mẫu Iconly (quyết định 10/12/2026); làm thử 20 icon cho Linh duyệt trên trang trước khi làm hàng loạt.
+3. Mức Sát nhất: 20 icon thử đã chép từng bộ phận (airplay, arrow-down-to-line, brightness-increase, circle-arrow-in, compact-disk, text-align-justify, nut-2, globe-2, aperture, alert-warning, circle-dollar, wrench, circle-warning, check-2, face-smile-2, sparkle-4, clock-plus, compass, eraser, webcam). Linh duyệt xong thì chạy hàng loạt 792 icon (`scripts/motion-iconly2/README.md`), soi bảng so sánh, bỏ icon ghép kém.
 4. Lần đầu Packages auto chạy thật (PR đổi icon đầu tiên sau 10/12/2026): kiểm tra commit nâng bản trên main, Vercel deploy được, Release đạt, npm có bản mới.
 5. Mẫu Iconly (file không đưa vào repo): `references/` mất khi máy cloud bị thu hồi; tải lại bằng `python3 scripts/references-iconly.py icons` hoặc lấy từ kho `hoanghuilinh/healing-references`.
