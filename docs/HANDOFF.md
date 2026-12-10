@@ -7,7 +7,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ### Website
 - Chạy ở https://healing-icons.vercel.app (Vercel, tự deploy khi push `main`). Bản cũ ở nhánh `legacy-final`.
 - Trang: `/`, `/icons` (lưới, tìm kiếm, màu, style, cỡ, chọn nhiều, ZIP, sprite), `/icons/<tên>`, `/icons/category/<slug>`, `/docs` + `/docs/vi/`, `/changelog/`, `/motion/`, `/skill/`, 404 gợi ý icon. Quy tắc giao diện ở `docs/ui-rules.md`.
-- Dữ liệu: 3.503 icon, 36 danh mục, đủ 4 style (10/12/2026: thêm Outline Duo cho `video-2` từ SVG của Linh, chỉnh theo quy ước Outline Duo; xoá `image-plus-2` vì trùng `image-plus`, Linh xác nhận).
+- Dữ liệu: 3.503 icon, 36 danh mục, đủ 4 style (10/12/2026: thêm Outline Duo cho `video-2` từ SVG của Linh, chỉnh theo quy ước Outline Duo; xoá `image-plus-2` vì trùng `image-plus`, Linh xác nhận; link cũ chuyển hướng sang `image-plus` trong `vercel.json`). `icons:import` báo lỗi màu khác đen và lớp mờ Duo sai quy ước.
 - SEO: sitemap, robots, ảnh Open Graph từng icon và trang; Search Console đã xác minh.
 
 ### Animation (Đợt 2)
@@ -24,7 +24,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 - Nếu public repo: thêm lại `repository` và bật provenance.
 
 ### Skill cho AI
-- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026). Smoke test chạy tsc với ví dụ React và 3 đường dẫn style của mục 6, nên sửa mục này phải giữ ví dụ đúng API. Code mẫu Docs mục `packages` cũng được kiểm tra (React: tsc; Vue, Svelte: biên dịch và chạy thật).
+- https://healing-icons.vercel.app/skill/, nội dung `skill/healing-icons/SKILL.md` (`npm run icons` tự đóng zip vào `public/skill/`). SKILL.md có Animated SVG, Lottie (mục 5) và gói npm với prop `animate` (mục 6, 10/12/2026). Smoke test chạy tsc với ví dụ React và 3 đường dẫn style của mục 6, nên sửa mục này phải giữ ví dụ đúng API. Code mẫu Docs mục `packages` cũng được kiểm tra (React: tsc; Vue, Svelte: biên dịch và chạy thật), cả code tab npm (`packageSnippet`).
 
 ### Đang chờ Linh
 - Duyệt 50 icon lò xo: https://claude.ai/artifact/UPaADyHnWtFEN3cBU92su2 (Ổn / Cần sửa, Copy kết quả).
