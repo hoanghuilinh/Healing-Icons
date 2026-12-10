@@ -17,7 +17,8 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "out");
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"];
 // 12 icon có keyframe làm tay + vài icon dùng preset / keyframe tự sinh.
-const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle", "sliders", "wifi", "battery", "xmark"];
+// chart, code, layout-header: preset vẽ nét (draw) có nhịp phồng cuối, bắt lỗi luật CSS đè nhau.
+const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "code", "layout-header", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle", "sliders", "wifi", "battery", "xmark"];
 const LOTTIE_ICONS = [...WEB_ICONS, "apple", "arrow-rotate", "candy", "download", "envelope", "eye", "heart", "lock", "user"];
 const MAX_WEB = 0.05;
 const MAX_LOTTIE_MEDIAN = 0.005;
@@ -125,7 +126,10 @@ let failed = false;
         document.getElementById("b")!.innerHTML = svg;
       }, { json: readFileSync(lf, "utf8"), svg });
       let worst = 0;
-      for (const t of [0, 90, 180, 270, 360, 450, 560, 680]) {
+      // Chia cho lượng mực lúc đứng yên (mốc cuối, đã lắng) chứ không phải mực của khung đó: khung icon lật qua mép
+      // (envelope) chỉ còn một vạch mỏng, lệch vài pixel cũng thành phần trăm rất lớn.
+      let rest = 0;
+      for (const t of [680, 0, 90, 180, 270, 360, 450, 560]) {
         await p.evaluate((t: number) => {
           (window as unknown as { anim: { goToAndStop(f: number, isFrame: boolean): void } }).anim.goToAndStop((t / 1000) * 60, true);
           document.querySelector("#b svg")!.getAnimations({ subtree: true }).forEach((a) => {
@@ -140,7 +144,8 @@ let failed = false;
           if (A > 40 || B > 40) ink++;
           if (Math.abs(A - B) > 96) bad++;
         }
-        worst = Math.max(worst, bad / Math.max(1, ink));
+        if (t === 680) rest = ink;
+        worst = Math.max(worst, bad / Math.max(1, ink, rest));
       }
       res.push([`${name} ${style}`, worst]);
       if (worst > MAX_LOTTIE_ONE) {

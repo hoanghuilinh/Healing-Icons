@@ -22,7 +22,8 @@ export default function MotionPage() {
         <h1 className="text-4xl font-semibold tracking-tight">Animated icons</h1>
         <p className="text-lg text-muted-foreground">
           Each part of an icon moves on its own: the bell swings from its hook, the lid of the trash can pops, the check mark redraws.
-          Hover or tap an icon to play it again, or open it to copy the code.
+          <span className="hidden pointer-fine:inline">Hover an icon to play it again, or open it to copy the code.</span>
+          <span className="pointer-fine:hidden">Tap an icon to play it again, or tap its name to copy the code.</span>
         </p>
         <p className="text-muted-foreground">
           Animation is in preview. In the{" "}
