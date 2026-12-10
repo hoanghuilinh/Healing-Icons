@@ -157,6 +157,12 @@ try {
         .replace(/import \{ (\w+) \}/, `import { $1 as T_${n.replace(/\W/g, "_")}_${st.replace(/\W/g, "_")} }`)
         .replace(/<(\w+)( size)/, `<T_${n.replace(/\W/g, "_")}_${st.replace(/\W/g, "_")}$2`)));
       writeFileSync(path.join(dir, "npm-tab.tsx"), jsxModule(tab.join("\n")).text);
+      // Tên cũ (data/renamed.json) vẫn import được: alias ở index style và đường dẫn từng icon.
+      if (!fromNpm) {
+        const renamed = Object.keys(JSON.parse(readFileSync(path.join(ROOT, "data/renamed.json"), "utf8")));
+        writeFileSync(path.join(dir, "renamed.tsx"), renamed.map((n, i) => `import { ${n.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("")}Icon as R${i} } from "${name}/fill-duo";\nimport P${i} from "${name}/fill-duo/${n}";`).join("\n")
+          + `\nexport const Renamed = (<>${renamed.map((_, i) => `<R${i} /><P${i} />`).join("")}</>);\n`);
+      }
     } else {
       check(kind, DOCS[kind].includes(`from "${name}"`), `Docs có code mẫu ${kind}`);
       writeFileSync(path.join(dir, kind === "vue" ? "Docs.vue" : "Docs.svelte"), DOCS[kind]);

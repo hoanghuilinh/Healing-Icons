@@ -311,6 +311,26 @@ writeFileSync(
     `export type UiIconName = keyof typeof UI_ICON_BODIES;\n`,
 );
 
+// ---- Icon đã xoá / đổi tên (data/renamed.json): vercel.json phải chuyển hướng đủ link cũ sang icon mới ----
+const renamed = JSON.parse(readFileSync(path.join(ROOT, "data/renamed.json"), "utf8")) as Record<string, string>;
+const vercelRedirects = (JSON.parse(readFileSync(path.join(ROOT, "vercel.json"), "utf8")).redirects ?? []) as { source: string; destination: string }[];
+const redirectErrors: string[] = [];
+for (const [from, to] of Object.entries(renamed)) {
+  if (icons.has(from)) redirectErrors.push(`data/renamed.json: "${from}" vẫn là icon đang có, không chuyển hướng được`);
+  if (!icons.has(to)) redirectErrors.push(`data/renamed.json: "${from}" trỏ tới "${to}" không tồn tại`);
+  const need: [string, string][] = [
+    [`/icons/${from}`, `/icons/${to}/`], [`/icons/${from}/`, `/icons/${to}/`], [`/og/${from}.png`, `/og/${to}.png`],
+    ...["svg", "svg-animated"].map((d): [string, string] => [`/${d}/:style/${from}.svg`, `/${d}/:style/${to}.svg`]),
+    [`/lottie/:style/${from}.json`, `/lottie/:style/${to}.json`],
+  ];
+  for (const [src, dest] of need)
+    if (!vercelRedirects.some((r) => r.source === src && r.destination === dest)) redirectErrors.push(`vercel.json thiếu redirect ${src} -> ${dest}`);
+}
+for (const r of vercelRedirects) {
+  const m = r.destination.match(/^\/icons\/([^/]+)\/$/);
+  if (m && !icons.has(m[1])) redirectErrors.push(`vercel.json: ${r.source} trỏ tới icon không tồn tại "${m[1]}"`);
+}
+
 // ---- Báo cáo ----
 const errors = issues.filter((i) => i.level === "error");
 const warnings = issues.filter((i) => i.level === "warning");
@@ -350,3 +370,7 @@ console.log(
   `icons: ${sorted.length} icon, ${categories.length} danh mục, ${errors.length} lỗi, ${warnings.length} cảnh báo` +
     ` (xem reports/icons-report.md)`,
 );
+if (redirectErrors.length) {
+  console.error(`Chuyển hướng icon cũ sai (data/renamed.json, vercel.json):\n- ${redirectErrors.join("\n- ")}`);
+  process.exit(1);
+}

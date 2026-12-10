@@ -22,6 +22,10 @@ const keyframes = JSON.parse(readFileSync(path.join(ROOT, "public", dataFiles.mo
 const pascal = (n: string) => n.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const compName = (n: string) => (/^\d/.test(n) ? `Icon${pascal(n)}` : `${pascal(n)}Icon`);
 
+// Icon đã xoá hoặc đổi tên (data/renamed.json, tên cũ: tên mới): gói giữ tên cũ làm alias @deprecated
+// trỏ sang icon mới, để code đang dùng không hỏng khi nâng bản nhỏ. vercel.json chuyển hướng link cũ tương ứng.
+const renamed = JSON.parse(readFileSync(path.join(ROOT, "data/renamed.json"), "utf8")) as Record<string, string>;
+
 // Dữ liệu từng icon x style, dùng chung cho cả 3 gói.
 const items = STYLES.flatMap((style) =>
   meta.icons
@@ -86,6 +90,17 @@ for (const kind of KINDS) {
       files++;
       bytes += src.length;
       types.push(`export declare const ${it.comp}: HealingIcon;`);
+    }
+    for (const [from, to] of Object.entries(renamed)) {
+      const target = items.find((x) => x.style === style && x.name === to);
+      if (!target || items.some((x) => x.style === style && x.name === from)) continue;
+      const alias = compName(from);
+      const ext = kind === "svelte" ? "svelte" : "js";
+      writeFileSync(path.join(dir, `${from}.${ext}`), kind === "svelte"
+        ? `<!-- @deprecated ${from} was renamed to ${to} -->\n<script>\n  import Icon from "./${to}.svelte";\n  let props = $props();\n</script>\n\n<Icon {...props} />\n`
+        : `/** @deprecated Use ${target.comp}. */\nexport { ${target.comp} as ${alias}, default } from "./${to}.js";\n`);
+      index.push(kind === "svelte" ? `export { default as ${alias} } from "./${to}.svelte";` : `export { ${target.comp} as ${alias} } from "./${to}.js";`);
+      types.push(`/** @deprecated Use ${target.comp} (${from} was renamed to ${to}). */\nexport declare const ${alias}: HealingIcon;`);
     }
     writeFileSync(path.join(dir, "index.js"), index.join("\n") + "\n");
     writeFileSync(path.join(dir, "index.d.ts"), types.join("\n") + "\n");
