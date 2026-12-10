@@ -5,6 +5,7 @@
 # Đăng nhập npm: Trusted Publishing (OIDC), không cần token. Trên npmjs.com, mỗi gói > Settings > Trusted Publisher phải là
 # GitHub Actions, hoanghuilinh / Healing-Icons, workflow "release.yml" (đã cài từ bản 0.x).
 # Gói nào đã có version đó trên npm thì bỏ qua, Release đã có thì giữ nguyên: chạy lại an toàn.
+# Repo private: npm không nhận provenance (chỉ hỗ trợ repo public), nên tắt --provenance. Đăng nhập vẫn qua OIDC.
 # Trước khi đăng: packages:smoke cài thử tarball vào dự án React / Vue / Svelte trống và chạy trong Chromium; lỗi thì dừng,
 # không đăng gì (npm không cho gỡ version). Sau khi đăng: thử lại đúng bản trên npm.
 name: Release
@@ -55,7 +56,7 @@ jobs:
           for p in $PACKAGES; do
             (cd packages/$p
               if npm view "@healing-icons/$p@$V" version > /dev/null 2>&1; then echo "skip @healing-icons/$p@$V (already on npm)"
-              else npm publish --access public --provenance --ignore-scripts; fi)
+              else npm publish --access public --provenance=false --ignore-scripts; fi)
           done
       - name: GitHub Release
         env:
