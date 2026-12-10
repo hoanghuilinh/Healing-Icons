@@ -80,8 +80,13 @@ if (goneStyles.length) lines.push(`- Removed styles: ${styled(goneStyles)}.`);
 // Gỡ export không có alias làm hỏng code đang import nó: nhắc thêm vào data/renamed.json nếu có icon thay thế.
 const breaking = [...goneIcons.filter((n) => !renamed[n]), ...goneStyles.map(nameOf)];
 
+// Bản vá kế tiếp, tính từ bản trên npm (không lùi nếu repo đã đi trước).
+const repoV = readJson<{ version: string }>("packages/react/package.json").version;
+const bump = (v: string) => v.split(".").map(Number).map((x, i) => (i === 2 ? x + 1 : x)).join(".");
+const cmp = (a: string, b: string) => a.split(".").map(Number).reduce((r, x, i) => r || x - Number(b.split(".")[i]), 0);
+const next = cmp(repoV, published) > 0 ? repoV : bump(published);
 const summary = lines.length
-  ? `Gói trên npm (${published}) khác repo: ${added.length} file mới, ${changed.length} file đổi, ${removed.length} file bị xoá. Sau khi merge vào main, workflow Packages auto tự phát hành bản vá với Changelog:\n\n${lines.join("\n")}`
+  ? `Gói trên npm (${published}) khác repo: ${added.length} file mới, ${changed.length} file đổi, ${removed.length} file bị xoá. Sau khi merge vào main, workflow Packages auto tự phát hành bản ${next} (React, Vue, Svelte) với Changelog:\n\n${lines.join("\n")}`
   : `Gói trên npm (${published}) khớp với repo.`;
 const warn = breaking.length ? `\n\nLưu ý: ${[...new Set(breaking)].join(", ")} bị gỡ khỏi gói, code đang import sẽ lỗi. Nếu có icon thay thế, ghi vào data/renamed.json để giữ tên cũ.` : "";
 console.log(summary + warn);
@@ -91,11 +96,6 @@ if (process.env.GITHUB_ACTIONS && breaking.length) console.log(`::warning title=
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `drift=${lines.length ? "true" : "false"}\n`);
 
 if (apply && lines.length) {
-  // Bản vá kế tiếp, tính từ bản trên npm (không lùi nếu repo đã đi trước).
-  const repoV = readJson<{ version: string }>("packages/react/package.json").version;
-  const bump = (v: string) => v.split(".").map(Number).map((x, i) => (i === 2 ? x + 1 : x)).join(".");
-  const cmp = (a: string, b: string) => a.split(".").map(Number).reduce((r, x, i) => r || x - Number(b.split(".")[i]), 0);
-  const next = cmp(repoV, published) > 0 ? repoV : bump(published);
   for (const k of KINDS) {
     const pj = path.join(ROOT, "packages", k, "package.json");
     writeFileSync(pj, readFileSync(pj, "utf8").replace(/"version": "[^"]+"/, `"version": "${next}"`));
