@@ -8,6 +8,8 @@ import { STYLES, STYLE_LABELS, type IconMeta, type StyleId } from "@/lib/icon-ty
 import { categoryLabel, useIconBody, useIconMeta } from "@/lib/icon-data";
 import { relatedIcons } from "@/lib/related";
 import { track } from "@vercel/analytics";
+// Icon / style có từ bản gói nào (sau 1.0.0), do workflow Packages auto ghi: tab npm nhắc cần bản đó trở lên.
+import PACKAGE_SINCE from "../../data/package-since.json";
 import { colorValueOf, tintAttrs, PNG_DEFAULT_COLOR, buildSvg, copyText, downloadBlob, svgDataUri, svgToJsx, svgToPng, packageSnippet, FRAMEWORKS, type Framework } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -295,6 +297,11 @@ export function IconDetail({
                 {t === tab && t === "npm" && (
                   <div className="space-y-2">
                     <SegmentedControl value={framework} onValue={setFramework} items={FRAMEWORKS} ariaLabel="Framework" />
+                    {(PACKAGE_SINCE as Record<string, string>)[`${icon.n}/${activeStyle}`] && (
+                      <p className="text-xs text-muted-foreground">
+                        Needs <code className="font-mono">@healing-icons/{framework}</code> {(PACKAGE_SINCE as Record<string, string>)[`${icon.n}/${activeStyle}`]} or later.
+                      </p>
+                    )}
                     <p className="text-xs text-muted-foreground">
                       One component per icon, with motion built in (<code className="font-mono">animate</code>: hover, click, mount, loop).{" "}
                       <Link href="/docs/#packages" className="text-foreground underline underline-offset-4">

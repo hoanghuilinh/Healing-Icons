@@ -1,0 +1,43 @@
+# PR có đổi icon / chuyển động: so gói build từ PR với bản mới nhất trên npm (npm run packages:drift) và ghi
+# một comment vào PR (cập nhật comment cũ, không tạo thêm): icon nào sẽ vào bản vá tự phát hành sau khi merge.
+name: Packages drift
+
+on:
+  pull_request:
+    paths:
+      - "icons/**"
+      - "motion/**"
+      - "data/renamed.json"
+      - "scripts/packages-build.ts"
+      - "scripts/packages-drift.ts"
+      - ".github/workflows/packages-drift.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run icons
+      - run: npm run packages:build -- react
+      - id: drift
+        run: npm run --silent packages:drift | grep -v "^::" | tee "$RUNNER_TEMP/drift.md"
+      - name: Comment on PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          MARK="<!-- packages-drift -->"
+          { echo "$MARK"; echo "### Gói npm"; echo; cat "$RUNNER_TEMP/drift.md"; } > "$RUNNER_TEMP/body.md"
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)
+          if [ -n "$ID" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          elif [ "${{ steps.drift.outputs.drift }}" = "true" ]; then gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/body.md" > /dev/null; fi
