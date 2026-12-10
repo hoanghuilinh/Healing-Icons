@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CATEGORY_COUNT, CONTAINER, TOTAL_ICONS } from "@/lib/site";
 import { getIcon, getRecentlyAdded } from "@/lib/icons.server";
+import { HomeMotion } from "@/components/HomeMotion";
 import { buildSvg, svgToJsx } from "@/lib/svg-tools";
 import { Button } from "@/components/ui/button";
 import { UiIcon } from "@/components/UiIcon";
@@ -26,6 +27,11 @@ const FEATURES: { icon: UiIconName; title: string; text: string }[] = [
 export default function HomePage() {
   const sample = SAMPLE.map((n) => getIcon(n)).filter((i) => i !== null).map(({ b: _b, ...meta }) => (void _b, meta));
   const recent = getRecentlyAdded();
+  // Mục "In motion": 6 icon có keyframe riêng (lò xo), cùng có ở /motion/
+  const moving = ["bell", "heart", "rocket", "wifi", "gift", "sliders"]
+    .map((n) => getIcon(n))
+    .filter((i) => i !== null)
+    .map((i) => ({ n: i.n, body: i.b["outline-duo"] ?? i.b.outline! }));
   const star = getIcon("star")!;
   const starSvg = buildSvg(star.b.outline!, { size: 24 });
   const snippets = [
@@ -118,6 +124,22 @@ export default function HomePage() {
           </ul>
         </section>
       )}
+
+      <section className={cn(CONTAINER, "py-12")}>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-2xl font-semibold tracking-tight">In motion</h2>
+            <p className="text-sm text-muted-foreground">Each part moves on its own and settles with a spring. Hover an icon to play it again.</p>
+          </div>
+          <Button asChild variant="outline">
+            <Link href="/motion/">
+              Animated icons
+              <UiIcon name="chevron-right" data-icon="inline-end" />
+            </Link>
+          </Button>
+        </div>
+        <HomeMotion icons={moving} />
+      </section>
 
       <section className={cn(CONTAINER, "py-12")}>
         <h2 className="mb-8 text-2xl font-semibold tracking-tight">Made to fit together</h2>
