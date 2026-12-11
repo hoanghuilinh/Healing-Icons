@@ -32,6 +32,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ## Quyết định đã chốt
 | Ngày | Quyết định | Lý do |
 |---|---|---|
+| 11/12/2026 | Gói React 1.0.4: mọi module mở đầu bằng `"use client"` (sinh trong `packages-build.ts`, smoke test kiểm tra) | Import thẳng được trong React Server Component của Next.js; Healing Portfolio đang phải bọc qua một file client |
 | 10/12/2026 | Icon có mẫu Iconly tương tự (mức Sát nhất, Trung bình): làm chuyển động giống nhất có thể, từng bộ phận, đúng nhịp, biên độ, easing của mẫu (thay giới hạn "chỉ học số đo" ngày 08/12). File, đường vẽ Iconly vẫn không đưa vào repo hay gói. Một trang duyệt duy nhất, tự lưu | Linh: Iconly làm rất tốt, Linh đã mua bản quyền; nhiều link duyệt gây rối, dễ sót |
 | 08/12/2026 | Làm lại từ đầu, đè lên repo `Healing-Icons` | Giữ tên repo, project Vercel, địa chỉ web; bản cũ ở nhánh `legacy-final` |
 | 08/12/2026 | Style thứ 4 tên `fill-duo` (bỏ `glyph-duo`) | Theo brief của Linh |

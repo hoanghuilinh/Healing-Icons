@@ -15,6 +15,9 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"] as const;
 type Kind = "react" | "vue" | "svelte";
 const KINDS: Kind[] = process.argv.length > 2 ? (process.argv.slice(2) as Kind[]) : ["react", "vue", "svelte"];
+// Gói React dùng hook: mọi module JS mở đầu bằng "use client" để import thẳng trong React Server Component
+// (Next.js App Router) mà không cần tự bọc. Bundler khác bỏ qua chỉ thị này.
+const USE_CLIENT = '"use client";\n';
 
 const meta = JSON.parse(readFileSync(path.join(ROOT, "public/icons.json"), "utf8")) as { icons: { name: string; category: string; styles: string[] }[] };
 const dataFiles = JSON.parse(readFileSync(path.join(ROOT, "src/generated/data-files.json"), "utf8")) as { motion: string };
@@ -61,7 +64,11 @@ for (const kind of KINDS) {
   const pkg = path.join(ROOT, "packages", kind);
   const dist = path.join(pkg, "dist");
   rmSync(dist, { recursive: true, force: true });
-  if (kind === "react") compile(["motion-core.ts", "motion-runtime.ts", "icon-component.ts"], dist);
+  if (kind === "react") {
+    compile(["motion-core.ts", "motion-runtime.ts", "icon-component.ts"], dist);
+    const comp = path.join(dist, "icon-component.js");
+    writeFileSync(comp, USE_CLIENT + readFileSync(comp, "utf8"));
+  }
   else {
     compile(["motion-core.ts", "motion-runtime.ts"], dist);
     cpSync(path.join(pkg, "src"), dist, { recursive: true });
@@ -69,6 +76,7 @@ for (const kind of KINDS) {
   // Module "phần chạy" mà icon import, và kiểu HealingIcon.
   const runtime = { react: "../icon-component.js", vue: "../create-icon.js", svelte: "../Icon.svelte" }[kind];
   const typesFrom = { react: "../icon-component.js", vue: "../create-icon.js", svelte: "../types.js" }[kind];
+  const head = kind === "react" ? USE_CLIENT : "";
   let files = 0, bytes = 0;
   for (const style of STYLES) {
     const dir = path.join(dist, style);
@@ -83,7 +91,7 @@ for (const kind of KINDS) {
         index.push(`export { default as ${it.comp} } from "./${file}";`);
       } else {
         file = `${it.name}.js`;
-        src = `import { createIcon } from "${runtime}";\nexport const ${it.comp} = /*#__PURE__*/ createIcon(${JSON.stringify(it.name)}, ${args}, ${JSON.stringify(it.comp)});\nexport default ${it.comp};\n`;
+        src = `${head}import { createIcon } from "${runtime}";\nexport const ${it.comp} = /*#__PURE__*/ createIcon(${JSON.stringify(it.name)}, ${args}, ${JSON.stringify(it.comp)});\nexport default ${it.comp};\n`;
         index.push(`export { ${it.comp} } from "./${file}";`);
       }
       writeFileSync(path.join(dir, file), src);
@@ -98,17 +106,17 @@ for (const kind of KINDS) {
       const ext = kind === "svelte" ? "svelte" : "js";
       writeFileSync(path.join(dir, `${from}.${ext}`), kind === "svelte"
         ? `<!-- @deprecated ${from} was renamed to ${to} -->\n<script>\n  import Icon from "./${to}.svelte";\n  let props = $props();\n</script>\n\n<Icon {...props} />\n`
-        : `/** @deprecated Use ${target.comp}. */\nexport { ${target.comp} as ${alias}, default } from "./${to}.js";\n`);
+        : `${head}/** @deprecated Use ${target.comp}. */\nexport { ${target.comp} as ${alias}, default } from "./${to}.js";\n`);
       index.push(kind === "svelte" ? `export { default as ${alias} } from "./${to}.svelte";` : `export { ${target.comp} as ${alias} } from "./${to}.js";`);
       types.push(`/** @deprecated Use ${target.comp} (${from} was renamed to ${to}). */\nexport declare const ${alias}: HealingIcon;`);
     }
-    writeFileSync(path.join(dir, "index.js"), index.join("\n") + "\n");
+    writeFileSync(path.join(dir, "index.js"), head + index.join("\n") + "\n");
     writeFileSync(path.join(dir, "index.d.ts"), types.join("\n") + "\n");
   }
   writeFileSync(path.join(dist, "icon-module.d.ts"), `import type { HealingIcon } from "${typesFrom.replace("../", "./")}";\ndeclare const Icon: HealingIcon;\nexport default Icon;\n`);
   const extra = { react: 'export { createIcon } from "./icon-component.js";\n', vue: 'export { createIcon } from "./create-icon.js";\n', svelte: "" }[kind];
   const typeExports = { react: "./icon-component.js", vue: "./create-icon.js", svelte: "./types.js" }[kind];
-  writeFileSync(path.join(dist, "index.js"), 'export * from "./outline/index.js";\n' + extra);
+  writeFileSync(path.join(dist, "index.js"), head + 'export * from "./outline/index.js";\n' + extra);
   writeFileSync(path.join(dist, "index.d.ts"), 'export * from "./outline/index.js";\n' + extra + `export type { HealingIcon, IconProps, IconAnimation } from "${typeExports}";\n`);
   console.log(`@healing-icons/${kind}: ${files} module, ${(bytes / 1048576).toFixed(1)} MB`);
 }

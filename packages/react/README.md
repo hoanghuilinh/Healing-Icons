@@ -59,6 +59,10 @@ icons.
 
 ## Changelog
 
+### 1.0.4
+
+- Every module now starts with `"use client"`, so icons can be imported straight into React Server Components (Next.js App Router) without a wrapper file. Other setups ignore the directive.
+
 ### 1.0.3
 
 - New: `Video2Icon` in `/outline-duo`, so video-2 has all 4 styles.
