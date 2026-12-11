@@ -58,6 +58,10 @@ icons.
 
 ## Changelog
 
+### 1.0.4
+
+- No changes for Svelte. Version bumped to stay in step with `@healing-icons/react` (which now ships `"use client"`).
+
 ### 1.0.3
 
 - New: `Video2Icon` in `/outline-duo`, so video-2 has all 4 styles.

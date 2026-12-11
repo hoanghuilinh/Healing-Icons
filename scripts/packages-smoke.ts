@@ -141,6 +141,12 @@ try {
     const meta = readFileSync(path.join(instDir, "package.json"), "utf8");
     check(kind, !/github\.com\/hoanghuilinh/i.test(readme + meta), "README, package.json không link tới repo private");
     if (!fromNpm) check(kind, new RegExp(`^### ${version.replace(/\./g, "\\.")}\\b`, "m").test(readme.split(/^## Changelog/m)[1] ?? ""), `README có mục Changelog cho ${version}`);
+    // React: mọi module có "use client" (từ 1.0.4) để import thẳng trong React Server Component của Next.js.
+    const [maj, min, pat] = version.split(".").map(Number);
+    if (kind === "react" && (maj > 1 || min > 0 || pat >= 4)) {
+      const entries = ["dist/index.js", "dist/outline/index.js", "dist/fill/house.js", "dist/icon-component.js"];
+      check(kind, entries.every((f) => readFileSync(path.join(instDir, f), "utf8").startsWith('"use client";')), `module mở đầu bằng "use client" (${entries.length} file mẫu)`);
+    }
 
     // SKILL.md mục 6 (skill cho AI): ví dụ React và mọi đường dẫn style phải đúng với gói thật, tsc kiểm tra cùng app.tsx.
     if (kind === "react") {
