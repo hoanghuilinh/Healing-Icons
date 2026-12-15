@@ -1,10 +1,13 @@
 // Tìm icon mà chuyển động vượt ra ngoài khung 18 x 18 (bị cắt khi hiển thị). Chạy sau npm run icons.
 //   npm run motion:clip                 mọi icon, 4 style; ghi reports/motion-clip.json và in tóm tắt
 //   npm run motion:clip -- bell,umbrella   chỉ vài icon
+//   npm run motion:clip -- --fit        sửa: icon bị cắt được thu biên độ (motion/fit.json) theo nấc 0,8 / 0,65 / 0,5 / 0,4 /
+//                                       0,3 / 0,2 / 0,1, mỗi nấc chạy lại npm run icons và đo lại, tới khi vừa khung (vài chục phút).
 // Cách đo: vẽ Animated SVG với overflow visible, có lề 6 đơn vị quanh khung; tạm dừng mọi animation ở từng thời điểm
 // (mỗi 25 ms tới hết lượt), chụp, đếm điểm mực nằm ngoài khung (cho phép lệch 0,5 đơn vị cho khử răng cưa).
 // Mực tính theo độ đậm, nên phần đang mờ dần (độ mờ thấp) ít bị tính.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
+import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -21,13 +24,16 @@ const COLS = 40;
 const TOL = 0.5 * U; // px
 const MIN_INK = 4; // tổng độ đậm (đơn vị: điểm đen đặc) tối thiểu để tính là bị cắt
 
-const only = (process.argv[2] ?? "").split(",").filter(Boolean);
-const names = only.length ? only : readdirSync(path.join(DIR, "outline")).map((f) => f.replace(/\.svg$/, "")).sort();
-const items = names.flatMap((n) => STYLES.map((s) => ({ n, s })));
+const FIT = process.argv.includes("--fit");
+const only = (process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "").split(",").filter(Boolean);
+const all = readdirSync(path.join(DIR, "outline")).map((f) => f.replace(/\.svg$/, "")).sort();
 
 type Hit = { n: string; s: string; out: number; t: number; side: string };
-const worst = new Map<string, Hit>();
 
+/** Đo các icon (mọi style có file), trả về chỗ vượt khung xa nhất của từng icon x style bị cắt. */
+async function measure(names: string[], log = true): Promise<Hit[]> {
+const items = names.flatMap((n) => STYLES.filter((s) => existsSync(path.join(DIR, s, `${n}.svg`))).map((s) => ({ n, s })));
+const worst = new Map<string, Hit>();
 const browser = await chromium.launch();
 const BATCH = 800;
 for (let b = 0; b < items.length; b += BATCH) {
@@ -86,11 +92,45 @@ for (let b = 0; b < items.length; b += BATCH) {
     });
   }
   await page.close();
-  process.stdout.write(`\r  ${Math.min(b + BATCH, items.length)}/${items.length}`);
+  if (log) process.stdout.write(`\r  ${Math.min(b + BATCH, items.length)}/${items.length}`);
 }
 await browser.close();
+return [...worst.values()].sort((a, b) => b.out - a.out);
+}
 
-const hits = [...worst.values()].sort((a, b) => b.out - a.out);
+const FITS = path.join(ROOT, "motion/fit.json");
+const STEPS = [0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.1];
+let hits: Hit[];
+if (FIT) {
+  const fit: Record<string, number> = existsSync(FITS) ? JSON.parse(readFileSync(FITS, "utf8")) : {};
+  // Lần đo đầy đủ trước (reports/motion-clip.json) đã có thì bắt đầu từ đó, khỏi đo lại 3.503 icon.
+  const REPORT = path.join(ROOT, "reports/motion-clip.json");
+  const start = only.length || !existsSync(REPORT) ? await measure(only.length ? only : all) : (JSON.parse(readFileSync(REPORT, "utf8")) as Hit[]);
+  let pending = [...new Set(start.map((h) => h.n))];
+  console.log(`\nmotion:clip --fit: ${pending.length} icon bị cắt`);
+  const stuck = new Set<string>();
+  while (pending.length) {
+    for (const n of pending) {
+      const next = STEPS.find((k) => k < (fit[n] ?? 1));
+      if (next === undefined) stuck.add(n);
+      else fit[n] = next;
+    }
+    pending = pending.filter((n) => !stuck.has(n));
+    if (!pending.length) break;
+    writeFileSync(FITS, JSON.stringify(Object.fromEntries(Object.entries(fit).sort()), null, 1) + "\n");
+    execSync("npm run icons", { cwd: ROOT, stdio: "ignore" });
+    pending = [...new Set((await measure(pending, false)).map((h) => h.n))];
+    console.log(`  còn ${pending.length} icon bị cắt`);
+  }
+  // Icon vẫn bị cắt ở nấc nhỏ nhất (thường do hình vẽ sát mép, không phải chuyển động): bỏ hệ số, ghi lại để xem tay.
+  for (const n of stuck) delete fit[n];
+  writeFileSync(FITS, JSON.stringify(Object.fromEntries(Object.entries(fit).sort()), null, 1) + "\n");
+  execSync("npm run icons", { cwd: ROOT, stdio: "ignore" });
+  hits = await measure([...stuck], false);
+  console.log(`motion:clip --fit: ${Object.keys(fit).length} icon có hệ số trong motion/fit.json; ${stuck.size} icon không sửa được bằng hệ số`);
+} else {
+  hits = await measure(only.length ? only : all);
+}
 mkdirSync(path.join(ROOT, "reports"), { recursive: true });
 if (!only.length) writeFileSync(path.join(ROOT, "reports/motion-clip.json"), JSON.stringify(hits, null, 1));
 const icons = new Set(hits.map((h) => h.n));

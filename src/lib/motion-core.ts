@@ -21,7 +21,20 @@ export type KeyframeSpec = {
   tint?: string;
   lag2?: boolean;
   draw?: boolean;
+  /** Thu biên độ (0 đến 1) để chuyển động không ra khỏi khung 18 x 18: xoay, dịch nhân fit; scale lệch khỏi 1 nhân fit. motion/fit.json, npm run motion:clip. */
+  fit?: number;
 };
+
+const fitted = new WeakMap<KeyframeSpec, Map<number, KeyframeSpec>>();
+/** Spec có hệ số thu biên độ (giữ cùng một object cho cùng spec và hệ số, để bộ nhớ đệm khung hình còn dùng được). */
+export function withFit(spec: KeyframeSpec, fit: number | undefined): KeyframeSpec {
+  if (!fit || fit >= 1) return spec;
+  let m = fitted.get(spec);
+  if (!m) fitted.set(spec, (m = new Map()));
+  let f = m.get(fit);
+  if (!f) m.set(fit, (f = { ...spec, fit }));
+  return f;
+}
 
 export const LAG = 50; // lớp màu phụ chạy trễ
 export const FPS = 60;
@@ -139,6 +152,8 @@ export type Plan = {
   baseOp: number;
   /** track d của bộ phận trên phần tử tô: d thành độ mờ (1 - |d|) và phóng 0,6 đến 1 */
   reveal: boolean;
+  /** hệ số thu biên độ (spec.fit) */
+  fit: number;
 };
 
 function originOf(o: string, el: ElInfo): [number, number] {
@@ -185,6 +200,7 @@ export function planFor(spec: KeyframeSpec, el: ElInfo): Plan | null {
     op: (!!root && "op" in root) || reveal,
     baseOp: el.opacity ?? 1,
     reveal,
+    fit: spec.fit ?? 1,
   };
 }
 
@@ -195,10 +211,10 @@ export type Sample = {
   d: number | null;
   op: number | null;
 };
-const vec = (sp: PartSpec | undefined, t: number, k = 1) => {
+const vec = (sp: PartSpec | undefined, t: number, k = 1, fit = 1) => {
   if (!sp) return [];
   const s = stateAt(sp, t);
-  return [s.r, s.tx, s.ty, s.sx * k, s.sy * k];
+  return [s.r * fit, s.tx * fit, s.ty * fit, (1 + (s.sx - 1) * fit) * k, (1 + (s.sy - 1) * fit) * k];
 };
 /** Phần còn hiện của nét theo d (d > 0 ẩn từ cuối, d < 0 ẩn từ đầu). */
 const shown = (d: number) => Math.max(0, 1 - Math.abs(d));
@@ -225,8 +241,8 @@ export function samplePlan(plan: Plan, dur: number): Sample[] {
     const f = plan.reveal ? shown(stateAt(plan.part!, t).d ?? 0) : 1;
     return {
       t,
-      root: plan.rootTf ? vec(plan.root, t) : [],
-      part: vec(plan.part, t, plan.reveal ? 0.6 + 0.4 * f : 1),
+      root: plan.rootTf ? vec(plan.root, t, 1, plan.fit) : [],
+      part: vec(plan.part, t, plan.reveal ? 0.6 + 0.4 * f : 1, plan.fit),
       // d nhân 1,01: lúc ẩn hẳn, đoạn nét nằm trọn trước điểm đầu nên đầu nét bo tròn không hiện thành chấm.
       d: plan.dSelf
         ? (stateAt(plan.part!, t).d ?? 0) * 1.01

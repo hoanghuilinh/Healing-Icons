@@ -20,7 +20,7 @@ description: Làm hoặc sửa chuyển động (animation) cho icon Healing Ico
    - vẫn kết thúc đúng tư thế nghỉ, cùng lúc hoặc sau bộ phận chính tối đa 100 ms.
    Viết bằng `chase(leader, gain, dur, lag, rest, hz, damp, relative, scale)` trong `gen.py` (mô phỏng vật lý, Linh duyệt 15/12/2026): bộ phận là khối nặng gắn lò xo đuổi theo `gain x (leader - rest)` trễ `lag` ms, tự vượt đà và lắng, rồi đổi thành keyframe tại các điểm đổi chiều. Gợi ý: `hz` 2,4 đến 3,4 cho bộ phận treo (lắc chậm), 4 đến 4,5 cho bộ phận cứng (đầu búa); `damp` 0,25 đến 0,35. `rest=1` khi leader là scale; `scale=1` khi track trả về là scale; `relative=True` khi bộ phận đã mang chuyển động của leader (qua root hoặc cùng track) và chỉ cần phần cộng thêm (cờ, chao đèn, đầu búa). Xoay quanh một điểm khác gốc của mình: `turn_about()` đổi thành dịch `tx`, `ty`. `follow()` (canh tay) vẫn còn cho trường hợp đơn giản.
 4. **Ngắn, một lượt.** 600 đến 1.000 ms, không tự lặp (loop chỉ là lựa chọn của người dùng ở bản xuất). Mỗi lượt dừng đúng tư thế nghỉ: khung cuối phải giống hệt icon tĩnh (không xoay 180° với icon không đối xứng, không để bộ phận lệch).
-5. **Không ra khỏi khung.** viewBox 18 x 18: kiểm tra khung hình cực đại trên `motion:sheet`, bộ phận không bị cắt mép (búa, con lắc dễ bị).
+5. **Không ra khỏi khung.** viewBox 18 x 18: phần vượt ra bị cắt khi hiển thị. Đo bằng `npm run motion:clip -- <tên>` (phải 0 icon vượt khung); với icon làm tay thì sửa biên độ hoặc gốc xoay trong `gen.py`. Preset và icon tự sinh: `npm run motion:clip -- --fit` tự thu biên độ (`motion/fit.json`, trường `fit` của spec: xoay, dịch nhân fit; scale lệch khỏi 1 nhân fit).
 6. **Lớp Duo.** Lớp màu phụ (`data-color="color-2"`) đi theo bộ phận nó tô; nếu không gắn bộ phận thì nhãn `tint` chạy theo `spec.tint`, trễ 50 ms.
 7. **Trợ năng.** `prefers-reduced-motion: reduce` luôn đứng yên (đã có sẵn ở runtime, không tắt).
 
@@ -32,8 +32,9 @@ description: Làm hoặc sửa chuyển động (animation) cho icon Healing Ico
 3. `python3 scripts/motion-springs/gen.py` (ghi `motion/<tên>.json` và `motion/keyframes/springs.json`; không sửa tay hai file này).
 4. `npm run icons`, rồi `npm run motion:check`: phải "0 nghi gán sai nhãn". Lệch thì xem lại thứ tự phần tử; style gộp bộ phận thì gán cả path cho một bộ phận.
 5. `npm run motion:sheet -- <tên,tên> --styles outline,fill-duo --out reports/<tên>.png`, mở ảnh xem từng cột: hướng xoay đúng (SVG y hướng xuống, góc dương = xoay theo chiều kim đồng hồ), bộ phận đi theo trễ thấy rõ, khung cuối giống khung đầu, không cắt mép.
-6. `npm run build` rồi `npm run motion:verify`: phải in "đạt" (web, Animated SVG, Lottie khớp nhau).
-7. `npm run lint`, `npm run typecheck`, PR nháp nhánh `claude/<chủ đề>`.
+6. `npm run motion:clip -- <tên,tên>`: 0 icon vượt khung.
+7. `npm run build` rồi `npm run motion:verify`: phải in "đạt" (web, Animated SVG, Lottie khớp nhau).
+8. `npm run lint`, `npm run typecheck`, PR nháp nhánh `claude/<chủ đề>`.
 
 ## 3. Thứ tự ưu tiên nguồn chuyển động
 Build gộp: `auto.json` (tự sinh cả khối) < `custom.json` (số đo Iconly) < `springs.json` (làm tay). Icon có mẫu Iconly mức Sát nhất / Trung bình: bám sát nhịp, biên độ, easing của mẫu (quyết định 10/12/2026), file và đường vẽ Iconly không bao giờ vào repo. Icon khác: làm theo nguyên tắc mục 1.

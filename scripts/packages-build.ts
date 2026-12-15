@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { presetFor, presetSpec } from "../src/lib/motion-presets.ts";
-import type { KeyframeSpec } from "../src/lib/motion-core.ts";
+import { withFit, type KeyframeSpec } from "../src/lib/motion-core.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"] as const;
@@ -21,7 +21,7 @@ const USE_CLIENT = '"use client";\n';
 
 const meta = JSON.parse(readFileSync(path.join(ROOT, "public/icons.json"), "utf8")) as { icons: { name: string; category: string; styles: string[] }[] };
 const dataFiles = JSON.parse(readFileSync(path.join(ROOT, "src/generated/data-files.json"), "utf8")) as { motion: string };
-const keyframes = JSON.parse(readFileSync(path.join(ROOT, "public", dataFiles.motion), "utf8")) as Record<string, KeyframeSpec>;
+const { __fit: fits = {}, ...keyframes } = JSON.parse(readFileSync(path.join(ROOT, "public", dataFiles.motion), "utf8")) as Record<string, KeyframeSpec> & { __fit?: Record<string, number> };
 const pascal = (n: string) => n.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
 const compName = (n: string) => (/^\d/.test(n) ? `Icon${pascal(n)}` : `${pascal(n)}Icon`);
 
@@ -40,7 +40,7 @@ const items = STYLES.flatMap((style) =>
         name: icon.name,
         comp: compName(icon.name),
         body: svg.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "").trim(),
-        spec: keyframes[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style)),
+        spec: withFit(keyframes[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style)), (fits as Record<string, number>)[icon.name]),
       };
     }),
 );
