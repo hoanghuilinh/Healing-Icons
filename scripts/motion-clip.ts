@@ -21,7 +21,8 @@ const U = 2; // px mỗi đơn vị viewBox
 const M = 6; // lề (đơn vị)
 const CELL = (18 + 2 * M) * U;
 const COLS = 40;
-const TOL = 0.5 * U; // px
+// Không cho vượt khung (Linh, 15/12/2026): khung trùng mép điểm ảnh nên không cần dung sai; MIN_INK lọc răng cưa.
+const TOL = 0; // px
 const MIN_INK = 4; // tổng độ đậm (đơn vị: điểm đen đặc) tối thiểu để tính là bị cắt
 
 const FIT = process.argv.includes("--fit");
@@ -84,7 +85,7 @@ for (let b = 0; b < items.length; b += BATCH) {
       if (ink < MIN_INK) return;
       const key = `${n}/${s}`;
       const prev = worst.get(key);
-      const out = Math.round((far + 0.5) * 100) / 100; // đơn vị viewBox vượt ra ngoài khung
+      const out = Math.round((far + TOL / U) * 100) / 100; // đơn vị viewBox vượt ra ngoài khung
       if (!prev || out > prev.out) {
         const side = Object.entries(sides).sort((a, b) => b[1] - a[1])[0][0];
         worst.set(key, { n, s, out, t, side });
