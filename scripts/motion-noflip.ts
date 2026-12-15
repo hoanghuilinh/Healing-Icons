@@ -26,7 +26,7 @@ const nf = JSON.parse(readFileSync(nfFile, "utf8")) as Record<string, string>;
 const icons = (JSON.parse(readFileSync(path.join(ROOT, "public/icons.json"), "utf8")) as { icons: { name: string; category: string }[] }).icons;
 const cat = Object.fromEntries(icons.map((i) => [i.name, i.category]));
 // Icon có keyframe làm tay (springs.json, custom.json) thắng auto.json lúc build: không xét.
-const manual = new Set(["springs.json", "custom.json"].flatMap((f) => Object.keys(JSON.parse(readFileSync(path.join(ROOT, "motion/keyframes", f), "utf8")))));
+const manual = new Set(["springs.json", "custom.json", "inward.json"].flatMap((f) => Object.keys(JSON.parse(readFileSync(path.join(ROOT, "motion/keyframes", f), "utf8")))));
 const flips = Object.keys(auto).filter((n) => auto[n].kind === "flip" && !(n in nf) && !manual.has(n));
 
 // Độ lệch trái phải: tỉ lệ điểm ảnh khác nhau giữa icon và ảnh soi gương của nó (Outline, 64px).

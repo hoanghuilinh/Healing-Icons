@@ -188,7 +188,8 @@ const categories = [...new Set(sorted.map((i) => i.category))].sort().map((slug)
 // Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < làm tay bằng lò xo (springs). Tải lười khi bật Animation.
 const kfDir = path.join(ROOT, "motion/keyframes");
 const readKf = (f: string) => (existsSync(path.join(kfDir, f)) ? JSON.parse(readFileSync(path.join(kfDir, f), "utf8")) : {});
-const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json"), ...readKf("springs.json") };
+// inward.json: icon vẽ chạm mép khung (rộng đủ 18), chỉ được chuyển động vào trong (nhấn xuống), ghi bởi tay sau motion:clip --fit.
+const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json"), ...readKf("inward.json"), ...readKf("springs.json") };
 for (const n of Object.keys(keyframes)) if (!icons.has(n)) delete keyframes[n];
 // Hệ số thu biên độ để chuyển động không ra khỏi khung (npm run motion:clip -- --fit ghi motion/fit.json), đi kèm dữ liệu dưới khoá "__fit".
 const fits: Record<string, number> = existsSync(path.join(ROOT, "motion/fit.json")) ? JSON.parse(readFileSync(path.join(ROOT, "motion/fit.json"), "utf8")) : {};
