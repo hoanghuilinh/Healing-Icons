@@ -20,7 +20,7 @@ description: Làm hoặc sửa chuyển động (animation) cho icon Healing Ico
    - vẫn kết thúc đúng tư thế nghỉ, cùng lúc hoặc sau bộ phận chính tối đa 100 ms.
    Viết bằng `chase(leader, gain, dur, lag, rest, hz, damp, relative, scale)` trong `gen.py` (mô phỏng vật lý, Linh duyệt 15/12/2026): bộ phận là khối nặng gắn lò xo đuổi theo `gain x (leader - rest)` trễ `lag` ms, tự vượt đà và lắng, rồi đổi thành keyframe tại các điểm đổi chiều. Gợi ý: `hz` 2,4 đến 3,4 cho bộ phận treo (lắc chậm), 4 đến 4,5 cho bộ phận cứng (đầu búa); `damp` 0,25 đến 0,35. `rest=1` khi leader là scale; `scale=1` khi track trả về là scale; `relative=True` khi bộ phận đã mang chuyển động của leader (qua root hoặc cùng track) và chỉ cần phần cộng thêm (cờ, chao đèn, đầu búa). Xoay quanh một điểm khác gốc của mình: `turn_about()` đổi thành dịch `tx`, `ty`. `follow()` (canh tay) vẫn còn cho trường hợp đơn giản.
 4. **Ngắn, một lượt.** 600 đến 1.000 ms, không tự lặp (loop chỉ là lựa chọn của người dùng ở bản xuất). Mỗi lượt dừng đúng tư thế nghỉ: khung cuối phải giống hệt icon tĩnh (không xoay 180° với icon không đối xứng, không để bộ phận lệch).
-5. **Không ra khỏi khung.** viewBox 18 x 18: phần vượt ra bị cắt khi hiển thị. Đo bằng `npm run motion:clip -- <tên>` (phải 0 icon vượt khung); với icon làm tay thì sửa biên độ hoặc gốc xoay trong `gen.py`. Preset và icon tự sinh: `npm run motion:clip -- --fit` tự thu biên độ (`motion/fit.json`, trường `fit` của spec: xoay, dịch nhân fit; scale lệch khỏi 1 nhân fit).
+5. **Không ra khỏi khung.** viewBox 18 x 18: phần vượt ra bị cắt khi hiển thị. Đo bằng `npm run motion:clip -- <tên>` (phải 0 icon vượt khung); với icon làm tay thì sửa biên độ hoặc gốc xoay trong `gen.py`. Preset và icon tự sinh: `npm run motion:clip -- --fit` tự thu biên độ (`motion/fit.json`, trường `fit` của spec: xoay, dịch nhân fit; scale lệch khỏi 1 nhân fit; xoay trọn vòng thì giữ góc, thu nhỏ hình khi đang xoay, vì thu góc sẽ dừng ở tư thế nghiêng).
 6. **Lớp Duo.** Lớp màu phụ (`data-color="color-2"`) đi theo bộ phận nó tô; nếu không gắn bộ phận thì nhãn `tint` chạy theo `spec.tint`, trễ 50 ms.
 7. **Trợ năng.** `prefers-reduced-motion: reduce` luôn đứng yên (đã có sẵn ở runtime, không tắt).
 
@@ -45,6 +45,7 @@ Build gộp: `auto.json` (tự sinh cả khối) < `custom.json` (số đo Iconl
 
 ## 5. Những lỗi đã gặp
 - Gốc xoay sai chiều làm bộ phận văng ra ngoài khung (pendulum 15/12/2026: quả phải cần góc dương để vào trong).
+- Xoay trọn vòng cả icon (spin): góc của hình vuông 16 x 16 ra tới bán kính 11,3, vượt khung 9; đừng thu góc (15/12/2026: 360 x 0,8 = 288°, icon dừng nghiêng).
 - Bộ phận ở mép icon (quả lắc trái) chỉ được lệch khoảng 5°: gain lớn làm văng khỏi khung, xem cột 380 ms trên `motion:sheet`.
 - Bộ phận ở Outline Duo là bản tô của bộ phận chính, không phải `tint` (anchor, umbrella): gán đúng bộ phận để nó động cùng.
 - Fill Duo gộp móc và thanh (clothes-hanger), gộp vòng và thân (anchor): gán một bộ phận cho cả path.
