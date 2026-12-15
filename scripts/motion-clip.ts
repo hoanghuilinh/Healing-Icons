@@ -44,7 +44,8 @@ for (let b = 0; b < items.length; b += BATCH) {
   const cells = part
     .map(({ n, s }, i) => {
       const svg = readFileSync(path.join(DIR, s, `${n}.svg`), "utf8").replace('width="24" height="24"', `width="${18 * U}" height="${18 * U}"`);
-      return `<div style="position:absolute;left:${(i % COLS) * CELL + M * U}px;top:${Math.floor(i / COLS) * CELL + M * U}px;width:${18 * U}px;height:${18 * U}px">${svg}</div>`;
+      // Ô ngoài cắt theo ô (overflow hidden): icon văng xa không lấn sang ô bên cạnh làm đo sai.
+      return `<div style="position:absolute;left:${(i % COLS) * CELL}px;top:${Math.floor(i / COLS) * CELL}px;width:${CELL}px;height:${CELL}px;overflow:hidden"><div style="position:absolute;left:${M * U}px;top:${M * U}px;width:${18 * U}px;height:${18 * U}px">${svg}</div></div>`;
     })
     .join("");
   await page.setContent(`<style>body{margin:0;background:#fff;color:#000;--hi-c2:#000}svg{overflow:visible;display:block}</style>${cells}`);
@@ -100,7 +101,7 @@ return [...worst.values()].sort((a, b) => b.out - a.out);
 }
 
 const FITS = path.join(ROOT, "motion/fit.json");
-const STEPS = [0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.1];
+const STEPS = [0.9, 0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.1];
 let hits: Hit[];
 if (FIT) {
   const fit: Record<string, number> = existsSync(FITS) ? JSON.parse(readFileSync(FITS, "utf8")) : {};
