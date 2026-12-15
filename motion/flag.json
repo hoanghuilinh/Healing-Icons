@@ -1,0 +1,27 @@
+{
+  "icon": "flag",
+  "parts": [
+    "cloth",
+    "pole"
+  ],
+  "partMap": {
+    "outline": [
+      "cloth",
+      "pole"
+    ],
+    "outline-duo": [
+      "cloth",
+      "cloth",
+      "pole"
+    ],
+    "fill": [
+      "cloth",
+      "pole"
+    ],
+    "fill-duo": [
+      "cloth",
+      "pole"
+    ]
+  },
+  "options": []
+}

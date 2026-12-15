@@ -13,7 +13,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ### Animation (Đợt 2)
 - **Trang duyệt duy nhất**: https://claude.ai/artifact/LciZpr1TYCtomwkRHF1QmS (3.503 icon cạnh mẫu Iconly, 3 mức; Linh bấm Ổn / Cần sửa, chọn mẫu, ghi nhận xét; tự lưu, Claude đọc bằng `db_query`, collection `reviews`). Cách dựng lại: `scripts/motion-review/README.md`. Không tạo thêm trang duyệt animation khác; trang cũ đã bỏ.
 - Mức giống Iconly (ghép hình, 10/12/2026): Sát nhất 792, Trung bình 839, Kém 1.872.
-- 50 icon keyframe riêng từng bộ phận, lò xo (`motion/keyframes/springs.json`: 30 làm tay + 20 theo Iconly, nguồn `scripts/motion-springs/gen.py`); 1.488 icon tự sinh cả khối (`auto.json`, `scripts/motion-iconly/auto.py`); còn lại preset theo danh mục (`src/lib/motion-presets.ts`). Độ nảy chung ở `motion/springs.json`.
+- 60 icon keyframe riêng từng bộ phận (thêm 10 icon quy tắc "đi theo" 15/12/2026), lò xo (`motion/keyframes/springs.json`: 30 làm tay + 20 theo Iconly, nguồn `scripts/motion-springs/gen.py`); 1.488 icon tự sinh cả khối (`auto.json`, `scripts/motion-iconly/auto.py`); còn lại preset theo danh mục (`src/lib/motion-presets.ts`). Độ nảy chung ở `motion/springs.json`.
 - Kiểu flip giới hạn bằng `npm run motion:noflip` (`motion/no-flip.json`): còn 270 / 1.488 (18%), không danh mục nào quá 30%.
 - Xuất ra: web (lưới, chi tiết icon, trang chủ "In motion", `/motion/`), Animated SVG `/svg-animated/`, Lottie `/lottie/`.
 - Kiểm tra: `motion:check`, `motion:verify` (CI "Motion verify" trên PR), `motion:sheet` để duyệt bằng mắt.
@@ -32,6 +32,7 @@ Trạng thái hiện tại và việc tiếp theo. Cập nhật cuối mỗi phi
 ## Quyết định đã chốt
 | Ngày | Quyết định | Lý do |
 |---|---|---|
+| 15/12/2026 | Quy tắc "đi theo" (follow-through): bộ phận treo / gắn vào bộ phận chính trễ 40 đến 160 ms, biên độ lớn hơn, nảy nhiều hơn, cùng dừng đúng tư thế nghỉ. Thử 10 icon (umbrella, anchor, door-open, flag, desk-lamp, pendulum, mailbox, tag, clothes-hanger, hammer). Skill làm animation `.claude/skills/icon-motion/SKILL.md`. Jiggicons bản miễn phí cài ở `references/jiggicons/` chỉ để học nguyên tắc, không chép số đo | Linh duyệt đề xuất sau khi xem jiggicons.com (chuyển động theo vật thật, lò xo, bộ phận đi theo) |
 | 11/12/2026 | Gói React 1.0.4: mọi module mở đầu bằng `"use client"` (sinh trong `packages-build.ts`, smoke test kiểm tra) | Import thẳng được trong React Server Component của Next.js; Healing Portfolio đang phải bọc qua một file client |
 | 10/12/2026 | Icon có mẫu Iconly tương tự (mức Sát nhất, Trung bình): làm chuyển động giống nhất có thể, từng bộ phận, đúng nhịp, biên độ, easing của mẫu (thay giới hạn "chỉ học số đo" ngày 08/12). File, đường vẽ Iconly vẫn không đưa vào repo hay gói. Một trang duyệt duy nhất, tự lưu | Linh: Iconly làm rất tốt, Linh đã mua bản quyền; nhiều link duyệt gây rối, dễ sót |
 | 08/12/2026 | Làm lại từ đầu, đè lên repo `Healing-Icons` | Giữ tên repo, project Vercel, địa chỉ web; bản cũ ở nhánh `legacy-final` |

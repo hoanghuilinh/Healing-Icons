@@ -1,0 +1,38 @@
+{
+  "icon": "mailbox",
+  "parts": [
+    "box",
+    "flag"
+  ],
+  "partMap": {
+    "outline": [
+      "box",
+      "box",
+      "box",
+      "box",
+      "box",
+      "flag",
+      "flag"
+    ],
+    "outline-duo": [
+      "box",
+      "box",
+      "box",
+      "box",
+      "box",
+      "box",
+      "flag",
+      "flag"
+    ],
+    "fill": [
+      "box",
+      "flag"
+    ],
+    "fill-duo": [
+      "box",
+      "flag",
+      "box"
+    ]
+  },
+  "options": []
+}

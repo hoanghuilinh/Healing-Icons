@@ -1,0 +1,31 @@
+{
+  "icon": "desk-lamp",
+  "parts": [
+    "arm",
+    "base",
+    "head"
+  ],
+  "partMap": {
+    "outline": [
+      "base",
+      "arm",
+      "head"
+    ],
+    "outline-duo": [
+      "head",
+      "base",
+      "arm",
+      "head"
+    ],
+    "fill": [
+      "head",
+      "arm"
+    ],
+    "fill-duo": [
+      "arm",
+      "base",
+      "head"
+    ]
+  },
+  "options": []
+}

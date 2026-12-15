@@ -131,7 +131,82 @@ icon("rocket", 750, tint="body", root={"o": C, **slide(4, -4)},
      partMap={"outline": ["body", "flame", "body", "body", "body"], "outline-duo": ["tint", "body", "flame", "body", "body", "body"],
               "fill": ["body", "flame"], "fill-duo": ["body", "body", "body", "flame", "body"]})
 
-assert len(ICONS) == 30, len(ICONS)
+# 10 icon thử quy tắc "đi theo" (follow-through, Linh duyệt 15/12/2026): bộ phận chính chuyển động trước, bộ phận
+# treo hoặc gắn vào nó trễ 50 đến 120 ms, biên độ lớn hơn và nảy nhiều hơn (wobbly), rồi cùng dừng đúng tư thế nghỉ.
+def follow(v, lag, peak=170, end=None, sp=WO, dur=900):
+    """Bộ phận đi theo: lệch v sau lag ms, lò xo nảy nhiều về 0."""
+    return kick(v, t0=lag, peak=peak, end=(end or dur) - lag, sp=sp)
+
+def about(theta, p1, p2):
+    """Xoay theta độ quanh p2 viết thành xoay quanh p1 cộng dịch (góc nhỏ): trả về (dx, dy) ứng với theta."""
+    import math
+    t = math.radians(theta)
+    vx, vy = p2[0] - p1[0], p2[1] - p1[1]
+    return round(vx - (vx * math.cos(t) - vy * math.sin(t)), 3), round(vy - (vx * math.sin(t) + vy * math.cos(t)), 3)
+
+S4 = ("outline", "outline-duo", "fill", "fill-duo")
+
+# Ô: tán bung ra (co ngang rồi nảy về), cán đung đưa theo sau.
+icon("umbrella", 850,
+     parts={"canopy": {"o": "vb 9 9", "sx": [[0, 1, EO], [120, 0.72, BO], [850, 1, None]], "sy": squash(1.1, peak=120, end=850, sp=BO)},
+            "handle": {"o": "vb 9 9", "r": follow(14, 90, dur=850)}},
+     partMap={"outline": ["canopy", "handle", "canopy", "canopy"], "outline-duo": ["canopy", "canopy", "canopy", "canopy", "handle"],
+              "fill": ["canopy", "handle"], "fill-duo": ["handle", "canopy"]})
+# Mỏ neo: cả khối thả xuống, thân neo lắc quanh vòng treo khi chạm đáy.
+icon("anchor", 900, root={"o": C, "ty": [[0, 0, EI], [160, 1.6, BO], [900, 0, None]]},
+     parts={"ring": {"o": C}, "body": {"o": "vb 9 3.5", "r": follow(9, 140, dur=900)}},
+     partMap={"outline": ["body", "body", "ring", "body"], "outline-duo": ["ring", "body", "body", "ring", "body"],
+              "fill": ["body", "ring", "body"], "fill-duo": ["body", "body", "body"]})
+# Cửa: cánh xoay quanh bản lề (co ngang về phía bản lề), tay nắm trễ một nhịp, nảy nhiều hơn.
+icon("door-open", 850,
+     parts={"door": {"o": "vb 9.25 9", "sx": [[0, 1, EO], [160, 0.5, BO], [850, 1, None]]},
+            "knob": {"o": "vb 9.25 9", "sx": [[60, 1, EO], [220, 0.42, WO], [850, 1, None]]}, "frame": {"o": C}},
+     partMap={"outline": ["door", "frame", "knob"], "outline-duo": ["door", "door", "frame", "knob"],
+              "fill": ["door", "frame"], "fill-duo": ["door", "frame", "knob"]})
+# Cờ: cán nghiêng nhẹ, lá cờ phất theo sau.
+icon("flag", 900, root={"o": "vb 3.75 16", "r": kick(-5, peak=140, end=800, sp=BO)},
+     parts={"pole": {"o": C}, "cloth": {"o": "vb 3.75 3", "r": follow(10, 70, peak=180, dur=900), "sy": squash(0.9, t0=70, peak=180, end=900)}},
+     partMap={"outline": ["cloth", "pole"], "outline-duo": ["cloth", "cloth", "pole"], "fill": ["cloth", "pole"], "fill-duo": ["cloth", "pole"]})
+# Đèn bàn: cần đèn gật quanh đế, chao đèn gật thêm quanh khớp (trễ, nảy nhiều).
+_base, _joint = (8, 15.25), (6, 6.5)
+_dx, _dy = about(-14, _base, _joint)
+icon("desk-lamp", 900,
+     parts={"arm": {"o": f"vb {_base[0]} {_base[1]}", "r": kick(-6, peak=150, end=800, sp=BO)},
+            "head": {"o": f"vb {_base[0]} {_base[1]}", "r": kick(-6, peak=150, end=800, sp=BO), "r2": follow(-14, 70, dur=900),
+                     "tx": follow(_dx, 70, dur=900), "ty": follow(_dy, 70, dur=900)},
+            "base": {"o": C}},
+     partMap={"outline": ["base", "arm", "head"], "outline-duo": ["head", "base", "arm", "head"],
+              "fill": ["head", "arm"], "fill-duo": ["arm", "base", "head"]})
+# Con lắc: quả phải đập vào, quả trái văng ra theo sau, quả giữa rung nhẹ.
+icon("pendulum", 1000,
+     parts={"bar": {"o": C}, "p3": {"o": "vb 13.77 2.75", "r": kick(10, peak=150, end=650, sp=BO)},
+            "p2": {"o": "vb 9 2.75", "r": follow(2, 140, peak=100, dur=800, sp=SH)},
+            "p1": {"o": "vb 3.75 2.75", "r": follow(12, 160, peak=180, dur=1000)}},
+     partMap={"outline": ["p1", "bar", "p2", "p2", "p1", "p3", "p3"],
+              "outline-duo": ["p2", "p1", "p3", "p1", "bar", "p2", "p2", "p1", "p3", "p3"],
+              "fill": ["bar", "p2", "p1", "p3"], "fill-duo": ["bar", "p2"]})
+# Hộp thư: cờ bật lên rồi rung, thân hộp nhún theo.
+icon("mailbox", 900,
+     parts={"flag": {"o": "vb 11.25 6.25", "r": [[0, 0, EO], [140, -28, WO], [900, 0, None]]},
+            "box": {"o": "vb 9 16.25", "s": squash(0.94, t0=90, peak=120, end=800, sp=BO)}},
+     partMap={"outline": ["box", "box", "box", "box", "box", "flag", "flag"],
+              "outline-duo": ["box", "box", "box", "box", "box", "box", "flag", "flag"],
+              "fill": ["box", "flag"], "fill-duo": ["box", "flag", "box"]})
+# Nhãn giá: treo ở lỗ, thân nhãn đung đưa quanh lỗ.
+icon("tag", 800,
+     parts={"hole": {"o": "fb 50 50", "s": squash(0.7, peak=100, end=600, sp=BO)}, "body": {"o": "vb 6.25 6.25", "r": follow(-18, 40, dur=800)}},
+     partMap={"outline": ["body", "hole"], "outline-duo": ["body", "body", "hole"], "fill": ["body"], "fill-duo": ["body", "hole"]})
+# Móc áo: móc lắc trước, thanh ngang đung đưa theo sau.
+icon("clothes-hanger", 850,
+     parts={"hook": {"o": "vb 9 2.8", "r": kick(-6, peak=120, end=700, sp=BO)}, "bar": {"o": "vb 9 9", "r": follow(9, 80, peak=180, dur=850)}},
+     partMap={"outline": ["hook", "bar"], "outline-duo": ["bar", "bar"], "fill": ["bar"], "fill-duo": ["hook", "bar"]})
+# Búa: lấy đà, gõ xuống (quanh tay cầm), đầu búa nảy thêm sau cú gõ.
+icon("hammer", 850, root={"o": "vb 9 16.25", "r": [[0, 0, EO], [200, -8, EI], [320, 4, BO], [850, 0, None]]},
+     parts={"handle": {"o": C}, "head": {"o": "vb 9 8", "r": follow(5, 320, peak=80, dur=850, sp=SH)}},
+     partMap={"outline": ["handle", "handle", "head"], "outline-duo": ["head", "handle", "handle", "head"],
+              "fill": ["handle", "head"], "fill-duo": ["handle", "head"]})
+
+assert len(ICONS) == 40, len(ICONS)
 
 # 20 icon làm theo số đo Iconly (motion/keyframes/custom.json, scripts/motion-iconly/gen.py) đổi sang lò xo (Linh duyệt
 # 09/12/2026): giữ đoạn đầu tới đỉnh đầu tiên, phần dao động tính tay phía sau thay bằng một đoạn lò xo về đích.
@@ -185,4 +260,4 @@ for name, (spec, pm) in ICONS.items():
             f.write("\n")
 with open(os.path.join(ROOT, "motion/keyframes/springs.json"), "w") as f:
     json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-print("ghi", len(out), "icon (30 làm tay, 20 đổi từ custom.json)")
+print("ghi", len(out), "icon (40 làm tay, 20 đổi từ custom.json)")
