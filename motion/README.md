@@ -16,8 +16,8 @@ Quy tắc layer, preset, easing, thời lượng: xem `.claude/skills/icon-motio
 plus, xmark, check, copy, pen, filter, link, sliders, menu, volume, microphone, camera, image, message, wifi, globe,
 credit-card, bookmark, folder, gift, key, cloud, bolt, moon, battery, clock, circle-info, triangle-warning, lightbulb, rocket.
 Sửa ở `scripts/motion-springs/gen.py` rồi chạy `python3 scripts/motion-springs/gen.py`: ghi `motion/<tên>.json` (partMap) và
-`motion/keyframes/springs.json`. Không sửa tay hai file đó. Build gộp `auto.json` < `custom.json` < `springs.json`
-(`custom.json` do `scripts/motion-iconly/gen.py` ghi đè nên để riêng). Sau khi sửa: `npm run icons`, `npm run motion:check`,
+`motion/keyframes/springs.json`. Không sửa tay hai file đó. Build gộp `auto.json` < `custom.json` < `inward.json` < `springs.json`
+(`custom.json` do `scripts/motion-iconly/gen.py` ghi đè nên để riêng; `inward.json` ghi tay: icon vẽ chạm mép khung, chỉ được nhấn vào trong). Sau khi sửa: `npm run icons`, `npm run motion:check`,
 `npm run build`, `npm run motion:verify`.
 
 20 icon theo Iconly (`custom.json`) cũng được `gen.py` đổi sang lò xo và ghi vào `springs.json` (09/12/2026): sửa số đo gốc
