@@ -59,7 +59,7 @@ Chi tiết, lý do và lịch sử từng việc ở `docs/history.md` (mục "1
 - Bật Web Analytics: https://vercel.com/hoanghuilinhs-projects/healing-icons/analytics (Hobby chỉ có lượt xem trang).
 
 ### Khi có thời gian
-- Figma, tách path ở style Fill để chuyển động từng phần (giữ nguyên hình): `paper-plane`, `calendar` Fill Duo, `sliders`, `battery`, `lightbulb`. Các icon có phần là lỗ khoét (`gear`, `circle-check`, `lock`, `eye`, `map-pin`, `clock`, `circle-info`, `triangle-warning`, `camera`) giữ nguyên. Xong thì gửi zip như mọi lần.
+- Figma, tách path ở style Fill để chuyển động từng phần (giữ nguyên hình): `paper-plane`, `calendar` Fill Duo, `sliders`, `battery`, `lightbulb`. Thêm (15/12/2026, quy tắc đi theo): `clothes-hanger` Outline Duo và Fill (tách móc khỏi thanh ngang), `anchor` Fill Duo (tách vòng treo khỏi thân), `pendulum` Fill Duo (tách 3 con lắc), `umbrella` Fill (tách cán khỏi tán nếu đang gộp). Các icon có phần là lỗ khoét (`gear`, `circle-check`, `lock`, `eye`, `map-pin`, `clock`, `circle-info`, `triangle-warning`, `camera`) giữ nguyên. Xong thì gửi zip như mọi lần.
 - Dọn tài khoản cũ: biến môi trường Vercel `ADMIN_PASSWORD`, `GITHUB_TOKEN`, `GITHUB_REPO`, biến OAuth; GitHub OAuth App "Healing Icons Admin", token fine-grained cũ, fork `hoanghuilinh/raycast-extensions`; VS Code Marketplace (Remove extension), rút plugin Figma khỏi duyệt.
 - Ra mắt: chữ và ảnh ở `docs/launch/` (Product Hunt, awesome list). Gửi awesome list cần chuyển repo Public: https://github.com/hoanghuilinh/Healing-Icons/settings
 

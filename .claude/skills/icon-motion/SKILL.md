@@ -18,7 +18,7 @@ description: Làm hoặc sửa chuyển động (animation) cho icon Healing Ico
    - bắt đầu trễ 40 đến 160 ms so với bộ phận chính (thường 60 đến 90 ms);
    - biên độ lớn hơn bộ phận chính và nảy nhiều hơn (`wobbly` hoặc `shake`);
    - vẫn kết thúc đúng tư thế nghỉ, cùng lúc hoặc sau bộ phận chính tối đa 100 ms.
-   Viết bằng `follow(v, lag, peak, dur, sp)` trong `gen.py`. Bộ phận đi theo phải cộng cả chuyển động của bộ phận chính (vd `head` của `desk-lamp` có cả `r` của cần đèn và `r2` riêng); xoay quanh một điểm khác gốc của mình thì đổi thành xoay + dịch bằng `about()`.
+   Viết bằng `chase(leader, gain, dur, lag, rest, hz, damp, relative, scale)` trong `gen.py` (mô phỏng vật lý, Linh duyệt 15/12/2026): bộ phận là khối nặng gắn lò xo đuổi theo `gain x (leader - rest)` trễ `lag` ms, tự vượt đà và lắng, rồi đổi thành keyframe tại các điểm đổi chiều. Gợi ý: `hz` 2,4 đến 3,4 cho bộ phận treo (lắc chậm), 4 đến 4,5 cho bộ phận cứng (đầu búa); `damp` 0,25 đến 0,35. `rest=1` khi leader là scale; `scale=1` khi track trả về là scale; `relative=True` khi bộ phận đã mang chuyển động của leader (qua root hoặc cùng track) và chỉ cần phần cộng thêm (cờ, chao đèn, đầu búa). Xoay quanh một điểm khác gốc của mình: `turn_about()` đổi thành dịch `tx`, `ty`. `follow()` (canh tay) vẫn còn cho trường hợp đơn giản.
 4. **Ngắn, một lượt.** 600 đến 1.000 ms, không tự lặp (loop chỉ là lựa chọn của người dùng ở bản xuất). Mỗi lượt dừng đúng tư thế nghỉ: khung cuối phải giống hệt icon tĩnh (không xoay 180° với icon không đối xứng, không để bộ phận lệch).
 5. **Không ra khỏi khung.** viewBox 18 x 18: kiểm tra khung hình cực đại trên `motion:sheet`, bộ phận không bị cắt mép (búa, con lắc dễ bị).
 6. **Lớp Duo.** Lớp màu phụ (`data-color="color-2"`) đi theo bộ phận nó tô; nếu không gắn bộ phận thì nhãn `tint` chạy theo `spec.tint`, trễ 50 ms.
@@ -44,5 +44,6 @@ Build gộp: `auto.json` (tự sinh cả khối) < `custom.json` (số đo Iconl
 
 ## 5. Những lỗi đã gặp
 - Gốc xoay sai chiều làm bộ phận văng ra ngoài khung (pendulum 15/12/2026: quả phải cần góc dương để vào trong).
+- Bộ phận ở mép icon (quả lắc trái) chỉ được lệch khoảng 5°: gain lớn làm văng khỏi khung, xem cột 380 ms trên `motion:sheet`.
 - Bộ phận ở Outline Duo là bản tô của bộ phận chính, không phải `tint` (anchor, umbrella): gán đúng bộ phận để nó động cùng.
 - Fill Duo gộp móc và thanh (clothes-hanger), gộp vòng và thân (anchor): gán một bộ phận cho cả path.
