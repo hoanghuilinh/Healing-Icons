@@ -105,7 +105,10 @@ if (FIT) {
   const fit: Record<string, number> = existsSync(FITS) ? JSON.parse(readFileSync(FITS, "utf8")) : {};
   // Lần đo đầy đủ trước (reports/motion-clip.json) đã có thì bắt đầu từ đó, khỏi đo lại 3.503 icon.
   const REPORT = path.join(ROOT, "reports/motion-clip.json");
-  const start = only.length || !existsSync(REPORT) ? await measure(only.length ? only : all) : (JSON.parse(readFileSync(REPORT, "utf8")) as Hit[]);
+  const fresh = only.length || !existsSync(REPORT);
+  // Đo lại thì build trước, để bản đo khớp motion/fit.json hiện tại.
+  if (fresh) execSync("npm run icons", { cwd: ROOT, stdio: "ignore" });
+  const start = fresh ? await measure(only.length ? only : all) : (JSON.parse(readFileSync(REPORT, "utf8")) as Hit[]);
   let pending = [...new Set(start.map((h) => h.n))];
   console.log(`\nmotion:clip --fit: ${pending.length} icon bị cắt`);
   const stuck = new Set<string>();

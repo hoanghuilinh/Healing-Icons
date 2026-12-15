@@ -211,9 +211,28 @@ export type Sample = {
   d: number | null;
   op: number | null;
 };
+/** Bộ phận xoay trọn vòng (track r kết thúc ở bội số khác 0 của 360). */
+const turns = new WeakMap<PartSpec, boolean>();
+const fullTurn = (sp: PartSpec) => {
+  let v = turns.get(sp);
+  if (v === undefined) {
+    const end = Object.entries(sp)
+      .filter(([k]) => k.startsWith("r"))
+      .reduce((a, [, tr]) => a + ((tr as Track).at(-1)?.[1] ?? 0), 0);
+    turns.set(sp, (v = Math.abs(end) >= 359 && Math.abs(((end % 360) + 360) % 360 - 180) > 179));
+  }
+  return v;
+};
 const vec = (sp: PartSpec | undefined, t: number, k = 1, fit = 1) => {
   if (!sp) return [];
   const s = stateAt(sp, t);
+  if (fit < 1 && fullTurn(sp)) {
+    // Xoay trọn vòng: thu góc sẽ dừng ở tư thế nghiêng, nên giữ góc và thu nhỏ hình khi đang lệch khỏi tư thế nghỉ
+    // (góc của hình vuông ra ngoài vòng tròn khung). Nhỏ nhất 0,5 + 0,5 x fit, ở 45° trở lên.
+    const d = Math.abs((((s.r % 360) + 540) % 360) - 180);
+    const shrink = 1 - 0.5 * (1 - fit) * Math.sin((Math.min(d, 45) * Math.PI) / 90);
+    return [s.r, s.tx * fit, s.ty * fit, (1 + (s.sx - 1) * fit) * k * shrink, (1 + (s.sy - 1) * fit) * k * shrink];
+  }
   return [s.r * fit, s.tx * fit, s.ty * fit, (1 + (s.sx - 1) * fit) * k, (1 + (s.sy - 1) * fit) * k];
 };
 /** Phần còn hiện của nét theo d (d > 0 ẩn từ cuối, d < 0 ẩn từ đầu). */
