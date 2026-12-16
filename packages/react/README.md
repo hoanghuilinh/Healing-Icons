@@ -59,6 +59,10 @@ icons.
 
 ## Changelog
 
+### 1.0.5
+
+- Redrawn or new motion: `AbstractDotsIcon`, `AccessibilityIcon`, `AddItemIcon`, `AddMagicIcon`, `AddSectionIcon`, `AiAgentsIcon`, `AiDeveloperIcon`, `AiLoadingIcon`, `AirBaloonIcon`, `AirbagIcon`, `Album2Icon`, `Album3Icon` and 1578 more.
+
 ### 1.0.4
 
 - Every module now starts with `"use client"`, so icons can be imported straight into React Server Components (Next.js App Router) without a wrapper file. Other setups ignore the directive.
