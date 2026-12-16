@@ -1,6 +1,7 @@
 # Kiểm tra chuyển động (npm run motion:verify) cho mọi PR có sửa phần chuyển động hoặc icon:
 # web so với Animated SVG và Lottie so với Animated SVG trên bản build; rồi build 3 gói npm và cài thử (packages:smoke).
-# Lỗi thì PR có dấu đỏ.
+# Lỗi thì PR có dấu đỏ. Đo vượt khung 18 x 18 (motion:clip) trên icon PR đổi hình hoặc chuyển động.
+# Tiết kiệm phút Actions: smoke chỉ chạy khi PR đổi phần gói npm; đẩy commit mới thì huỷ lượt cũ.
 name: Motion verify
 
 on:
@@ -14,6 +15,8 @@ on:
       - "icons/**"
       - "scripts/icons-build.ts"
       - "scripts/motion-verify.ts"
+      - "scripts/motion-clip.ts"
+      - "scripts/motion-changed.cjs"
       - "scripts/packages-build.ts"
       - "scripts/packages-smoke.ts"
       - "packages/*/src/**"
@@ -30,12 +33,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: motion-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # HEAD^1 là main để so file đổi
+      - id: changes
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "pkg=true" >> "$GITHUB_OUTPUT"; echo "clip=*" >> "$GITHUB_OUTPUT"; exit 0; fi
+          FILES=$(git diff --name-only HEAD^1 HEAD)
+          if echo "$FILES" | grep -qE '^(packages/|scripts/packages-|skill/|src/components/DocsArticle.tsx|src/lib/svg-tools.ts|src/lib/icon-component.ts|data/renamed.json|\.github/workflows/motion-verify.yml)'; then echo "pkg=true" >> "$GITHUB_OUTPUT"; else echo "pkg=false" >> "$GITHUB_OUTPUT"; fi
+          echo "clip=$(node scripts/motion-changed.cjs HEAD^1)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -45,5 +60,13 @@ jobs:
       - run: npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
       - run: npm run build
       - run: NODE_PATH=$(npm root -g) npm run motion:verify
-      - run: npm run packages:build
-      - run: NODE_PATH=$(npm root -g) npm run packages:smoke
+      # Linh không cho chuyển động vượt khung dù một chút (15/12/2026). "*" (đổi preset, độ nảy): đo cả bộ, khoảng 16 phút.
+      - if: steps.changes.outputs.clip != ''
+        env:
+          CLIP: ${{ steps.changes.outputs.clip }}
+        run: |
+          if [ "$CLIP" = "*" ]; then NODE_PATH=$(npm root -g) npm run motion:clip; else NODE_PATH=$(npm root -g) npm run motion:clip -- "$CLIP"; fi
+      - if: steps.changes.outputs.pkg == 'true'
+        run: npm run packages:build
+      - if: steps.changes.outputs.pkg == 'true'
+        run: NODE_PATH=$(npm root -g) npm run packages:smoke
