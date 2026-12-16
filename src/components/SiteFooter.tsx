@@ -26,7 +26,7 @@ export function SiteFooter() {
         <div className="space-y-3">
           <div className="flex items-center gap-2 font-semibold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="" width={20} height={20} className="size-5" />
+            <img src="/logo.svg" alt="" width={20} height={20} className="size-5" />
             Healing Icons
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">
