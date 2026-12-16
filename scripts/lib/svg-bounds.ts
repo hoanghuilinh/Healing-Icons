@@ -47,11 +47,11 @@ export async function measureBounds(items: { key: string; body: string }[]): Pro
     res.forEach((r, j) => r && out.set(batch[j].key, r));
   }
   // Khung bao cộng nửa nét ở cả hai chiều nên phóng đại ở nét chéo / cung: icon nghi lố khung thì vẽ ra
-  // điểm ảnh (10 px mỗi đơn vị) và lấy khoảng cách mực xa nhất ngoài khung làm số đo thật.
+  // điểm ảnh (40 px mỗi đơn vị, trừ 1 px viền khử răng cưa: nét chạm đúng mép như hand-check không bị tính là lố) và lấy khoảng cách mực xa nhất ngoài khung làm số đo thật.
   const suspects = items.filter((x) => out.has(x.key) && overflow(out.get(x.key)!) > 0.05);
   for (const x of suspects) {
     const far: number = await page.evaluate(async (body: string) => {
-      const P = 10, M = 4, W = (18 + 2 * M) * P;
+      const P = 40, M = 4, W = (18 + 2 * M) * P;
       const src = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-M} ${-M} ${18 + 2 * M} ${18 + 2 * M}" width="${W}" height="${W}" style="color:#000">${body}</svg>`;
       const img = new Image();
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
@@ -66,7 +66,7 @@ export async function measureBounds(items: { key: string; body: string }[]): Pro
         for (let x = 0; x < W; x++) {
           if (d[(y * W + x) * 4 + 3] < 128) continue;
           const u = Math.max(M * P - x, x + 1 - (M + 18) * P, M * P - y, y + 1 - (M + 18) * P);
-          if (u > 0) far = Math.max(far, u / P);
+          if (u > 1) far = Math.max(far, (u - 1) / P);
         }
       return far;
     }, x.body);
