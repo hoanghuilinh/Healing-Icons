@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports */
 // Làm lại chuyển động tham khảo (số đo từng khung, chỉ để ở references/, không commit) thành keyframe lò xo của Healing:
 // giữ nhịp chính (điểm đổi hướng, cú nhảy), bỏ chi tiết từng khung, làm tròn số, đoạn về nghỉ dùng lò xo motion/springs.json.
 // Kết quả motion/keyframes/remade.json là dữ liệu của Healing; số đo gốc không vào repo hay gói (Linh duyệt 16/12/2026).
