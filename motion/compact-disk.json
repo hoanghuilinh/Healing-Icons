@@ -1,0 +1,27 @@
+{
+  "icon": "compact-disk",
+  "parts": [
+    "l0",
+    "l1"
+  ],
+  "partMap": {
+    "outline": [
+      "l0",
+      "l1"
+    ],
+    "outline-duo": [
+      "l0",
+      "l0",
+      "l1"
+    ],
+    "fill": [
+      "l0"
+    ],
+    "fill-duo": [
+      "l0",
+      "l1"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}

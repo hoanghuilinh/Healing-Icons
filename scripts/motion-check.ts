@@ -16,6 +16,8 @@ const KNOWN: Record<string, string> = {
   "download/fill/arrow": "Fill chỉ còn thân mũi tên phía trên, đầu mũi tên khoét vào khay",
   "envelope/fill/flap": "Fill tách phong bì thành nắp trên và thân dưới",
   "envelope/fill/body": "Fill tách phong bì thành nắp trên và thân dưới",
+  "aperture/fill-duo/l0s0": "Fill Duo vẽ 3 lá chắn lớn thay cho vòng ngoài và 6 lá (chép Iconly, 10/12/2026)",
+  "aperture/fill-duo/l0s5": "Fill Duo vẽ 3 lá chắn lớn thay cho vòng ngoài và 6 lá (chép Iconly, 10/12/2026)",
 };
 
 async function centroid(svg: string, part: string): Promise<[number, number] | null> {

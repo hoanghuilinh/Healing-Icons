@@ -1,0 +1,31 @@
+{
+  "icon": "eraser",
+  "parts": [
+    "l5",
+    "l9"
+  ],
+  "partMap": {
+    "outline": [
+      "l5",
+      "l9",
+      "l9"
+    ],
+    "outline-duo": [
+      "l9",
+      "l5",
+      "l9",
+      "l9"
+    ],
+    "fill": [
+      "l5",
+      "l9"
+    ],
+    "fill-duo": [
+      "l5",
+      "l9",
+      "l9"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}

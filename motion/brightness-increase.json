@@ -1,0 +1,63 @@
+{
+  "icon": "brightness-increase",
+  "parts": [
+    "l0s0",
+    "l0s1",
+    "l0s2",
+    "l0s3",
+    "l0s4",
+    "l0s5",
+    "l0s6",
+    "l0s7",
+    "l1"
+  ],
+  "partMap": {
+    "outline": [
+      "l0s1",
+      "l0s5",
+      "l0s3",
+      "l0s7",
+      "l0s0",
+      "l0s4",
+      "l0s2",
+      "l0s6",
+      "l1"
+    ],
+    "outline-duo": [
+      "l1",
+      "l0s1",
+      "l0s5",
+      "l0s3",
+      "l0s7",
+      "l0s0",
+      "l0s4",
+      "l0s2",
+      "l0s6",
+      "l1"
+    ],
+    "fill": [
+      "l0s1",
+      "l0s5",
+      "l0s3",
+      "l0s7",
+      "l0s0",
+      "l0s4",
+      "l0s2",
+      "l0s6",
+      "l1"
+    ],
+    "fill-duo": [
+      "l0s1",
+      "l0s5",
+      "l0s3",
+      "l0s7",
+      "l0s0",
+      "l0s4",
+      "l0s2",
+      "l0s6",
+      "l1"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}
