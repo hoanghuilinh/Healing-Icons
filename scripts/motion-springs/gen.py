@@ -301,7 +301,7 @@ icon("hammer", 850, root={"o": "vb 9 16.25", "r": _swing},
 
 assert len(ICONS) == 40, len(ICONS)
 
-# 20 icon làm theo số đo Iconly (motion/keyframes/custom.json, scripts/motion-iconly/gen.py) đổi sang lò xo (Linh duyệt
+# 20 icon làm theo số đo Iconly (motion/keyframes/custom.json, scripts/motion-ref-v1/gen.py) đổi sang lò xo (Linh duyệt
 # 09/12/2026): giữ đoạn đầu tới đỉnh đầu tiên, phần dao động tính tay phía sau thay bằng một đoạn lò xo về đích.
 # Độ nảy theo số lần đổi chiều sau đỉnh: 0 hoặc 1 bouncy, 2 wobbly, từ 3 shake; cú lật (scale qua số âm) snappy. Độ mờ (op) và nét (d) giữ nguyên.
 def springify(tr):

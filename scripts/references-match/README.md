@@ -6,7 +6,7 @@ Chạy trong thư mục làm việc `WORK` (mặc định `/tmp/hl-match`), cầ
 
 ```bash
 export WORK=/tmp/hl-match && mkdir -p $WORK/healing
-node scripts/references-match/render-iconly.cjs                    # khung đầu và cuối mỗi animation, PNG 96px
+node scripts/references-match/render-ref.cjs                    # khung đầu và cuối mỗi animation, PNG 96px
 node scripts/references-match/render-healing.mjs $WORK/healing     # icon Healing Outline / Fill, PNG 96px
 cd $WORK
 python3 -I ~/healing-icons/scripts/references-match/feat.py iconly iconly F_iconly

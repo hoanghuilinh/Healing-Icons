@@ -4,7 +4,7 @@
 Chỉ đọc file tham khảo và in ra số liệu tổng hợp (markdown): biên độ, nhịp, easing, theo kiểu
 chuyển động và theo danh mục. Không chép keyframe hay đường vẽ nào của Iconly.
 
-  python3 -I scripts/references-motion-stats.py > /tmp/motion-iconly.md
+  python3 -I scripts/references-motion-stats.py > /tmp/motion-reference.md
 """
 import collections, json, math, os, statistics, sys
 

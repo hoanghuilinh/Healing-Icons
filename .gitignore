@@ -56,10 +56,11 @@ next-env.d.ts
 /public/lottie/
 /public/icons.json
 /public/skill/
-/scripts/motion-iconly/motion20.css
-/scripts/motion-iconly/meta20.json
-/scripts/motion-iconly/index.html
+/scripts/motion-ref-v1/motion20.css
+/scripts/motion-ref-v1/meta20.json
+/scripts/motion-ref-v1/index.html
 /packages/*/dist/
 /packages/*/.build/
 /reports/*.png
 /reports/motion-clip.json
+__pycache__/

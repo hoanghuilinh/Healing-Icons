@@ -1,6 +1,6 @@
 # Quy tắc chuyển động (bản nháp, chờ Linh duyệt)
 
-> 08/12/2026: Linh chốt bám sát Iconly. Số đo chi tiết và token mới ở `docs/motion-iconly.md`; phần "Đề xuất cho Healing" dưới đây sẽ được viết lại theo đó khi làm 19 icon thử nghiệm.
+> 08/12/2026: Linh chốt bám sát Iconly. Số đo chi tiết và token mới ở `docs/motion-reference.md`; phần "Đề xuất cho Healing" dưới đây sẽ được viết lại theo đó khi làm 19 icon thử nghiệm.
 
 Linh duyệt 08/12/2026 hai hướng: bản đầu làm bằng CSS/SVG (không Lottie) và Healing có bộ quy tắc chuyển động riêng, không giống Iconly. Con số cụ thể dưới đây là đề xuất, chốt sau khi Linh trả lời 4 câu hỏi ở `docs/HANDOFF.md` và chọn mẫu ở trang tham khảo.
 
@@ -10,7 +10,7 @@ Linh duyệt 08/12/2026 hai hướng: bản đầu làm bằng CSS/SVG (không L
 - Easing gần như toàn bộ là ease-in-out mặc định của After Effects (bezier 0.33, 0, 0.67, 1 và 0.17, 0, 0.83, 1).
 - Style: Light (nét) 3.169, Two-Tone 710.
 - Two-Tone (710): lớp phụ là layer opacity 40%. 535 file có lớp phụ chuyển động, 26 đứng yên, 149 không tách lớp phụ. Lớp phụ chủ yếu phóng to / thu nhỏ, xoay, dịch chuyển, hiện dần; ít biến hình hơn lớp chính. Thời điểm: 50% chạy cùng lúc lớp chính, 33% trễ hơn (trung vị 50 ms), 16% sớm hơn. Thời lượng phần chuyển động thực: lớp phụ 600 ms, lớp chính 650 ms (trong khung 1,5 giây).
-- File gốc: `references/iconly-animations/` (không commit), tải lại bằng `python3 scripts/references-iconly.py animations`. Trang xem mẫu (riêng tư): https://claude.ai/artifact/C56C6LQXNHhmtKz98TxXsS
+- File gốc: `references/iconly-animations/` (không commit), tải lại bằng `python3 scripts/references-index.py animations`. Trang xem mẫu (riêng tư): https://claude.ai/artifact/C56C6LQXNHhmtKz98TxXsS
 
 ## Đề xuất cho Healing
 | Thông số | Đề xuất | Lý do |
@@ -40,7 +40,7 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 - `prefers-reduced-motion: reduce`: luôn đứng yên, không phụ thuộc công tắc.
 - Build tự gắn `data-part` theo `partMap` (`tagParts` ở `scripts/icons-build.ts`) cho 20 icon thử nghiệm. Sau khi sửa `motion/`: `npm run motion:check` (bộ phận phải nằm cùng chỗ ở mọi style).
 - Keyframe riêng (09/12/2026), thứ tự ưu tiên: `motion/keyframes/custom.json` (20 icon làm tay, từng bộ phận) > `auto.json` (1.488 icon mức Sát nhất và Trung bình, cả khối) > preset. Build gộp thành `/data/motion.<hash>.json` (khoảng 62 KB gzip), chỉ tải khi bật Animation; chạy bằng Web Animations API (`src/lib/motion-keyframes.ts`), mỗi phần tử con một animation đã gộp gốc + bộ phận, lấy mẫu 60 khung/giây.
-- Nguồn keyframe: `scripts/motion-iconly/` (`gen.py` spec 20 icon; `auto.py` nhận dạng kiểu chuyển động của mẫu Iconly khớp nhất: lật, xoay, nghiêng, lắc, nhảy, nhún, phồng, rồi dựng lại bằng đường cong của Healing). Không chép keyframe gốc.
+- Nguồn keyframe: `scripts/motion-ref-v1/` (`gen.py` spec 20 icon; `auto.py` nhận dạng kiểu chuyển động của mẫu Iconly khớp nhất: lật, xoay, nghiêng, lắc, nhảy, nhún, phồng, rồi dựng lại bằng đường cong của Healing). Không chép keyframe gốc.
 - Trang `/motion/`: 12 icon có keyframe riêng, chạy một lượt khi mở và khi đổi style.
 - Chi tiết icon (hộp thoại và trang `/icons/<tên>`, 09/12/2026): icon lớn chạy một lượt khi mở và khi đổi style, chạy lại khi rê chuột hoặc bấm nút Play (`playIcon` ở `src/lib/motion-play.ts`), không phụ thuộc công tắc Animation của lưới.
 - Animated SVG (tab Animated, 09/12/2026): `animatedSvg` ở `src/lib/motion-export.ts` xuất SVG có `<style>` với CSS `@keyframes` nhúng bên trong, không cần JavaScript, chạy được trong `<img>`, nền CSS và HTML. Ba kiểu: Loop (lặp, nghỉ 1,2 giây), Once (một lượt khi tải), Hover (chỉ khi SVG nhúng trực tiếp). Dùng cùng dữ liệu với web: keyframe riêng, hoặc preset đổi sang track (`presetSpec`). Mỗi phần tử con lấy mẫu 60 khung/giây cộng đúng các mốc keyframe, rồi bỏ khung nằm trên đường thẳng (sai số dưới 0,01 đơn vị, 0,3 độ). Kiểm tra 13 icon x 4 style so với bản chạy trên web: lệch tối đa 0,16 đơn vị viewBox (0,2px ở cỡ 24); file 1,5 đến 17 KB. Tôn trọng `prefers-reduced-motion`.
@@ -59,7 +59,7 @@ Mọi animation dùng chung 4 token, đổi một chỗ là cả bộ đổi nh�
 - Website, bản xuất Animated SVG và trang chỉnh dùng chung lõi `motion-core.ts` (lấy mẫu, rút gọn khung), nên chạy giống nhau (lệch tối đa 0,02 đơn vị viewBox khi kiểm tra 13 icon x 4 style).
 
 ## Preset dùng chung (Linh duyệt 08/12/2026)
-Bản 2 (09/12/2026) theo số đo Iconly (`docs/motion-iconly.md`): easy ease `cubic-bezier(0.33, 0, 0.67, 1)`; bounce bật từ 60% lên 114% rồi nhún tắt dần; pulse phồng 117% rồi dao động tắt dần; wiggle lắc tắt dần 16 độ, 2 nhịp; rotate một vòng dài hơn 1,35 lần; slide 3,4 đơn vị. Dao động tính theo A(1-t)sin(kπt), kết thúc đứng yên hẳn.
+Bản 2 (09/12/2026) theo số đo Iconly (`docs/motion-reference.md`): easy ease `cubic-bezier(0.33, 0, 0.67, 1)`; bounce bật từ 60% lên 114% rồi nhún tắt dần; pulse phồng 117% rồi dao động tắt dần; wiggle lắc tắt dần 16 độ, 2 nhịp; rotate một vòng dài hơn 1,35 lần; slide 3,4 đơn vị. Dao động tính theo A(1-t)sin(kπt), kết thúc đứng yên hẳn.
 Icon chưa có animation riêng dùng 1 trong 6 preset. Bản 3 (09/12/2026, lò xo): preset viết thành track như keyframe riêng (`presetSpec` ở `src/lib/motion-presets.ts`), chạy chung đường với keyframe (`playKeyframes`); `motion/presets.css` đã bỏ. Gán preset: `presetFor()`.
 - Thứ tự ưu tiên: `motion/<tên>.json` (làm riêng) > luật theo tên > preset của danh mục.
 - Luật theo tên: refresh, sync, gear, settings, loader... xoay; bell, alarm, phone lắc; heart, star, like nhún. Mũi tên trượt theo từ chỉ hướng trong tên (up, down, left, back...), mặc định sang phải.
