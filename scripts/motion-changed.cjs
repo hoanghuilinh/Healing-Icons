@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable @typescript-eslint/no-require-imports */
 // In ra (một dòng, cách nhau dấu phẩy) tên icon mà hình hoặc chuyển động đổi so với một commit gốc, cho CI đo vượt khung
 // (npm run motion:clip -- <tên>) chỉ trên icon đổi thay vì cả 3.503 icon.
 //   node scripts/motion-changed.cjs <commit gốc>
