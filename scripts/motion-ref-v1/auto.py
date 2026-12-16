@@ -3,7 +3,7 @@
 # lắc, nhảy, nhún, phồng) cùng thời điểm và biên độ, rồi dựng lại bằng đường cong mẫu của Healing.
 # Vào: references/iconly-animations (zip ở repo riêng healing-references), assign.json của
 # scripts/references-match (WORK, mặc định /tmp/hl-match). Ra: motion/keyframes/auto.json.
-#   python3 scripts/motion-iconly/auto.py
+#   python3 scripts/motion-ref-v1/auto.py
 import json, math, os, sys
 from unflip import no_flip, unflip
 

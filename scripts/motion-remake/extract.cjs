@@ -4,7 +4,7 @@
 // ghép từng phần tử của icon Healing với path Iconly gần nhất, rồi đổi thành keyframe của Healing
 // (xoay, dời, phóng hai trục quanh một gốc; vẽ nét). Không lưu file hay đường vẽ của Iconly.
 // Cần references/iconly-animations/ và assign.json của scripts/references-match (WORK, mặc định /tmp/hl-match).
-// Chạy: node scripts/motion-iconly2/extract.cjs <tên,tên,...>   (thêm --ref tên=id để đổi mẫu)
+// Chạy: node scripts/motion-remake/extract.cjs <tên,tên,...>   (thêm --ref tên=id để đổi mẫu)
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");

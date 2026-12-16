@@ -5,8 +5,8 @@ Chỉ chạy được trong môi trường cloud "Healing Icons": Developer API 
 (network secret cho mcp.iconly.pro), proxy tự gắn vào request; script không đọc hay chứa key.
 Tạo / thu hồi key: https://web.iconly.pro/settings/developer
 
-  python3 scripts/references-iconly.py animations   # 3.879 Lottie JSON, ~2 giờ (giới hạn tốc độ MCP)
-  python3 scripts/references-iconly.py icons        # ~41.000 SVG, tải thẳng từ kho của Iconly
+  python3 scripts/references-index.py animations   # 3.879 Lottie JSON, ~2 giờ (giới hạn tốc độ MCP)
+  python3 scripts/references-index.py icons        # ~41.000 SVG, tải thẳng từ kho của Iconly
 
 Chạy lại được: bỏ qua file đã có, nhớ trang đã liệt kê. Chỉ để tham khảo cách vẽ / chuyển động;
 không chép icon hay animation của Iconly vào Healing Icons.

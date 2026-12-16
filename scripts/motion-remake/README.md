@@ -2,13 +2,13 @@
 
 Linh quyết định 10/12/2026: icon có mẫu Iconly tương tự làm chuyển động giống nhất có thể. Số đo từng khung (xoay, dời, phóng, vẽ nét) chỉ ghi vào `references/iconly-parts.json` (không commit). `remake.cjs` làm lại thành keyframe lò xo của Healing (giữ nhịp chính, bỏ chi tiết từng khung, làm tròn, đoạn về nghỉ dùng lò xo) ở `motion/keyframes/remade.json`; số đo, file và đường vẽ Iconly không vào repo hay gói (Linh duyệt 16/12/2026). Sau đó chạy `npm run motion:clip -- <tên> --fit` để chuyển động không vượt khung.
 
-Cần: `references/iconly-animations/` (tải lại: `python3 scripts/references-iconly.py icons`) và `assign.json` của `scripts/references-match` (biến `WORK`, mặc định `/tmp/hl-match`).
+Cần: `references/iconly-animations/` (tải lại: `python3 scripts/references-index.py icons`) và `assign.json` của `scripts/references-match` (biến `WORK`, mặc định `/tmp/hl-match`).
 
 ```bash
-npm run motion:iconly -- airplay,wrench     # đo vào references/, làm lại thành remade.json + motion/<tên>.json
-node scripts/motion-iconly2/extract.cjs airplay --ref airplay=3357   # đổi mẫu
+npm run motion:remake -- airplay,wrench     # đo vào references/, làm lại thành remade.json + motion/<tên>.json
+node scripts/motion-remake/extract.cjs airplay --ref airplay=3357   # đổi mẫu
 npm run icons
-node scripts/motion-iconly2/compare.cjs airplay,wrench           # reports/iconly-compare.png: hàng Iconly cạnh 4 style
+node scripts/motion-remake/compare.cjs airplay,wrench           # reports/iconly-compare.png: hàng Iconly cạnh 4 style
 npm run motion:check
 ```
 

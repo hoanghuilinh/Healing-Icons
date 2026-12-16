@@ -75,5 +75,5 @@ if (dry || !names.length) {
   for (const n of names) console.log(`  ${n} (${cat[n]}) -> ${add[n]}, lệch ${(asym[n] * 100).toFixed(0)}%`);
 } else {
   writeFileSync(nfFile, JSON.stringify({ ...nf, ...add }, null, 2) + "\n");
-  console.log(execFileSync("python3", [path.join(ROOT, "scripts/motion-iconly/unflip.py")], { encoding: "utf8" }).trim());
+  console.log(execFileSync("python3", [path.join(ROOT, "scripts/motion-ref-v1/unflip.py")], { encoding: "utf8" }).trim());
 }

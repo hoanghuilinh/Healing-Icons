@@ -185,7 +185,7 @@ const categories = [...new Set(sorted.map((i) => i.category))].sort().map((slug)
   count: sorted.filter((i) => i.category === slug).length,
 }));
 
-// Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < nhấn vào trong (inward) < làm tay bằng lò xo (springs) < làm lại từng bộ phận theo nhịp tham khảo (remade, scripts/motion-iconly2/remake.cjs). Tải lười khi bật Animation.
+// Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < nhấn vào trong (inward) < làm tay bằng lò xo (springs) < làm lại từng bộ phận theo nhịp tham khảo (remade, scripts/motion-remake/remake.cjs). Tải lười khi bật Animation.
 const kfDir = path.join(ROOT, "motion/keyframes");
 const readKf = (f: string) => (existsSync(path.join(kfDir, f)) ? JSON.parse(readFileSync(path.join(kfDir, f), "utf8")) : {});
 // inward.json: icon vẽ chạm mép khung (rộng đủ 18), chỉ được chuyển động vào trong (nhấn xuống), ghi bởi tay sau motion:clip --fit.

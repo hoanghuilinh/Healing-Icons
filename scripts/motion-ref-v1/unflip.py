@@ -1,7 +1,7 @@
 # Icon kiểu flip có chữ, số, ký hiệu tiền hoặc mũi tên lệch trái phải: lật sang gương làm ngược hình giữa chừng.
 # Danh sách ở motion/no-flip.json (tên -> "pop" | "wiggle", Linh duyệt 10/12/2026). auto.py gọi unflip() khi sinh;
 # chạy riêng file này để sửa thẳng motion/keyframes/auto.json mà không cần dữ liệu đối chiếu Iconly:
-#   python3 scripts/motion-iconly/unflip.py
+#   python3 scripts/motion-ref-v1/unflip.py
 import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))

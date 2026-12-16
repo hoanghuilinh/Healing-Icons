@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 // So khung hình: hàng đầu là mẫu Iconly (lottie-web), các hàng sau là Animated SVG của Healing ở 4 style, cùng thời điểm.
-// Chạy sau npm run icons: node scripts/motion-iconly2/compare.cjs <tên,tên> [--out reports/iconly-compare.png]
+// Chạy sau npm run icons: node scripts/motion-remake/compare.cjs <tên,tên> [--out reports/iconly-compare.png]
 // Ảnh ghi vào reports/ (không commit) để duyệt bằng mắt.
 const { chromium } = require("playwright");
 const fs = require("fs");
