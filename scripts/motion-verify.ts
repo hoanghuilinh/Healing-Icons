@@ -60,7 +60,13 @@ async function webCheck(names: string[]) {
       await p.getByRole("tab", { name: "Animated" }).click();
       await p.waitForTimeout(300);
       await p.getByRole("radio", { name: "Once" }).click();
-      await p.waitForTimeout(1400); // chờ lượt tự chạy khi đổi style kết thúc
+      // Chờ lượt tự chạy khi đổi style kết thúc (đợi tới khi dừng hẳn, không đoán thời gian: icon dài 1,5 giây
+      // từng làm CI chậm so lệch, arrow-down-to-line 16/12/2026).
+      await p.waitForTimeout(300);
+      await p.waitForFunction(() => {
+        const svg = document.querySelector(".icon-tint [class*='py-6'] svg");
+        return !!svg && svg.getAnimations({ subtree: true }).every((a) => a.playState !== "running");
+      }, undefined, { timeout: 10000 });
       const code = await p.locator("[role=tabpanel]:not([data-state=inactive]) pre code").innerText();
       const err: number = await p.evaluate(async (code: string) => {
         const prev = document.querySelector(".icon-tint [class*='py-6'] svg") as SVGSVGElement;
