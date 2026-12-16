@@ -17,7 +17,7 @@ const CH = {
   ty: { rest: 0, scale: 1.5, step: 0.05 },
   sx: { rest: 1, scale: 0.4, step: 0.01 },
   sy: { rest: 1, scale: 0.4, step: 0.01 },
-  d: { rest: 1, scale: 0.4, step: 0.01 },
+  d: { rest: 0, scale: 0.4, step: 0.01 }, // dashoffset: 0 là nét vẽ đủ (1 là ẩn hết)
 };
 const EASE = "0.33,0,0.67,1";
 const MAX_KF = 7;
@@ -61,7 +61,15 @@ function remakeChannel(series, c, dur) {
     res.push([tt, fix(roundTo(v, step))]);
   }
   res.push([end, rest]);
+  // Khung đầu luôn là tư thế nghỉ (đúng hình tĩnh), không thì icon giật ngay khi bắt đầu chạy.
+  // Góc xoay đầu là bội của 180 độ (do ghép bộ phận ngược chiều): dời cả kênh để khung đầu về 0, giữ nguyên nhịp xoay;
+  // ép riêng khung đầu về 0 thì nét quay nửa vòng ngay lúc bắt đầu, lố khung.
+  if (c === "r" && res[0][0] === 0 && res[0][1] !== 0 && Math.abs(res[0][1] / 180 - Math.round(res[0][1] / 180)) < 0.01) {
+    const off = res[0][1];
+    for (let i = 0; i < res.length - 1; i++) res[i][1] = fix(res[i][1] - off);
+  }
   if (res[0][0] !== 0) res.unshift([0, rest]);
+  else res[0][1] = rest;
   // Bỏ khung giữa trùng giá trị với hai bên.
   const slim = res.filter((p, i) => i === 0 || i === res.length - 1 || !(p[1] === res[i - 1][1] && p[1] === res[i + 1][1]));
   // Đoạn cuối về nghỉ: lò xo; đoạn có cú nhảy (dưới 50 ms): giữ tuyến tính; còn lại: ease in-out.

@@ -1379,6 +1379,7 @@
  "temperature-down": 0.8,
  "temperature-up": 0.8,
  "text-a-sparkle": 0.4,
+ "text-align-justify": 0.2,
  "text-color": 0.5,
  "text-color-2": 0.8,
  "text-highlight-2": 0.9,
