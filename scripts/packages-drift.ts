@@ -113,7 +113,11 @@ if (apply && lines.length) {
   const log = readJson<Record<string, unknown>[]>("data/changelog.json");
   const npmLinks = KINDS.map((k) => ({ label: `${k[0].toUpperCase()}${k.slice(1)} on npm`, href: `https://www.npmjs.com/package/@healing-icons/${k}` }));
   const plain = lines.map((l) => l.replace(/^- /, "").replace(/`/g, "")).join(" ");
-  log.unshift({ date: new Date().toISOString().slice(0, 10), title: `npm packages ${next}`, summary: plain, added: [], redrawn: [], removed: [], links: npmLinks });
+  // Release lỗi thì lần merge sau chạy lại với cùng bản: không thêm mục trùng (16/12/2026 từng ghi 1.0.6 hai lần).
+  const entry = { date: new Date().toISOString().slice(0, 10), title: `npm packages ${next}`, summary: plain, added: [], redrawn: [], removed: [], links: npmLinks };
+  const at = log.findIndex((e) => e.title === entry.title);
+  if (at >= 0) log[at] = entry;
+  else log.unshift(entry);
   writeFileSync(path.join(ROOT, "data/changelog.json"), JSON.stringify(log, null, 2) + "\n");
   console.log(`\nĐã nâng 3 gói lên ${next}, ghi Changelog (README, data/changelog.json) và data/package-since.json.`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `version=${next}\n`);

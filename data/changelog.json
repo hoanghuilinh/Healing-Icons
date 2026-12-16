@@ -23,28 +23,6 @@
   },
   {
     "date": "2026-12-16",
-    "title": "npm packages 1.0.6",
-    "summary": "Redrawn or new motion: AddMagicIcon, AddressBookIcon, AdjustContrast2Icon, AdjustContrastIcon, AirplayIcon, AlarmAlertIcon, AlarmCheckIcon, AlarmClockIcon, AlarmMinusIcon, AlarmPlusIcon, Album3Icon, AlertQuestionIcon and 1541 more.",
-    "added": [],
-    "redrawn": [],
-    "removed": [],
-    "links": [
-      {
-        "label": "React on npm",
-        "href": "https://www.npmjs.com/package/@healing-icons/react"
-      },
-      {
-        "label": "Vue on npm",
-        "href": "https://www.npmjs.com/package/@healing-icons/vue"
-      },
-      {
-        "label": "Svelte on npm",
-        "href": "https://www.npmjs.com/package/@healing-icons/svelte"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-16",
     "title": "npm packages 1.0.5",
     "summary": "Redrawn or new motion: AbstractDotsIcon, AccessibilityIcon, AddItemIcon, AddMagicIcon, AddSectionIcon, AiAgentsIcon, AiDeveloperIcon, AiLoadingIcon, AirBaloonIcon, AirbagIcon, Album2Icon, Album3Icon and 1578 more.",
     "added": [],
