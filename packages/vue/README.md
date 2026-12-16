@@ -62,6 +62,10 @@ icons.
 
 ## Changelog
 
+### 1.0.6
+
+- Redrawn or new motion: `AddMagicIcon`, `AddressBookIcon`, `AdjustContrast2Icon`, `AdjustContrastIcon`, `AirplayIcon`, `AlarmAlertIcon`, `AlarmCheckIcon`, `AlarmClockIcon`, `AlarmMinusIcon`, `AlarmPlusIcon`, `Album3Icon`, `AlertQuestionIcon` and 1541 more.
+
 ### 1.0.5
 
 - Redrawn or new motion: `AbstractDotsIcon`, `AccessibilityIcon`, `AddItemIcon`, `AddMagicIcon`, `AddSectionIcon`, `AiAgentsIcon`, `AiDeveloperIcon`, `AiLoadingIcon`, `AirBaloonIcon`, `AirbagIcon`, `Album2Icon`, `Album3Icon` and 1578 more.
