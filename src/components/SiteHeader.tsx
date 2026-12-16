@@ -19,7 +19,7 @@ export function SiteHeader() {
       <div className={cn(CONTAINER, "flex h-14 items-center gap-2")}>
         <Link href="/" className="mr-2 flex items-center gap-2 rounded-lg font-semibold tracking-tight whitespace-nowrap sm:mr-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="" width={24} height={24} className="size-6" />
+          <img src="/logo.svg" alt="" width={24} height={24} className="size-6" />
           {/* Màn hẹp chỉ hiện logo để menu đủ chỗ trên một hàng */}
           <span className="max-sm:sr-only">Healing Icons</span>
         </Link>

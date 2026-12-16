@@ -13,7 +13,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 ## Màu
 - Chỉ dùng token shadcn qua class (`bg-background`, `bg-muted`, `text-muted-foreground`, `bg-primary`, `border-border`...). Cấm hex, `oklch()` viết tay, class màu Tailwind có sẵn trong component, `style={{ color }}`.
 - `primary` trung tính (đen ở nền sáng, gần trắng ở nền tối) như Kubai: chỉ cho hành động chính.
-- `brand` (emerald 600 sáng / 400 tối, khớp logo): chỉ để trang trí nhỏ (ví dụ icon trong badge hero).
+- `brand` (green 700 sáng / 400 tối, khớp logo `#008236`, đổi 16/12/2026): chỉ để trang trí nhỏ (ví dụ icon trong badge hero).
 - Màu icon người dùng chọn: bảng `ICON_COLORS` trong `src/lib/svg-tools.ts` (hex vì phải ghi ra file SVG) và class `.icon-tint[data-icon-color]`, `.swatch[data-swatch]` trong `globals.css` trỏ tới biến Tailwind cùng màu. Thêm màu thì sửa cả hai chỗ.
 - Nền tối: lớp phụ duo của icon có màu được pha sáng (`--hi-c2` trong `globals.css`), chỉ trên web.
 - Sáng / tối: class `.dark` qua `next-themes`, chỉ đổi ở `ThemeToggle`.
