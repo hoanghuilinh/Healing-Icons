@@ -49,14 +49,17 @@ function remakeChannel(series, c, dur) {
   if (Math.max(...pts.map(([, v]) => Math.abs(v - rest))) < scale * 0.08) return null; // gần như đứng yên
   let eps = 0.05, out;
   do { out = rdp(pts, eps, dur, scale); eps *= 1.5; } while (out.length > MAX_KF);
-  // Thời điểm theo nấc 25 ms, không trùng nhau; giá trị làm tròn; khung cuối về đúng tư thế nghỉ.
+  // Thời điểm theo nấc 50 ms (đúng 3 khung hình 60 fps: Lottie lấy mẫu theo khung, cú nhảy 25 ms lọt giữa hai khung
+  // sẽ lệch so với Animated SVG), không trùng nhau; giá trị làm tròn; khung cuối về đúng tư thế nghỉ.
+  const end = Math.round(dur / 50) * 50;
   const res = [];
-  for (const [t, v] of out) {
-    let tt = Math.round(t / 25) * 25;
-    if (res.length && tt <= res[res.length - 1][0]) tt = res[res.length - 1][0] + 25;
+  for (const [t, v] of out.slice(0, -1)) {
+    let tt = Math.round(t / 50) * 50;
+    if (res.length && tt <= res[res.length - 1][0]) tt = res[res.length - 1][0] + 50;
+    if (tt >= end) break;
     res.push([tt, fix(roundTo(v, step))]);
   }
-  res[res.length - 1] = [Math.round(dur / 50) * 50, rest];
+  res.push([end, rest]);
   if (res[0][0] !== 0) res.unshift([0, rest]);
   // Bỏ khung giữa trùng giá trị với hai bên.
   const slim = res.filter((p, i) => i === 0 || i === res.length - 1 || !(p[1] === res[i - 1][1] && p[1] === res[i + 1][1]));
