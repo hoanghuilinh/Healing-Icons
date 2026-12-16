@@ -16,8 +16,8 @@ Quy tắc layer, preset, easing, thời lượng: xem `.claude/skills/icon-motio
 plus, xmark, check, copy, pen, filter, link, sliders, menu, volume, microphone, camera, image, message, wifi, globe,
 credit-card, bookmark, folder, gift, key, cloud, bolt, moon, battery, clock, circle-info, triangle-warning, lightbulb, rocket.
 Sửa ở `scripts/motion-springs/gen.py` rồi chạy `python3 scripts/motion-springs/gen.py`: ghi `motion/<tên>.json` (partMap) và
-`motion/keyframes/springs.json`. Không sửa tay hai file đó. Build gộp `auto.json` < `custom.json` < `springs.json`
-(`custom.json` do `scripts/motion-iconly/gen.py` ghi đè nên để riêng). Sau khi sửa: `npm run icons`, `npm run motion:check`,
+`motion/keyframes/springs.json`. Không sửa tay hai file đó. Build gộp `auto.json` < `custom.json` < `inward.json` < `springs.json`
+(`custom.json` do `scripts/motion-iconly/gen.py` ghi đè nên để riêng; `inward.json` ghi tay: icon vẽ chạm mép khung, chỉ được nhấn vào trong). Sau khi sửa: `npm run icons`, `npm run motion:check`,
 `npm run build`, `npm run motion:verify`.
 
 20 icon theo Iconly (`custom.json`) cũng được `gen.py` đổi sang lò xo và ghi vào `springs.json` (09/12/2026): sửa số đo gốc
@@ -26,3 +26,8 @@ Sửa ở `scripts/motion-springs/gen.py` rồi chạy `python3 scripts/motion-s
 Icon không dùng kiểu lật (chữ, số, ký hiệu tiền, mũi tên lệch trái phải, vì lật sang gương làm ngược hình): `motion/no-flip.json`
 (tên -> `pop` hoặc `wiggle`). Thêm icon vào file này rồi chạy `python3 scripts/motion-iconly/unflip.py` (10/12/2026).
 Tự chọn danh sách: `npm run motion:noflip` (soi gương + tối đa 30% flip mỗi danh mục), 10/12/2026.
+
+## 10 icon thử quy tắc "đi theo" (15/12/2026)
+umbrella, anchor, door-open, flag, desk-lamp, pendulum, mailbox, tag, clothes-hanger, hammer: bộ phận treo hoặc gắn vào bộ phận
+chính chạy trễ 40 đến 160 ms, biên độ lớn hơn, nảy nhiều hơn (`follow()` trong `scripts/motion-springs/gen.py`). Cách làm và
+quy tắc: `.claude/skills/icon-motion/SKILL.md`.

@@ -1,0 +1,29 @@
+{
+  "icon": "hammer",
+  "parts": [
+    "handle",
+    "head"
+  ],
+  "partMap": {
+    "outline": [
+      "handle",
+      "handle",
+      "head"
+    ],
+    "outline-duo": [
+      "head",
+      "handle",
+      "handle",
+      "head"
+    ],
+    "fill": [
+      "handle",
+      "head"
+    ],
+    "fill-duo": [
+      "handle",
+      "head"
+    ]
+  },
+  "options": []
+}

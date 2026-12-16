@@ -1,0 +1,33 @@
+{
+  "icon": "anchor",
+  "parts": [
+    "body",
+    "ring"
+  ],
+  "partMap": {
+    "outline": [
+      "body",
+      "body",
+      "ring",
+      "body"
+    ],
+    "outline-duo": [
+      "ring",
+      "body",
+      "body",
+      "ring",
+      "body"
+    ],
+    "fill": [
+      "body",
+      "ring",
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "body",
+      "body"
+    ]
+  },
+  "options": []
+}

@@ -1,0 +1,26 @@
+{
+  "icon": "tag",
+  "parts": [
+    "body",
+    "hole"
+  ],
+  "partMap": {
+    "outline": [
+      "body",
+      "hole"
+    ],
+    "outline-duo": [
+      "body",
+      "body",
+      "hole"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "body",
+      "hole"
+    ]
+  },
+  "options": []
+}

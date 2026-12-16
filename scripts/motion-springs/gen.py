@@ -131,7 +131,175 @@ icon("rocket", 750, tint="body", root={"o": C, **slide(4, -4)},
      partMap={"outline": ["body", "flame", "body", "body", "body"], "outline-duo": ["tint", "body", "flame", "body", "body", "body"],
               "fill": ["body", "flame"], "fill-duo": ["body", "body", "body", "flame", "body"]})
 
-assert len(ICONS) == 30, len(ICONS)
+# 10 icon thử quy tắc "đi theo" (follow-through, Linh duyệt 15/12/2026): bộ phận chính chuyển động trước, bộ phận
+# treo hoặc gắn vào nó trễ 50 đến 120 ms, biên độ lớn hơn và nảy nhiều hơn (wobbly), rồi cùng dừng đúng tư thế nghỉ.
+def follow(v, lag, peak=170, end=None, sp=WO, dur=900):
+    """Bộ phận đi theo: lệch v sau lag ms, lò xo nảy nhiều về 0."""
+    return kick(v, t0=lag, peak=peak, end=(end or dur) - lag, sp=sp)
+
+def about(theta, p1, p2):
+    """Xoay theta độ quanh p2 viết thành xoay quanh p1 cộng dịch (góc nhỏ): trả về (dx, dy) ứng với theta."""
+    import math
+    t = math.radians(theta)
+    vx, vy = p2[0] - p1[0], p2[1] - p1[1]
+    return round(vx - (vx * math.cos(t) - vy * math.sin(t)), 3), round(vy - (vx * math.sin(t) + vy * math.cos(t)), 3)
+
+S4 = ("outline", "outline-duo", "fill", "fill-duo")
+
+# Bộ phận đi theo tính bằng mô phỏng vật lý (Linh duyệt 15/12/2026): bộ phận là một khối nặng gắn lò xo, đuổi theo
+# "lực kéo" = gain x độ lệch của bộ phận chính (trễ lag ms). Tự trễ, tự vượt đà, tự lắng; không canh mốc thời gian tay.
+# Kết quả đổi thành keyframe tại các điểm đổi chiều (easing vào ra), nên web, Animated SVG và Lottie dùng như cũ.
+SPRINGS = json.load(open(os.path.join(ROOT, "motion/springs.json")))
+
+def _bez(e, x):
+    x1, y1, x2, y2 = map(float, e.split(","))
+    lo, hi, t = 0.0, 1.0, x
+    for _ in range(30):
+        t = (lo + hi) / 2
+        bx = 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t ** 2 * x2 + t ** 3
+        lo, hi = (t, hi) if bx < x else (lo, t)
+    return 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3
+
+def _spring(bounce, x):
+    """Giống springEase trong src/lib/motion-core.ts."""
+    import math
+    if x <= 0: return 0.0
+    if x >= 1: return 1.0
+    z = min(1, max(0.05, 1 - bounce))
+    if z < 1:
+        ts = math.log(1 / math.sqrt(1 - z * z) / 0.01) / z
+    else:
+        ts = 1.0
+        while (1 + ts) * math.exp(-ts) > 0.01: ts += 0.01
+    t = x * ts
+    if z < 1:
+        wd = math.sqrt(1 - z * z)
+        err = math.exp(-z * t) * (math.cos(wd * t) + (z / wd) * math.sin(wd * t))
+    else:
+        err = (1 + t) * math.exp(-t)
+    w = 1 if x < 0.8 else 0.5 + 0.5 * math.cos(math.pi * (x - 0.8) / 0.2)
+    return 1 - err * w
+
+def val(track, t):
+    """Giá trị track tại t ms (như value() trong motion-core.ts)."""
+    if t <= track[0][0]: return track[0][1]
+    for (t0, v0, e), (t1, v1, _) in zip(track, track[1:]):
+        if t <= t1:
+            if t1 == t0: return v1
+            x = (t - t0) / (t1 - t0)
+            if e is None: k = x
+            elif e.startswith("spring:"): k = _spring(SPRINGS[e[7:]], x)
+            else: k = _bez(e, x)
+            return v0 + (v1 - v0) * k
+    return track[-1][1]
+
+def chase(leader, gain, dur, lag=0, rest=0.0, hz=3.2, damp=0.3, relative=False, scale=0.0):
+    """Track của bộ phận đi theo. leader: track bộ phận chính (rest: giá trị nghỉ của nó, 1 với scale).
+    Lò xo [hz, damp] đuổi theo gain x (leader - rest) trễ lag ms. relative: trả phần cộng thêm (đã có leader).
+    scale: giá trị nghỉ của track trả về (1 với scale, 0 với xoay / dịch)."""
+    import math
+    w = 2 * math.pi * hz
+    x = vx = 0.0
+    xs = []
+    for ms in range(dur + 1):
+        target = gain * (val(leader, ms - lag) - rest) if ms >= lag else 0.0
+        for _ in range(4):  # 4 bước con 0,25 ms cho ổn định
+            ax = w * w * (target - x) - 2 * damp * w * vx
+            vx += ax * 0.00025
+            x += vx * 0.00025
+        out = x - (gain * (val(leader, ms) - rest) if relative else 0.0)
+        xs.append(out)
+    # 20% cuối nhân dần về 0: dừng đúng tư thế nghỉ đúng lúc dur.
+    for ms in range(int(dur * 0.8), dur + 1):
+        u = (ms - dur * 0.8) / (dur * 0.2)
+        xs[ms] *= 0.5 + 0.5 * math.cos(math.pi * u)
+    # Keyframe tại điểm bắt đầu chuyển động, các điểm đổi chiều và cuối.
+    start = next((i for i, v in enumerate(xs) if abs(v) > 1e-3), 0)
+    keys = [max(0, start - 1)]
+    for i in range(start + 1, dur):
+        if (xs[i] - xs[i - 1]) * (xs[i + 1] - xs[i]) < 0 and abs(xs[i]) > 0.02 * max(map(abs, xs)):
+            keys.append(i)
+    keys.append(dur)
+    return [[k, round(scale + xs[k], 3), (E if k != dur else None)] for k in keys]
+
+def turn_about(track, p1, p2):
+    """Xoay track quanh p2 viết thành (tx, ty) cộng thêm khi xoay quanh p1 (mỗi keyframe)."""
+    tx = [[k, about(v, p1, p2)[0], e] for k, v, e in track]
+    ty = [[k, about(v, p1, p2)[1], e] for k, v, e in track]
+    return tx, ty
+
+# Ô: tán bung ra (co ngang rồi nảy về), cán đung đưa theo sau.
+_canopy = [[0, 1, EO], [120, 0.72, BO], [850, 1, None]]
+icon("umbrella", 850,
+     parts={"canopy": {"o": "vb 9 9", "sx": _canopy, "sy": squash(1.1, peak=120, end=850, sp=BO)},
+            "handle": {"o": "vb 9 9", "r": chase(_canopy, -55, 850, lag=40, rest=1, hz=3)}},
+     partMap={"outline": ["canopy", "handle", "canopy", "canopy"], "outline-duo": ["canopy", "canopy", "canopy", "canopy", "handle"],
+              "fill": ["canopy", "handle"], "fill-duo": ["handle", "canopy"]})
+# Mỏ neo: cả khối thả xuống, thân neo lắc quanh vòng treo khi chạm đáy.
+_drop = [[0, 0, EI], [160, 1.6, BO], [900, 0, None]]
+icon("anchor", 900, root={"o": C, "ty": _drop},
+     parts={"ring": {"o": C}, "body": {"o": "vb 9 3.5", "r": chase(_drop, 6, 900, lag=60, hz=2.6, damp=0.25)}},
+     partMap={"outline": ["body", "body", "ring", "body"], "outline-duo": ["ring", "body", "body", "ring", "body"],
+              "fill": ["body", "ring", "body"], "fill-duo": ["body", "body", "body"]})
+# Cửa: cánh xoay quanh bản lề (co ngang về phía bản lề), tay nắm trễ một nhịp, nảy nhiều hơn.
+_door = [[0, 1, EO], [160, 0.5, BO], [850, 1, None]]
+icon("door-open", 850,
+     parts={"door": {"o": "vb 9.25 9", "sx": _door},
+            "knob": {"o": "vb 9.25 9", "sx": chase(_door, 1.1, 850, lag=30, rest=1, hz=3.4, damp=0.3, scale=1)}, "frame": {"o": C}},
+     partMap={"outline": ["door", "frame", "knob"], "outline-duo": ["door", "door", "frame", "knob"],
+              "fill": ["door", "frame"], "fill-duo": ["door", "frame", "knob"]})
+# Cờ: cán nghiêng nhẹ, lá cờ phất theo sau (phần cộng thêm so với cán).
+_pole = kick(-5, peak=140, end=800, sp=BO)
+icon("flag", 900, root={"o": "vb 3.75 16", "r": _pole},
+     parts={"pole": {"o": C}, "cloth": {"o": "vb 3.75 3", "r": chase(_pole, 2.6, 900, lag=40, hz=2.8, damp=0.25, relative=True),
+                                       "sy": squash(0.9, t0=70, peak=180, end=900)}},
+     partMap={"outline": ["cloth", "pole"], "outline-duo": ["cloth", "cloth", "pole"], "fill": ["cloth", "pole"], "fill-duo": ["cloth", "pole"]})
+# Đèn bàn: cần đèn gật quanh đế, chao đèn gật thêm quanh khớp (đi theo cần đèn).
+_base, _joint = (8, 15.25), (6, 6.5)
+_arm = kick(-6, peak=150, end=800, sp=BO)
+_nod = chase(_arm, 2.6, 900, lag=30, hz=2.8, damp=0.28, relative=True)
+_tx, _ty = turn_about(_nod, _base, _joint)
+icon("desk-lamp", 900,
+     parts={"arm": {"o": f"vb {_base[0]} {_base[1]}", "r": _arm},
+            "head": {"o": f"vb {_base[0]} {_base[1]}", "r": _arm, "r2": _nod, "tx": _tx, "ty": _ty},
+            "base": {"o": C}},
+     partMap={"outline": ["base", "arm", "head"], "outline-duo": ["head", "base", "arm", "head"],
+              "fill": ["head", "arm"], "fill-duo": ["arm", "base", "head"]})
+# Con lắc: quả phải đập vào, lực truyền qua: quả trái văng ra, quả giữa rung nhẹ.
+_hit = kick(10, peak=150, end=650, sp=BO)
+icon("pendulum", 1000,
+     parts={"bar": {"o": C}, "p3": {"o": "vb 13.77 2.75", "r": _hit},
+            "p2": {"o": "vb 9 2.75", "r": chase(_hit, 0.25, 1000, lag=120, hz=4, damp=0.35)},
+            "p1": {"o": "vb 3.75 2.75", "r": chase(_hit, 0.45, 1000, lag=140, hz=2.4, damp=0.3)}},
+     partMap={"outline": ["p1", "bar", "p2", "p2", "p1", "p3", "p3"],
+              "outline-duo": ["p2", "p1", "p3", "p1", "bar", "p2", "p2", "p1", "p3", "p3"],
+              "fill": ["bar", "p2", "p1", "p3"], "fill-duo": ["bar", "p2"]})
+# Hộp thư: cờ bật lên rồi rung, thân hộp nhún theo.
+_mflag = [[0, 0, EO], [140, -28, WO], [900, 0, None]]
+icon("mailbox", 900,
+     parts={"flag": {"o": "vb 11.25 6.25", "r": _mflag},
+            "box": {"o": "vb 9 16.25", "s": chase(_mflag, 0.0022, 900, lag=60, hz=3.6, damp=0.35, scale=1)}},
+     partMap={"outline": ["box", "box", "box", "box", "box", "flag", "flag"],
+              "outline-duo": ["box", "box", "box", "box", "box", "box", "flag", "flag"],
+              "fill": ["box", "flag"], "fill-duo": ["box", "flag", "box"]})
+# Nhãn giá: lỗ treo giật nhẹ, thân nhãn đung đưa quanh lỗ.
+_hole = squash(0.7, peak=100, end=600, sp=BO)
+icon("tag", 800,
+     parts={"hole": {"o": "fb 50 50", "s": _hole}, "body": {"o": "vb 6.25 6.25", "r": chase(_hole, 60, 800, lag=20, rest=1, hz=2.8, damp=0.25)}},
+     partMap={"outline": ["body", "hole"], "outline-duo": ["body", "body", "hole"], "fill": ["body"], "fill-duo": ["body", "hole"]})
+# Móc áo: móc lắc trước, thanh ngang đung đưa theo sau.
+_hook = kick(-6, peak=120, end=700, sp=BO)
+icon("clothes-hanger", 850,
+     parts={"hook": {"o": "vb 9 2.8", "r": _hook}, "bar": {"o": "vb 9 9", "r": chase(_hook, -1.6, 850, lag=40, hz=2.6, damp=0.28)}},
+     partMap={"outline": ["hook", "bar"], "outline-duo": ["bar", "bar"], "fill": ["bar"], "fill-duo": ["hook", "bar"]})
+# Búa: lấy đà, gõ xuống (quanh tay cầm), đầu búa đi theo tay cầm nên nảy thêm sau cú gõ.
+_swing = [[0, 0, EO], [200, -8, EI], [320, 4, BO], [850, 0, None]]
+icon("hammer", 850, root={"o": "vb 9 16.25", "r": _swing},
+     parts={"handle": {"o": C}, "head": {"o": "vb 9 8", "r": chase(_swing, 1.15, 850, lag=20, hz=4.5, damp=0.3, relative=True)}},
+     partMap={"outline": ["handle", "handle", "head"], "outline-duo": ["head", "handle", "handle", "head"],
+              "fill": ["handle", "head"], "fill-duo": ["handle", "head"]})
+
+assert len(ICONS) == 40, len(ICONS)
 
 # 20 icon làm theo số đo Iconly (motion/keyframes/custom.json, scripts/motion-iconly/gen.py) đổi sang lò xo (Linh duyệt
 # 09/12/2026): giữ đoạn đầu tới đỉnh đầu tiên, phần dao động tính tay phía sau thay bằng một đoạn lò xo về đích.
@@ -185,4 +353,4 @@ for name, (spec, pm) in ICONS.items():
             f.write("\n")
 with open(os.path.join(ROOT, "motion/keyframes/springs.json"), "w") as f:
     json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
-print("ghi", len(out), "icon (30 làm tay, 20 đổi từ custom.json)")
+print("ghi", len(out), "icon (40 làm tay, 20 đổi từ custom.json)")

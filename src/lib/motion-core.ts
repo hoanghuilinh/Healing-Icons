@@ -21,7 +21,20 @@ export type KeyframeSpec = {
   tint?: string;
   lag2?: boolean;
   draw?: boolean;
+  /** Thu biên độ (0 đến 1) để chuyển động không ra khỏi khung 18 x 18: xoay, dịch nhân fit; scale lệch khỏi 1 nhân fit. motion/fit.json, npm run motion:clip. */
+  fit?: number;
 };
+
+const fitted = new WeakMap<KeyframeSpec, Map<number, KeyframeSpec>>();
+/** Spec có hệ số thu biên độ (giữ cùng một object cho cùng spec và hệ số, để bộ nhớ đệm khung hình còn dùng được). */
+export function withFit(spec: KeyframeSpec, fit: number | undefined): KeyframeSpec {
+  if (!fit || fit >= 1) return spec;
+  let m = fitted.get(spec);
+  if (!m) fitted.set(spec, (m = new Map()));
+  let f = m.get(fit);
+  if (!f) m.set(fit, (f = { ...spec, fit }));
+  return f;
+}
 
 export const LAG = 50; // lớp màu phụ chạy trễ
 export const FPS = 60;
@@ -139,6 +152,8 @@ export type Plan = {
   baseOp: number;
   /** track d của bộ phận trên phần tử tô: d thành độ mờ (1 - |d|) và phóng 0,6 đến 1 */
   reveal: boolean;
+  /** hệ số thu biên độ (spec.fit) */
+  fit: number;
 };
 
 function originOf(o: string, el: ElInfo): [number, number] {
@@ -185,6 +200,7 @@ export function planFor(spec: KeyframeSpec, el: ElInfo): Plan | null {
     op: (!!root && "op" in root) || reveal,
     baseOp: el.opacity ?? 1,
     reveal,
+    fit: spec.fit ?? 1,
   };
 }
 
@@ -195,10 +211,29 @@ export type Sample = {
   d: number | null;
   op: number | null;
 };
-const vec = (sp: PartSpec | undefined, t: number, k = 1) => {
+/** Bộ phận xoay trọn vòng (track r kết thúc ở bội số khác 0 của 360). */
+const turns = new WeakMap<PartSpec, boolean>();
+const fullTurn = (sp: PartSpec) => {
+  let v = turns.get(sp);
+  if (v === undefined) {
+    const end = Object.entries(sp)
+      .filter(([k]) => k.startsWith("r"))
+      .reduce((a, [, tr]) => a + ((tr as Track).at(-1)?.[1] ?? 0), 0);
+    turns.set(sp, (v = Math.abs(end) >= 359 && Math.abs(((end % 360) + 360) % 360 - 180) > 179));
+  }
+  return v;
+};
+const vec = (sp: PartSpec | undefined, t: number, k = 1, fit = 1) => {
   if (!sp) return [];
   const s = stateAt(sp, t);
-  return [s.r, s.tx, s.ty, s.sx * k, s.sy * k];
+  if (fit < 1 && fullTurn(sp)) {
+    // Xoay trọn vòng: thu góc sẽ dừng ở tư thế nghiêng, nên giữ góc và thu nhỏ hình khi đang lệch khỏi tư thế nghỉ
+    // (góc của hình vuông ra ngoài vòng tròn khung). Nhỏ nhất 0,5 + 0,5 x fit, ở 45° trở lên.
+    const d = Math.abs((((s.r % 360) + 540) % 360) - 180);
+    const shrink = 1 - 0.5 * (1 - fit) * Math.sin((Math.min(d, 45) * Math.PI) / 90);
+    return [s.r, s.tx * fit, s.ty * fit, (1 + (s.sx - 1) * fit) * k * shrink, (1 + (s.sy - 1) * fit) * k * shrink];
+  }
+  return [s.r * fit, s.tx * fit, s.ty * fit, (1 + (s.sx - 1) * fit) * k, (1 + (s.sy - 1) * fit) * k];
 };
 /** Phần còn hiện của nét theo d (d > 0 ẩn từ cuối, d < 0 ẩn từ đầu). */
 const shown = (d: number) => Math.max(0, 1 - Math.abs(d));
@@ -225,8 +260,8 @@ export function samplePlan(plan: Plan, dur: number): Sample[] {
     const f = plan.reveal ? shown(stateAt(plan.part!, t).d ?? 0) : 1;
     return {
       t,
-      root: plan.rootTf ? vec(plan.root, t) : [],
-      part: vec(plan.part, t, plan.reveal ? 0.6 + 0.4 * f : 1),
+      root: plan.rootTf ? vec(plan.root, t, 1, plan.fit) : [],
+      part: vec(plan.part, t, plan.reveal ? 0.6 + 0.4 * f : 1, plan.fit),
       // d nhân 1,01: lúc ẩn hẳn, đoạn nét nằm trọn trước điểm đầu nên đầu nét bo tròn không hiện thành chấm.
       d: plan.dSelf
         ? (stateAt(plan.part!, t).d ?? 0) * 1.01
