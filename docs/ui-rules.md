@@ -17,6 +17,7 @@ Sửa file này trước khi đổi quy tắc, rồi mới code.
 - Màu icon người dùng chọn: bảng `ICON_COLORS` trong `src/lib/svg-tools.ts` (hex vì phải ghi ra file SVG) và class `.icon-tint[data-icon-color]`, `.swatch[data-swatch]` trong `globals.css` trỏ tới biến Tailwind cùng màu. Thêm màu thì sửa cả hai chỗ.
 - Nền tối: lớp phụ duo của icon có màu được pha sáng (`--hi-c2` trong `globals.css`), chỉ trên web.
 - Sáng / tối: class `.dark` qua `next-themes`, chỉ đổi ở `ThemeToggle`.
+- Thanh địa chỉ trên điện thoại (`theme-color`): màu logo `BRAND_HEX` (`src/lib/site.ts`), cả sáng lẫn tối. Favicon: `src/app/icon.svg` (chính file logo), kèm `icon.png`, `favicon.ico`, `apple-icon.png` render từ SVG.
 
 ## Icon trong giao diện
 - `<UiIcon name="..." />` (mặc định 16px, `size-[18px]` cho nút icon ở header). Danh sách ở `scripts/ui-icons.ts`; outline cho giao diện thường, fill cho trạng thái đang chọn.

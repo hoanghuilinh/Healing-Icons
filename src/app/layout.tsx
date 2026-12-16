@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { FooterGate } from "@/components/FooterGate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import { TOTAL_ICONS } from "@/lib/site";
+import { BRAND_HEX, TOTAL_ICONS } from "@/lib/site";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans" });
@@ -23,10 +23,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "white" },
-    { media: "(prefers-color-scheme: dark)", color: "black" },
-  ],
+  themeColor: BRAND_HEX,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
