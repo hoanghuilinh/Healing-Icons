@@ -197,7 +197,8 @@ for (const n of Object.keys(fits)) if (!icons.has(n)) delete fits[n];
 keyframes.__fit = fits;
 // Easing lò xo viết "spring:<tên>" trong nguồn, đổi thành "s<bounce>" theo motion/springs.json.
 const springs: Record<string, number> = JSON.parse(readFileSync(path.join(ROOT, "motion/springs.json"), "utf8"));
-const kfJson = JSON.stringify(keyframes).replace(/"spring:([a-z-]+)"/g, (_, n: string) => {
+// "src" (ghi chú nguồn tham khảo trong motion/keyframes) chỉ dùng nội bộ: không đưa ra dữ liệu web hay gói (Linh duyệt 16/12/2026).
+const kfJson = JSON.stringify(keyframes, (k, v) => (k === "src" ? undefined : v)).replace(/"spring:([a-z-]+)"/g, (_, n: string) => {
   if (!(n in springs)) throw new Error(`motion/keyframes: không có lò xo "${n}" trong motion/springs.json`);
   return `"s${springs[n]}"`;
 });
