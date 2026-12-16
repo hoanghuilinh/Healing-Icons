@@ -26,7 +26,7 @@ import { attr, bboxOf, parseSvgBody, serialize, setAttr, strokedShapes } from ".
 import { lottieOf } from "../src/lib/motion-lottie.ts";
 import { animationCss, type ExportEl } from "../src/lib/motion-css.ts";
 import { presetFor, presetSpec } from "../src/lib/motion-presets.ts";
-import type { KeyframeSpec } from "../src/lib/motion-core.ts";
+import { withFit, type KeyframeSpec } from "../src/lib/motion-core.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ICONS_DIR = path.join(ROOT, "icons");
@@ -185,11 +185,16 @@ const categories = [...new Set(sorted.map((i) => i.category))].sort().map((slug)
   count: sorted.filter((i) => i.category === slug).length,
 }));
 
-// Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < làm tay bằng lò xo (springs) < chép từng bộ phận từ mẫu Iconly (iconly, scripts/motion-iconly2). Tải lười khi bật Animation.
+// Keyframe animation (Đợt 2): tự sinh (auto) < làm riêng theo Iconly (custom) < nhấn vào trong (inward) < làm tay bằng lò xo (springs) < chép từng bộ phận từ mẫu Iconly (iconly, scripts/motion-iconly2). Tải lười khi bật Animation.
 const kfDir = path.join(ROOT, "motion/keyframes");
 const readKf = (f: string) => (existsSync(path.join(kfDir, f)) ? JSON.parse(readFileSync(path.join(kfDir, f), "utf8")) : {});
-const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json"), ...readKf("springs.json"), ...readKf("iconly.json") };
+// inward.json: icon vẽ chạm mép khung (rộng đủ 18), chỉ được chuyển động vào trong (nhấn xuống), ghi bởi tay sau motion:clip --fit.
+const keyframes: Record<string, unknown> = { ...readKf("auto.json"), ...readKf("custom.json"), ...readKf("inward.json"), ...readKf("springs.json"), ...readKf("iconly.json") };
 for (const n of Object.keys(keyframes)) if (!icons.has(n)) delete keyframes[n];
+// Hệ số thu biên độ để chuyển động không ra khỏi khung (npm run motion:clip -- --fit ghi motion/fit.json), đi kèm dữ liệu dưới khoá "__fit".
+const fits: Record<string, number> = existsSync(path.join(ROOT, "motion/fit.json")) ? JSON.parse(readFileSync(path.join(ROOT, "motion/fit.json"), "utf8")) : {};
+for (const n of Object.keys(fits)) if (!icons.has(n)) delete fits[n];
+keyframes.__fit = fits;
 // Easing lò xo viết "spring:<tên>" trong nguồn, đổi thành "s<bounce>" theo motion/springs.json.
 const springs: Record<string, number> = JSON.parse(readFileSync(path.join(ROOT, "motion/springs.json"), "utf8"));
 const kfJson = JSON.stringify(keyframes).replace(/"spring:([a-z-]+)"/g, (_, n: string) => {
@@ -229,7 +234,7 @@ for (const icon of sorted) {
   for (const style of STYLES) {
     const body = icon.bodies[style];
     if (!body) continue;
-    const spec = resolvedKf[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style));
+    const spec = withFit(resolvedKf[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style)), fits[icon.name]);
     const kids = parseSvgBody(body);
     const els: ExportEl[] = kids.map((n) => ({
       part: attr(n, "data-part"),
@@ -262,7 +267,7 @@ for (const icon of sorted) {
   for (const style of STYLES) {
     const body = icon.bodies[style];
     if (!body) continue;
-    const spec = resolvedKf[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style));
+    const spec = withFit(resolvedKf[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style)), fits[icon.name]);
     const name = `${icon.name}${style === "outline" ? "" : `-${style}`}`;
     const out = JSON.stringify(lottieOf(body, spec, { name, color: "#000000", loop: true }));
     lottieBytes += out.length;

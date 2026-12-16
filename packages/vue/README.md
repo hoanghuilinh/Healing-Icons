@@ -62,6 +62,14 @@ icons.
 
 ## Changelog
 
+### 1.0.5
+
+- Redrawn or new motion: `AbstractDotsIcon`, `AccessibilityIcon`, `AddItemIcon`, `AddMagicIcon`, `AddSectionIcon`, `AiAgentsIcon`, `AiDeveloperIcon`, `AiLoadingIcon`, `AirBaloonIcon`, `AirbagIcon`, `Album2Icon`, `Album3Icon` and 1578 more.
+
+### 1.0.4
+
+- No changes for Vue. Version bumped to stay in step with `@healing-icons/react` (which now ships `"use client"`).
+
 ### 1.0.3
 
 - New: `Video2Icon` in `/outline-duo`, so video-2 has all 4 styles.

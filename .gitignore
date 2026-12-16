@@ -62,3 +62,4 @@ next-env.d.ts
 /packages/*/dist/
 /packages/*/.build/
 /reports/*.png
+/reports/motion-clip.json

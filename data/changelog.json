@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-16",
+    "title": "npm packages 1.0.5",
+    "summary": "Redrawn or new motion: AbstractDotsIcon, AccessibilityIcon, AddItemIcon, AddMagicIcon, AddSectionIcon, AiAgentsIcon, AiDeveloperIcon, AiLoadingIcon, AirBaloonIcon, AirbagIcon, Album2Icon, Album3Icon and 1578 more.",
+    "added": [],
+    "redrawn": [],
+    "removed": [],
+    "links": [
+      {
+        "label": "React on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/react"
+      },
+      {
+        "label": "Vue on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/vue"
+      },
+      {
+        "label": "Svelte on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/svelte"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10",
     "title": "npm packages 1.0.3",
     "summary": "Video2Icon is now in /outline-duo, matching the website. ImagePlus2Icon still works but is deprecated; use ImagePlusIcon.",

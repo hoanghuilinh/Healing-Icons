@@ -1,0 +1,31 @@
+{
+  "icon": "door-open",
+  "parts": [
+    "door",
+    "frame",
+    "knob"
+  ],
+  "partMap": {
+    "outline": [
+      "door",
+      "frame",
+      "knob"
+    ],
+    "outline-duo": [
+      "door",
+      "door",
+      "frame",
+      "knob"
+    ],
+    "fill": [
+      "door",
+      "frame"
+    ],
+    "fill-duo": [
+      "door",
+      "frame",
+      "knob"
+    ]
+  },
+  "options": []
+}

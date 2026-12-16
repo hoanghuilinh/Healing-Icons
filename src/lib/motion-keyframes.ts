@@ -15,6 +15,8 @@ export function loadKeyframes() {
     .then((d) => (cache = d));
   return loading;
 }
-export const keyframesFor = (name: string) => cache?.[name];
+export const keyframesFor = (name: string) => (name === "__fit" ? undefined : cache?.[name]);
+/** Hệ số thu biên độ của icon (motion/fit.json), nằm trong cùng file dữ liệu dưới khoá "__fit". */
+export const fitFor = (name: string) => (cache?.__fit as unknown as Record<string, number> | undefined)?.[name];
 export const keyframesReady = () => cache !== null;
 

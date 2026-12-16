@@ -1,0 +1,25 @@
+{
+  "icon": "clothes-hanger",
+  "parts": [
+    "bar",
+    "hook"
+  ],
+  "partMap": {
+    "outline": [
+      "hook",
+      "bar"
+    ],
+    "outline-duo": [
+      "bar",
+      "bar"
+    ],
+    "fill": [
+      "bar"
+    ],
+    "fill-duo": [
+      "hook",
+      "bar"
+    ]
+  },
+  "options": []
+}

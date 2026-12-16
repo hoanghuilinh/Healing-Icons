@@ -1,0 +1,31 @@
+{
+  "icon": "umbrella",
+  "parts": [
+    "canopy",
+    "handle"
+  ],
+  "partMap": {
+    "outline": [
+      "canopy",
+      "handle",
+      "canopy",
+      "canopy"
+    ],
+    "outline-duo": [
+      "canopy",
+      "canopy",
+      "canopy",
+      "canopy",
+      "handle"
+    ],
+    "fill": [
+      "canopy",
+      "handle"
+    ],
+    "fill-duo": [
+      "handle",
+      "canopy"
+    ]
+  },
+  "options": []
+}
