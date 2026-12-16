@@ -73,4 +73,31 @@ for (const file of readdirSync(path.join(ROOT, "motion")).filter((f) => f.endsWi
 
 console.log(`motion:check: ${checked} bộ phận, ${problems.length} nghi gán sai nhãn`);
 for (const p of problems) console.log("  - " + p);
-if (problems.length) process.exitCode = 1;
+
+// Cú nhảy lọt giữa khung hình: Lottie lấy mẫu 60 fps (16,7 ms một khung). Đoạn tuyến tính "0,0,1,1" dài từ 1 tới
+// dưới 3 khung (cú nhảy) phải bắt đầu và kết thúc đúng khung hình, nếu không Lottie lệch Animated SVG
+// (text-align-justify, 16/12/2026). Đoạn ngắn hơn 1 khung là cắt cảnh tức thì, không tính.
+const FRAME = 1000 / 60;
+const onFrame = (t: number) => Math.abs(t / FRAME - Math.round(t / FRAME)) < 1e-6;
+const subframe: string[] = [];
+const KF = path.join(ROOT, "motion", "keyframes");
+for (const file of readdirSync(KF).filter((f) => f.endsWith(".json"))) {
+  const all = JSON.parse(readFileSync(path.join(KF, file), "utf8")) as Record<string, unknown>;
+  for (const [name, spec] of Object.entries(all)) {
+    const walk = (v: unknown, at: string) => {
+      if (!v || typeof v !== "object") return;
+      if (Array.isArray(v) && v.length > 1 && v.every((k) => Array.isArray(k) && typeof k[0] === "number")) {
+        for (let i = 0; i + 1 < v.length; i++) {
+          const [a, b] = [v[i][0] as number, v[i + 1][0] as number];
+          if (v[i][2] === "0,0,1,1" && b - a >= FRAME && b - a < 50 && !(onFrame(a) && onFrame(b))) subframe.push(`${file} ${name} ${at}: ${a} → ${b} ms`);
+        }
+        return;
+      }
+      for (const [k, c] of Object.entries(v)) walk(c, at ? `${at}.${k}` : k);
+    };
+    walk(spec, "");
+  }
+}
+console.log(`motion:check: ${subframe.length} cú nhảy keyframe lệch khung hình 60 fps`);
+for (const p of subframe.slice(0, 30)) console.log("  - " + p);
+if (problems.length || subframe.length) process.exitCode = 1;
