@@ -1,0 +1,27 @@
+{
+  "icon": "compass",
+  "parts": [
+    "l0",
+    "l1"
+  ],
+  "partMap": {
+    "outline": [
+      "l1",
+      "l0"
+    ],
+    "outline-duo": [
+      "l0",
+      "l1",
+      "l0"
+    ],
+    "fill": [
+      "l0"
+    ],
+    "fill-duo": [
+      "l0",
+      "l1"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}

@@ -1,0 +1,32 @@
+{
+  "icon": "text-align-justify",
+  "parts": [
+    "l3",
+    "l4",
+    "l5"
+  ],
+  "partMap": {
+    "outline": [
+      "l5",
+      "l3",
+      "l4"
+    ],
+    "outline-duo": [
+      "l5",
+      "l3",
+      "l4"
+    ],
+    "fill": [
+      "l5",
+      "l3",
+      "l4"
+    ],
+    "fill-duo": [
+      "l5",
+      "l3",
+      "l4"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}

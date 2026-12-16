@@ -1,0 +1,26 @@
+{
+  "icon": "nut-2",
+  "parts": [
+    "l0"
+  ],
+  "partMap": {
+    "outline": [
+      "l0",
+      "l0"
+    ],
+    "outline-duo": [
+      "l0",
+      "l0",
+      "l0"
+    ],
+    "fill": [
+      "l0"
+    ],
+    "fill-duo": [
+      "l0",
+      "l0"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}

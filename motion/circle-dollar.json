@@ -1,0 +1,27 @@
+{
+  "icon": "circle-dollar",
+  "parts": [
+    "l3s0",
+    "l3s3"
+  ],
+  "partMap": {
+    "outline": [
+      "l3s3",
+      "l3s0"
+    ],
+    "outline-duo": [
+      "l3s3",
+      "l3s3",
+      "l3s0"
+    ],
+    "fill": [
+      "l3s3"
+    ],
+    "fill-duo": [
+      "l3s3",
+      "l3s0"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}

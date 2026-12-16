@@ -7,6 +7,7 @@ icons=json.load(open(R+"/src/generated/icons.json"))
 cats=json.load(open(R+"/data/categories.json"))
 P=json.load(open(os.path.join(OUT,"preset.json")))
 sp=json.load(open(R+"/motion/keyframes/springs.json")); au=json.load(open(R+"/motion/keyframes/auto.json"))
+ic_path=R+"/motion/keyframes/remade.json"; ic=json.load(open(ic_path)) if os.path.exists(ic_path) else {}
 # Mẫu Iconly: bỏ tên layer cho nhẹ, làm tròn số 2 chữ số. Dữ liệu này chỉ đăng lên trang duyệt riêng tư, không commit.
 def rnd(o):
     if isinstance(o,float): return round(o,2)
@@ -17,8 +18,8 @@ rows=[]; byc={}
 for i in icons:
     n=i["n"]; svg=open(f"{R}/public/svg-animated/outline/{n}.svg").read()
     a=A.get(n,{"tier":2,"c":[]})
-    src="spring" if n in sp else "auto" if n in au else "preset"
-    k="" if src=="spring" else au[n]["kind"] if src=="auto" else P[n].get("preset","")
+    src="remade" if n in ic else "spring" if n in sp else "auto" if n in au else "preset"
+    k="" if src in ("spring","remade") else au[n]["kind"] if src=="auto" else P[n].get("preset","")
     rows.append({"n":n,"c":i["c"],"cl":cats.get(i["c"],i["c"]),"t":a["tier"],"src":src,"k":k,"m":[[c,s] for c,s in a["c"]],"h":hashlib.md5(svg.encode()).hexdigest()[:8],"f":i["c"],"g":f'{i["c"]}-{a["tier"]}'})
     byc.setdefault(i["c"],[]).append((n,svg,[c for c,_ in a["c"]]))
 used={c for r in rows for c,_ in r["m"]}

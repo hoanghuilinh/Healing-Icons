@@ -18,6 +18,7 @@
     "motion:sheet": "node --experimental-strip-types scripts/motion-sheet.ts",
     "motion:clip": "node --experimental-strip-types scripts/motion-clip.ts",
     "motion:noflip": "node --experimental-strip-types scripts/motion-noflip.ts",
+    "motion:iconly": "node scripts/motion-iconly2/extract.cjs && node scripts/motion-iconly2/remake.cjs",
     "packages:drift": "node --experimental-strip-types scripts/packages-drift.ts"
   },
   "dependencies": {

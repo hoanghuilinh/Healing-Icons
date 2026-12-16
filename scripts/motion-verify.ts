@@ -17,9 +17,9 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT = path.join(ROOT, "out");
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"];
-// 12 icon có keyframe làm tay + vài icon dùng preset / keyframe tự sinh.
+// 12 icon có keyframe làm tay + vài icon dùng preset / keyframe tự sinh + 3 icon chép từng bộ phận từ Iconly.
 // chart, code, layout-header: preset vẽ nét (draw) có nhịp phồng cuối, bắt lỗi luật CSS đè nhau.
-const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "code", "layout-header", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle", "sliders", "wifi", "battery", "xmark"];
+const WEB_ICONS = ["bell", "star", "refresh", "map-pin", "trash", "circle-check", "paper-plane", "gear", "chart", "code", "layout-header", "arrow-back-to-up-left", "chat-bot", "fingerprint", "bottle", "sliders", "wifi", "battery", "xmark", "airplay", "text-align-justify", "arrow-down-to-line"];
 const LOTTIE_ICONS = [...WEB_ICONS, "apple", "arrow-rotate", "candy", "download", "envelope", "eye", "heart", "lock", "user"];
 const MAX_WEB = 0.05;
 const MAX_LOTTIE_MEDIAN = 0.005;
@@ -60,7 +60,13 @@ async function webCheck(names: string[]) {
       await p.getByRole("tab", { name: "Animated" }).click();
       await p.waitForTimeout(300);
       await p.getByRole("radio", { name: "Once" }).click();
-      await p.waitForTimeout(1400); // chờ lượt tự chạy khi đổi style kết thúc
+      // Chờ lượt tự chạy khi đổi style kết thúc (đợi tới khi dừng hẳn, không đoán thời gian: icon dài 1,5 giây
+      // từng làm CI chậm so lệch, arrow-down-to-line 16/12/2026).
+      await p.waitForTimeout(300);
+      await p.waitForFunction(() => {
+        const svg = document.querySelector(".icon-tint [class*='py-6'] svg");
+        return !!svg && svg.getAnimations({ subtree: true }).every((a) => a.playState !== "running");
+      }, undefined, { timeout: 10000 });
       const code = await p.locator("[role=tabpanel]:not([data-state=inactive]) pre code").innerText();
       const err: number = await p.evaluate(async (code: string) => {
         const prev = document.querySelector(".icon-tint [class*='py-6'] svg") as SVGSVGElement;

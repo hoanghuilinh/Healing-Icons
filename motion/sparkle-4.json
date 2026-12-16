@@ -1,0 +1,23 @@
+{
+  "icon": "sparkle-4",
+  "parts": [
+    "l0"
+  ],
+  "partMap": {
+    "outline": [
+      "l0"
+    ],
+    "outline-duo": [
+      "l0",
+      "l0"
+    ],
+    "fill": [
+      "l0"
+    ],
+    "fill-duo": [
+      "l0"
+    ]
+  },
+  "options": [],
+  "source": "remade"
+}
