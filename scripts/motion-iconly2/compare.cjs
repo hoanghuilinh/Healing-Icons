@@ -11,7 +11,7 @@ const args = process.argv.slice(2);
 const oi = args.indexOf("--out");
 const out = path.resolve(ROOT, oi >= 0 ? args.splice(oi, 2)[1] : "reports/iconly-compare.png");
 const names = (args[0] || "").split(",").filter(Boolean);
-const kf = JSON.parse(fs.readFileSync(path.join(ROOT, "motion/keyframes/iconly.json"), "utf8"));
+const kf = JSON.parse(fs.readFileSync(path.join(ROOT, "motion/keyframes/remade.json"), "utf8"));
 const index = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, "references/iconly-animations/index.json"), "utf8")).map((a) => [a.id, a]));
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"];
 const TIMES = [0, 100, 200, 300, 400, 500, 600, 750, 900, 1050, 1250, 1480];

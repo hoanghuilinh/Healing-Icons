@@ -17,7 +17,8 @@ const names = (args.find((a) => !a.startsWith("--")) || "").split(",").filter(Bo
 const refOver = Object.fromEntries(args.filter((a) => a.includes("=")).map((a) => a.replace(/^--ref\s*/, "").split("=")));
 const assign = JSON.parse(fs.readFileSync(path.join(WORK, "assign.json"), "utf8"));
 const index = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, "references/iconly-animations/index.json"), "utf8")).map((a) => [a.id, a]));
-const OUT_KF = path.join(ROOT, "motion/keyframes/iconly.json");
+// Số đo gốc chỉ để ở references/ (không commit); motion/keyframes/remade.json do remake.cjs làm lại từ đây.
+const OUT_KF = path.join(ROOT, "references/iconly-parts.json");
 
 function sourceOf(style, name) {
   const dir = path.join(ROOT, "icons", style);
@@ -393,7 +394,7 @@ function build(name, ref, data) {
       const r = build(name, ref, data);
       kf[name] = r.spec;
       const motionFile = path.join(ROOT, "motion", name + ".json");
-      fs.writeFileSync(motionFile, JSON.stringify({ icon: name, parts: Object.keys(r.spec.parts), partMap: r.partMap, options: [], source: "iconly" }, null, 2) + "\n");
+      fs.writeFileSync(motionFile, JSON.stringify({ icon: name, parts: Object.keys(r.spec.parts), partMap: r.partMap, options: [], source: "remade" }, null, 2) + "\n");
       const worst = Math.max(...Object.values(r.quality));
       report.push(`${name} <- ${index[ref].name} (${ref}): ${Object.keys(r.spec.parts).length} bộ phận, ${r.spec.dur} ms, kiểu ${JSON.stringify(r.kinds)}, ghép lệch tối đa ${worst}`);
     } catch (e) {

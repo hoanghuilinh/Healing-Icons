@@ -82,7 +82,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <select id="fCat" aria-label="Danh mục"><option value="">Mọi danh mục</option></select>
   <input type="search" id="fQ" placeholder="Tìm tên icon" aria-label="Tìm tên icon">
   <label class="chk"><input type="checkbox" id="fHand"> Chỉ 60 icon làm tay</label>
-  <label class="chk"><input type="checkbox" id="fCopy"> Chỉ icon chép từ Iconly</label>
+  <label class="chk"><input type="checkbox" id="fCopy"> Chỉ icon làm lại theo nhịp tham khảo</label>
   <span class="count" id="count"></span>
 </div>
 <main class="grid" id="grid" aria-live="polite"></main>
@@ -93,7 +93,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 const LIB=(()=>{try{new Function("return 1")();return "lottie.min.js"}catch(e){return "lottie_light.min.js"}})();
 const libReady=new Promise(res=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/"+LIB;s.onload=res;s.onerror=res;document.head.appendChild(s)});
 const TIERS=[{k:0,t:"Sát nhất",d:"Cùng vật thể, hình rất giống"},{k:1,t:"Trung bình",d:"Giống một phần"},{k:2,t:"Kém",d:"Iconly không có mẫu tương tự"},{k:"all",t:"Tất cả",d:"Cả bộ icon"}];
-const SRC={iconly:"Chép từ Iconly, từng bộ phận",spring:"Làm tay, từng bộ phận",auto:"Tự sinh cả khối",preset:"Preset"};
+const SRC={remade:"Làm lại theo nhịp tham khảo, từng bộ phận",spring:"Làm tay, từng bộ phận",auto:"Tự sinh cả khối",preset:"Preset"};
 const PER=24;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -106,7 +106,7 @@ const anims=[];
 function statusOf(i){const r=REV[i.n];if(!r||!r.s)return"todo";if(r.h&&r.h!==i.h)return"re";return r.s}
 function list(){
   const q=st.q.trim().toLowerCase();
-  return ICONS.filter(i=>(st.tier==="all"||i.t===st.tier)&&(!st.cat||i.c===st.cat)&&(!q||i.n.includes(q))&&(!st.hand||i.src==="spring")&&(!st.copy||i.src==="iconly")&&(st.status==="all"||statusOf(i)===st.status));
+  return ICONS.filter(i=>(st.tier==="all"||i.t===st.tier)&&(!st.cat||i.c===st.cat)&&(!q||i.n.includes(q))&&(!st.hand||i.src==="spring")&&(!st.copy||i.src==="remade")&&(st.status==="all"||statusOf(i)===st.status));
 }
 function tiersUI(){
   $("tiers").innerHTML=TIERS.map(t=>{
