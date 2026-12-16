@@ -162,12 +162,55 @@ const bakeTransformsPlugin: CustomPlugin = {
   }),
 };
 
+// Figma bật Clip content thì bọc cả icon trong <g clip-path="url(#clip0_..)"> với <clipPath> là một
+// <rect> đúng bằng khung 18 x 18 (16/12/2026: Linh bật cho mọi component để thấy phần lố khung khi vẽ).
+// viewBox đã cắt đúng khung đó nên lớp bọc thừa: gỡ ra để cấu trúc phần (animation) giữ như cũ.
+type XNode = { type: string; name?: string; attributes?: Record<string, string>; children?: XNode[] };
+const unwrapFrameClipPlugin: CustomPlugin = {
+  name: "unwrapFrameClip",
+  fn: () => ({
+    root: {
+      exit(root) {
+        const full = new Set<string>();
+        const walk = (n: XNode, f: (n: XNode) => void) => {
+          f(n);
+          for (const c of n.children ?? []) walk(c, f);
+        };
+        walk(root as XNode, (n) => {
+          if (n.name !== "clipPath" || !n.attributes?.id) return;
+          const kids = (n.children ?? []).filter((c) => c.type === "element");
+          const r = kids[0]?.attributes ?? {};
+          const zero = (v?: string) => !v || Number(v) === 0;
+          if (kids.length === 1 && kids[0].name === "rect" && Number(r.width) === 18 && Number(r.height) === 18 && zero(r.x) && zero(r.y) && !r.transform)
+            full.add(n.attributes.id);
+        });
+        if (!full.size) return;
+        const ref = (v?: string) => v?.match(/^url\(#(.+)\)$/)?.[1];
+        walk(root as XNode, (n) => {
+          if (!n.children) return;
+          n.children = n.children.flatMap((c) => {
+            if (c.name === "clipPath" && full.has(c.attributes?.id ?? "")) return [];
+            const id = ref(c.attributes?.["clip-path"]);
+            if (c.name === "g" && id && full.has(id)) {
+              const others = Object.keys(c.attributes!).filter((k) => k !== "clip-path");
+              if (!others.length) return c.children ?? [];
+              delete c.attributes!["clip-path"];
+            }
+            return [c];
+          });
+        });
+      },
+    },
+  }),
+};
+
 /** Tối ưu và chuẩn hoá SVG. Ném lỗi nếu không đọc được. */
 export function normalizeSvg(source: string, name: string): Normalized {
   const info = { viewBox: undefined as string | undefined, colors: new Set<string>(), problems: [] as string[] };
   const { data } = optimize(source, {
     multipass: true,
     plugins: [
+      unwrapFrameClipPlugin,
       normalizePlugin(info),
       {
         name: "preset-default",
