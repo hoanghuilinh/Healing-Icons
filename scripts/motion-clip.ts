@@ -1,8 +1,10 @@
 // Tìm icon mà chuyển động vượt ra ngoài khung 18 x 18 (bị cắt khi hiển thị). Chạy sau npm run icons.
 //   npm run motion:clip                 mọi icon, 4 style; ghi reports/motion-clip.json và in tóm tắt
 //   npm run motion:clip -- bell,umbrella   chỉ vài icon
-//   npm run motion:clip -- --fit        sửa: icon bị cắt được thu biên độ (motion/fit.json) theo nấc 0,8 / 0,65 / 0,5 / 0,4 /
-//                                       0,3 / 0,2 / 0,1, mỗi nấc chạy lại npm run icons và đo lại, tới khi vừa khung (vài chục phút).
+//   npm run motion:clip -- --fit        sửa: icon bị cắt được thu biên độ (motion/fit.json) theo nấc 0,9 / 0,8 / 0,65 / 0,5 /
+//                                       0,4 / 0,3, mỗi nấc chạy lại npm run icons và đo lại, tới khi vừa khung (vài chục phút).
+//                                       Thu tới 0,3 vẫn bị cắt thì icon gần như đứng yên: chuyển sang kiểu nhấn vào trong
+//                                       (motion/keyframes/inward.json, biến thể ở scripts/lib/inward.ts), trừ icon làm tay.
 // Cách đo: vẽ Animated SVG với overflow visible, có lề 6 đơn vị quanh khung; tạm dừng mọi animation ở từng thời điểm
 // (mỗi 25 ms tới hết lượt), chụp, đếm điểm mực nằm ngoài khung (cho phép lệch 0,5 đơn vị cho khử răng cưa).
 // Mực tính theo độ đậm, nên phần đang mờ dần (độ mờ thấp) ít bị tính.
@@ -10,6 +12,7 @@ import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from 
 import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { INWARD_VARIANTS, inwardVariant } from "./lib/inward.ts";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -101,7 +104,11 @@ return [...worst.values()].sort((a, b) => b.out - a.out);
 }
 
 const FITS = path.join(ROOT, "motion/fit.json");
-const STEPS = [0.9, 0.8, 0.65, 0.5, 0.4, 0.3, 0.2, 0.1];
+const STEPS = [0.9, 0.8, 0.65, 0.5, 0.4, 0.3];
+const KF = path.join(ROOT, "motion/keyframes");
+const INWARD = path.join(KF, "inward.json");
+const categoryOf = new Map(readdirSync(path.join(ROOT, "icons/outline")).flatMap((c) => readdirSync(path.join(ROOT, "icons/outline", c)).map((f) => [f.replace(/\.svg$/, ""), c] as const)));
+const handMade = new Set(["custom.json", "springs.json", "remade.json"].flatMap((f) => Object.keys(JSON.parse(readFileSync(path.join(KF, f), "utf8")))));
 let hits: Hit[];
 if (FIT) {
   const fit: Record<string, number> = existsSync(FITS) ? JSON.parse(readFileSync(FITS, "utf8")) : {};
@@ -114,12 +121,19 @@ if (FIT) {
   let pending = [...new Set(start.map((h) => h.n))];
   console.log(`\nmotion:clip --fit: ${pending.length} icon bị cắt`);
   const stuck = new Set<string>();
+  const inward: Record<string, unknown> = JSON.parse(readFileSync(INWARD, "utf8"));
+  const toInward: string[] = [];
   while (pending.length) {
     for (const n of pending) {
       const next = STEPS.find((k) => k < (fit[n] ?? 1));
-      if (next === undefined) stuck.add(n);
-      else fit[n] = next;
+      if (next !== undefined) fit[n] = next;
+      else if (!inward[n] && !handMade.has(n)) {
+        inward[n] = INWARD_VARIANTS[inwardVariant(n, categoryOf.get(n) ?? "")];
+        delete fit[n];
+        toInward.push(n);
+      } else stuck.add(n);
     }
+    writeFileSync(INWARD, JSON.stringify(inward) + "\n");
     pending = pending.filter((n) => !stuck.has(n));
     if (!pending.length) break;
     writeFileSync(FITS, JSON.stringify(Object.fromEntries(Object.entries(fit).sort()), null, 1) + "\n");
@@ -132,7 +146,7 @@ if (FIT) {
   writeFileSync(FITS, JSON.stringify(Object.fromEntries(Object.entries(fit).sort()), null, 1) + "\n");
   execSync("npm run icons", { cwd: ROOT, stdio: "ignore" });
   hits = await measure([...stuck], false);
-  console.log(`motion:clip --fit: ${Object.keys(fit).length} icon có hệ số trong motion/fit.json; ${stuck.size} icon không sửa được bằng hệ số`);
+  console.log(`motion:clip --fit: ${Object.keys(fit).length} icon có hệ số trong motion/fit.json; ${toInward.length} icon chuyển sang kiểu nhấn vào trong; ${stuck.size} icon không sửa được`);
 } else {
   hits = await measure(only.length ? only : all);
 }
