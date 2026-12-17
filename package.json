@@ -18,6 +18,7 @@
     "motion:sheet": "node --experimental-strip-types scripts/motion-sheet.ts",
     "motion:inward-page": "node --experimental-strip-types scripts/motion-inward-page.ts",
     "motion:clip": "node --experimental-strip-types scripts/motion-clip.ts",
+    "motion:weak": "node --experimental-strip-types scripts/motion-weak.ts",
     "motion:noflip": "node --experimental-strip-types scripts/motion-noflip.ts",
     "motion:remake": "node scripts/motion-remake/extract.cjs && node scripts/motion-remake/remake.cjs",
     "packages:drift": "node --experimental-strip-types scripts/packages-drift.ts"

@@ -16,6 +16,8 @@ on:
       - "scripts/icons-build.ts"
       - "scripts/motion-verify.ts"
       - "scripts/motion-clip.ts"
+      - "scripts/motion-weak.ts"
+      - "scripts/lib/inward.ts"
       - "scripts/motion-changed.cjs"
       - "scripts/packages-build.ts"
       - "scripts/packages-smoke.ts"
@@ -68,6 +70,12 @@ jobs:
           CLIP: ${{ steps.changes.outputs.clip }}
         run: |
           if [ "$CLIP" = "*" ]; then NODE_PATH=$(npm root -g) npm run motion:clip; else NODE_PATH=$(npm root -g) npm run motion:clip -- "$CLIP"; fi
+      # Không icon nào gần như đứng yên (17/12/2026): độ mạnh dưới 0,5 thì dấu đỏ; sửa bằng npm run motion:weak -- --fix.
+      - if: steps.changes.outputs.clip != ''
+        env:
+          CLIP: ${{ steps.changes.outputs.clip }}
+        run: |
+          if [ "$CLIP" = "*" ]; then NODE_PATH=$(npm root -g) npm run motion:weak; else NODE_PATH=$(npm root -g) npm run motion:weak -- "$CLIP"; fi
       - if: steps.changes.outputs.pkg == 'true'
         run: npm run packages:build
       - if: steps.changes.outputs.pkg == 'true'
