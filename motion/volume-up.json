@@ -1,0 +1,34 @@
+{
+  "icon": "volume-up",
+  "parts": [
+    "body",
+    "w1",
+    "w2",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "body",
+      "w1",
+      "w2"
+    ],
+    "outline-duo": [
+      "tint",
+      "body",
+      "w1",
+      "w2"
+    ],
+    "fill": [
+      "body",
+      "w1",
+      "w2"
+    ],
+    "fill-duo": [
+      "body",
+      "w2",
+      "w1"
+    ]
+  },
+  "options": [],
+  "source": "custom"
+}

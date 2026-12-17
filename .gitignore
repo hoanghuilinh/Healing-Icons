@@ -51,6 +51,7 @@ next-env.d.ts
 /reports/import-preview.html
 /reports/inward-review.html
 /reports/motion-weak.json
+/reports/motion-amount.json
 
 # Đường dẫn cố định cho AI (sinh bởi icons-build)
 /public/svg/

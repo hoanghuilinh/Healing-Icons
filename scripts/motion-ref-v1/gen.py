@@ -242,6 +242,11 @@ for icon, sp in S.items():
     if sp.get("tint") in sp.get("parts", {}): c["tint"] = sp["tint"]
     custom[icon] = c
 os.makedirs("../../motion/keyframes", exist_ok=True)
+# Giữ chuyển động Healing làm tay ghi thẳng vào custom.json (src bắt đầu bằng "Healing", 17/12/2026).
+_old = "../../motion/keyframes/custom.json"
+if os.path.exists(_old):
+    for k, v in json.load(open(_old)).items():
+        if k not in custom and str(v.get("src", "")).startswith("Healing"): custom[k] = v
 json.dump(custom, open("../../motion/keyframes/custom.json", "w"), separators=(",", ":"), ensure_ascii=False)
 json.dump(meta, open("meta20.json", "w"))
 print(len("\n".join(css)) // 1024, "KB")
