@@ -59,6 +59,10 @@ icons.
 
 ## Changelog
 
+### 1.0.7
+
+- Redrawn or new motion: `AiDeveloperIcon`, `AlarmCheckIcon`, `Align3HorizontalIcon`, `AmbulanceIcon`, `AsteriskIcon`, `AxisXIcon`, `AxisYIcon`, `AxisZIcon`, `BalanceOff2Icon`, `BalanceOffIcon`, `BallBaseballIcon`, `BallotRectIcon` and 180 more.
+
 ### 1.0.6
 
 - Redrawn or new motion: `AddMagicIcon`, `AddressBookIcon`, `AdjustContrast2Icon`, `AdjustContrastIcon`, `AirplayIcon`, `AlarmAlertIcon`, `AlarmCheckIcon`, `AlarmClockIcon`, `AlarmMinusIcon`, `AlarmPlusIcon`, `Album3Icon`, `AlertQuestionIcon` and 1541 more.
