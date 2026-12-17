@@ -4,7 +4,7 @@
 //   npm run motion:clip -- --fit        sửa: icon bị cắt được thu biên độ (motion/fit.json) theo nấc 0,9 / 0,8 / 0,65 / 0,5 /
 //                                       0,4 / 0,3, mỗi nấc chạy lại npm run icons và đo lại, tới khi vừa khung (vài chục phút).
 //                                       Thu tới 0,3 vẫn bị cắt thì icon gần như đứng yên: chuyển sang kiểu nhấn vào trong
-//                                       (motion/keyframes/inward.json, 3 biến thể chọn theo tên), trừ icon làm tay.
+//                                       (motion/keyframes/inward.json, biến thể ở scripts/lib/inward.ts), trừ icon làm tay.
 // Cách đo: vẽ Animated SVG với overflow visible, có lề 6 đơn vị quanh khung; tạm dừng mọi animation ở từng thời điểm
 // (mỗi 25 ms tới hết lượt), chụp, đếm điểm mực nằm ngoài khung (cho phép lệch 0,5 đơn vị cho khử răng cưa).
 // Mực tính theo độ đậm, nên phần đang mờ dần (độ mờ thấp) ít bị tính.
@@ -12,6 +12,7 @@ import { existsSync, readFileSync, writeFileSync, readdirSync, mkdirSync } from 
 import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { INWARD_VARIANTS, inwardVariant } from "./lib/inward.ts";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -106,14 +107,7 @@ const FITS = path.join(ROOT, "motion/fit.json");
 const STEPS = [0.9, 0.8, 0.65, 0.5, 0.4, 0.3];
 const KF = path.join(ROOT, "motion/keyframes");
 const INWARD = path.join(KF, "inward.json");
-// Kiểu nhấn vào trong: chỉ thu nhỏ (về 1 không nảy quá) nên không bao giờ vượt khung (17/12/2026).
-const E = "0.33,0,0.67,1", O = "0.2,0,0,1";
-const INWARD_VARIANTS = [
-  { dur: 650, kind: "press", src: "inward", root: { o: "vb 9 9", s: [[0, 1, E], [150, 0.84, O], [650, 1, null]] } },
-  { dur: 750, kind: "press", src: "inward", root: { o: "vb 9 9", s: [[0, 1, E], [150, 0.84, E], [350, 0.9, E], [750, 1, null]], r: [[0, 0, E], [150, -8, E], [350, 4, E], [750, 0, null]] } },
-  { dur: 700, kind: "press", src: "inward", root: { o: "vb 9 18", sx: [[0, 1, E], [150, 0.94, O], [700, 1, null]], sy: [[0, 1, E], [150, 0.84, O], [700, 1, null]] } },
-];
-const inwardFor = (n: string) => INWARD_VARIANTS[[...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % INWARD_VARIANTS.length];
+const categoryOf = new Map(readdirSync(path.join(ROOT, "icons/outline")).flatMap((c) => readdirSync(path.join(ROOT, "icons/outline", c)).map((f) => [f.replace(/\.svg$/, ""), c] as const)));
 const handMade = new Set(["custom.json", "springs.json", "remade.json"].flatMap((f) => Object.keys(JSON.parse(readFileSync(path.join(KF, f), "utf8")))));
 let hits: Hit[];
 if (FIT) {
@@ -134,7 +128,7 @@ if (FIT) {
       const next = STEPS.find((k) => k < (fit[n] ?? 1));
       if (next !== undefined) fit[n] = next;
       else if (!inward[n] && !handMade.has(n)) {
-        inward[n] = inwardFor(n);
+        inward[n] = INWARD_VARIANTS[inwardVariant(n, categoryOf.get(n) ?? "")];
         delete fit[n];
         toInward.push(n);
       } else stuck.add(n);
