@@ -1,0 +1,24 @@
+{
+  "icon": "media-record",
+  "parts": [
+    "body",
+    "tint"
+  ],
+  "partMap": {
+    "outline": [
+      "body"
+    ],
+    "outline-duo": [
+      "tint",
+      "body"
+    ],
+    "fill": [
+      "body"
+    ],
+    "fill-duo": [
+      "body"
+    ]
+  },
+  "options": [],
+  "source": "custom"
+}
