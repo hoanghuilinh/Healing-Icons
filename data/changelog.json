@@ -1,6 +1,28 @@
 [
   {
     "date": "2026-12-17",
+    "title": "npm packages 1.0.9",
+    "summary": "Redrawn or new motion: AlignTidyUpIcon, BoltLightningSlashIcon, BroomSparkleIcon, Bucket2Icon, ButtonCursorIcon, ButtonIcon, Camera2OffIcon, CheckDoubleIcon, CircleCheckPlus2Icon, CircleCompose3Icon, ClipboardLinkIcon, ClipboardSlashIcon and 34 more.",
+    "added": [],
+    "redrawn": [],
+    "removed": [],
+    "links": [
+      {
+        "label": "React on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/react"
+      },
+      {
+        "label": "Vue on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/vue"
+      },
+      {
+        "label": "Svelte on npm",
+        "href": "https://www.npmjs.com/package/@healing-icons/svelte"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "npm packages 1.0.8",
     "summary": "Redrawn or new motion: AlignTidyUpIcon, BoltLightningSlashIcon, BroomSparkleIcon, Bucket2Icon, ButtonCursorIcon, ButtonIcon, Camera2OffIcon, CheckDoubleIcon, CircleCheckPlus2Icon, CircleCompose3Icon, ClipboardLinkIcon, ClipboardSlashIcon and 36 more.",
     "added": [],
