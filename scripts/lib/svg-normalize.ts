@@ -204,6 +204,9 @@ const unwrapFrameClipPlugin: CustomPlugin = {
   }),
 };
 
+// SVGO đổi đường cong gần tròn thành cung (makeArcs); với vài icon cung mới phình ra ngoài khung 18 x 18.
+const NO_ARCS = new Set(["user-bubble-check"]);
+
 /** Tối ưu và chuẩn hoá SVG. Ném lỗi nếu không đọc được. */
 export function normalizeSvg(source: string, name: string): Normalized {
   const info = { viewBox: undefined as string | undefined, colors: new Set<string>(), problems: [] as string[] };
@@ -224,6 +227,7 @@ export function normalizeSvg(source: string, name: string): Normalized {
             moveElemsAttrsToGroup: false,
             moveGroupAttrsToElems: false,
             removeUnknownsAndDefaults: { keepDataAttrs: true, keepAriaAttrs: true },
+            ...(NO_ARCS.has(name) ? { convertPathData: { makeArcs: null as never } } : {}),
           },
         },
       },
