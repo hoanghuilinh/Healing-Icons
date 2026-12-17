@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "claude/**": false } },
   "rewrites": [{ "source": "/googlee20fee7ccd1d8107.html", "destination": "/googlee20fee7ccd1d8107/" }],
   "redirects": [
     { "source": "/icons/image-plus-2", "destination": "/icons/image-plus/", "permanent": true },

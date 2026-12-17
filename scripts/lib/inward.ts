@@ -25,7 +25,10 @@ export function inwardVariant(name: string, category: string): InwardVariant {
 
 /** Biến thể của một mục trong inward.json, hoặc null nếu là mục làm tay khác. */
 export function variantOf(spec: unknown): InwardVariant | null {
-  const s = JSON.stringify(spec);
+  // Bỏ trường chỉ định style (styles, else) trước khi so.
+  const { styles: _s, else: _e, ...rest } = (spec ?? {}) as Record<string, unknown>;
+  void _s; void _e;
+  const s = JSON.stringify(rest);
   for (const [k, v] of Object.entries(INWARD_VARIANTS)) if (JSON.stringify(v) === s) return k as InwardVariant;
   return null;
 }

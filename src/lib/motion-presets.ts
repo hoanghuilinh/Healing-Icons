@@ -3,7 +3,7 @@
 // Chuyển động của preset: presetSpec (track như keyframe riêng, chạy bằng motion-keyframes.ts).
 
 import type { IconStyle, MotionPreset } from "./motion-types";
-import type { KeyframeSpec, Track } from "./motion-core";
+import { withFit, type KeyframeSpec, type Track } from "./motion-core.ts";
 import SPRINGS from "../../motion/springs.json" with { type: "json" };
 
 export type SharedPreset = Exclude<MotionPreset, "custom">;
@@ -108,4 +108,14 @@ function makePreset(c: PresetChoice): KeyframeSpec {
       // Vẽ xong thì nảy nhẹ một nhịp (10/12/2026) cho đồng đều với các preset lò xo khác.
       return { ...base, draw: true, dur: 950, root: { o, d: at([[0, 1, E], [600, 0, null]]), s: at([[0, 1, null], [520, 1, EO], [600, 1.12, sp("bouncy")], [950, 1, null]]) } };
   }
+}
+
+/** Spec của icon ở một style (dùng chung web, Animated SVG, Lottie, gói npm). Spec có `styles` không chứa style này thì
+ * dùng `else` hoặc preset; spec có `styles` (kiểu nhấn, luôn trong khung) không nhân hệ số fit. */
+export function resolveSpec(kf: KeyframeSpec | undefined, name: string, category: string, style: IconStyle, fit: number | undefined): KeyframeSpec {
+  if (kf?.styles) {
+    if (kf.styles.includes(style)) return kf;
+    kf = kf.else;
+  }
+  return withFit(kf ?? presetSpec(presetFor(name, category, style)), fit);
 }

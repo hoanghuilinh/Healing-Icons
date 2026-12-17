@@ -1,0 +1,27 @@
+{
+  "icon": "check-double",
+  "parts": [
+    "t1",
+    "t2"
+  ],
+  "partMap": {
+    "outline": [
+      "t1",
+      "t2"
+    ],
+    "outline-duo": [
+      "t1",
+      "t2"
+    ],
+    "fill": [
+      "t1",
+      "t2"
+    ],
+    "fill-duo": [
+      "t2",
+      "t1"
+    ]
+  },
+  "options": [],
+  "source": "custom"
+}

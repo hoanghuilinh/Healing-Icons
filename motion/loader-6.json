@@ -1,0 +1,27 @@
+{
+  "icon": "loader-6",
+  "parts": [
+    "arc",
+    "ring"
+  ],
+  "partMap": {
+    "outline": [
+      "arc"
+    ],
+    "outline-duo": [
+      "arc",
+      "ring",
+      "ring"
+    ],
+    "fill": [
+      "ring",
+      "arc"
+    ],
+    "fill-duo": [
+      "ring",
+      "arc"
+    ]
+  },
+  "options": [],
+  "source": "custom"
+}
