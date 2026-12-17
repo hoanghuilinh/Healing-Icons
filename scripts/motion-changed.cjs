@@ -4,17 +4,33 @@
 // (npm run motion:clip -- <tên>) chỉ trên icon đổi thay vì cả 3.503 icon.
 //   node scripts/motion-changed.cjs <commit gốc>
 // Tính: icons/<style>/<danh mục>/<tên>.svg, motion/<tên>.json, khoá đổi trong motion/keyframes/*.json và motion/fit.json.
-// Đổi preset (src/lib/motion-presets.ts) hoặc motion/springs.json ảnh hưởng mọi icon: in "*".
+// Đổi motion/springs.json ảnh hưởng mọi icon: in "*". Đổi preset (src/lib/motion-presets.ts): thêm mọi icon dùng preset.
 const { execFileSync } = require("child_process");
 const base = process.argv[2];
 if (!base) throw new Error("Cần commit gốc");
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
 const files = git("diff", "--name-only", base, "HEAD").split("\n").filter(Boolean);
-if (files.some((f) => f === "src/lib/motion-presets.ts" || f === "motion/springs.json")) {
+if (files.includes("motion/springs.json")) {
   console.log("*");
   process.exit(0);
 }
 const names = new Set();
+// Đổi preset: chỉ icon dùng preset ở ít nhất một style (không có keyframe, hoặc keyframe chỉ cho vài style), khoảng 40% bộ (17/12/2026).
+if (files.includes("src/lib/motion-presets.ts")) {
+  const fs = require("fs"), path = require("path");
+  const root = path.resolve(__dirname, "..");
+  const kf = {};
+  for (const f of ["auto.json", "custom.json", "inward.json", "springs.json", "remade.json"]) {
+    const p = path.join(root, "motion/keyframes", f);
+    if (fs.existsSync(p)) Object.assign(kf, JSON.parse(fs.readFileSync(p, "utf8")));
+  }
+  for (const c of fs.readdirSync(path.join(root, "icons/outline"))) {
+    for (const f of fs.readdirSync(path.join(root, "icons/outline", c))) {
+      const n = f.replace(/\.svg$/, "");
+      if (!kf[n] || kf[n].styles) names.add(n);
+    }
+  }
+}
 for (const f of files) {
   let m = f.match(/^icons\/[^/]+\/[^/]+\/([^/]+)\.svg$/);
   if (m) names.add(m[1]);

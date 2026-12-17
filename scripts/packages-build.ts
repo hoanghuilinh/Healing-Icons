@@ -8,8 +8,8 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { presetFor, presetSpec } from "../src/lib/motion-presets.ts";
-import { withFit, type KeyframeSpec } from "../src/lib/motion-core.ts";
+import { resolveSpec } from "../src/lib/motion-presets.ts";
+import type { KeyframeSpec } from "../src/lib/motion-core.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const STYLES = ["outline", "outline-duo", "fill", "fill-duo"] as const;
@@ -40,7 +40,7 @@ const items = STYLES.flatMap((style) =>
         name: icon.name,
         comp: compName(icon.name),
         body: svg.replace(/^<svg[^>]*>|<\/svg>\s*$/g, "").trim(),
-        spec: withFit(keyframes[icon.name] ?? presetSpec(presetFor(icon.name, icon.category, style)), (fits as Record<string, number>)[icon.name]),
+        spec: resolveSpec(keyframes[icon.name], icon.name, icon.category, style, (fits as Record<string, number>)[icon.name]),
       };
     }),
 );

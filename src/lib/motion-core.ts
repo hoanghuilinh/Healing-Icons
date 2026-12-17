@@ -23,6 +23,9 @@ export type KeyframeSpec = {
   draw?: boolean;
   /** Thu biên độ (0 đến 1) để chuyển động không ra khỏi khung 18 x 18: xoay, dịch nhân fit; scale lệch khỏi 1 nhân fit. motion/fit.json, npm run motion:clip. */
   fit?: number;
+  /** Chỉ dùng spec này ở các style này (kiểu nhấn chỉ ở style bị yếu, 17/12/2026); style khác dùng `else` (keyframe thấp hơn lúc gộp) hoặc preset, kèm hệ số fit của icon. */
+  styles?: string[];
+  else?: KeyframeSpec;
 };
 
 const fitted = new WeakMap<KeyframeSpec, Map<number, KeyframeSpec>>();

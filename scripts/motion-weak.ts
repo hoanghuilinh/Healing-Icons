@@ -1,6 +1,7 @@
 // Tìm icon chuyển động quá yếu (gần như đứng yên). Chạy sau npm run icons.
 //   npm run motion:weak                  mọi icon tự sinh / preset / kiểu nhấn (bỏ icon làm tay), cả 4 style (khoảng 32 phút)
 //   npm run motion:weak -- bell,umbrella  chỉ vài icon; --styles outline,fill để đo vài style
+//   npm run motion:weak -- <tên> --handmade  đo cả icon làm tay (custom, springs, remade), chỉ để xem
 //   npm run motion:weak -- --fix         icon yếu chuyển sang kiểu nhấn vào trong (motion/keyframes/inward.json), bỏ hệ số ở fit.json
 // Cách đo: vẽ Animated SVG từng style, so từng thời điểm (mỗi 25 ms; mọi animation dừng sẵn từ đầu để icon chạy xong trước khi đo không bị tính là đứng yên) với khung nghỉ; độ mạnh = tổng lệch điểm ảnh lớn nhất
 // chia cho lượng viền của icon (khoảng số điểm ảnh dịch chuyển), lấy style yếu nhất; hình đặc và hình nét cùng thang.
@@ -25,7 +26,7 @@ const STYLES = si > 0 ? process.argv[si + 1].split(",") : ["outline", "outline-d
 const only = (process.argv.slice(2).find((a, i, arr) => !a.startsWith("--") && arr[i - 1] !== "--styles") ?? "").split(",").filter(Boolean);
 const handMade = new Set(["custom.json", "springs.json", "remade.json"].flatMap((f) => Object.keys(JSON.parse(readFileSync(path.join(KF, f), "utf8")))));
 const all = readdirSync(path.join(ROOT, "public/svg-animated/outline")).map((f) => f.replace(/\.svg$/, "")).sort();
-const names = (only.length ? only.filter((n) => all.includes(n)) : all).filter((n) => !handMade.has(n));
+const names = (only.length ? only.filter((n) => all.includes(n)) : all).filter((n) => process.argv.includes("--handmade") || !handMade.has(n));
 
 async function measure(list: string[], style: string): Promise<Map<string, number>> {
   const DIR = path.join(ROOT, "public/svg-animated", style);
@@ -70,9 +71,12 @@ async function measure(list: string[], style: string): Promise<Map<string, numbe
 }
 
 // Độ mạnh của icon = style yếu nhất trong các style đo.
-const amount = new Map<string, number>(), weakest = new Map<string, string>();
+const amount = new Map<string, number>(), weakest = new Map<string, string>(), weakStyles = new Map<string, string[]>();
 for (const st of STYLES) {
-  for (const [n, v] of await measure(names, st)) if (!amount.has(n) || v < amount.get(n)!) { amount.set(n, v); weakest.set(n, st); }
+  for (const [n, v] of await measure(names, st)) {
+    if (!amount.has(n) || v < amount.get(n)!) { amount.set(n, v); weakest.set(n, st); }
+    if (v < MIN) weakStyles.set(n, [...(weakStyles.get(n) ?? []), st]);
+  }
 }
 writeFileSync(path.join(ROOT, "reports/motion-amount.json"), JSON.stringify(Object.fromEntries([...amount].sort()), null, 1) + "\n");
 const weak = [...amount].filter(([, v]) => v < MIN).sort((a, b) => a[1] - b[1]);
@@ -88,8 +92,18 @@ if (FIX && weak.length) {
   const fit: Record<string, number> = JSON.parse(readFileSync(FITS, "utf8"));
   for (const [n] of weak) {
     // Đã là kiểu nhấn mà vẫn yếu (nét mảnh: một đường, dấu cộng): đổi sang nhấn nghiêng, góc xoay thấy rõ hơn.
-    if (n in inward) { const v = variantOf(inward[n]); if (v === "press" || v === "squash") inward[n] = INWARD_VARIANTS.tilt; continue; }
-    inward[n] = INWARD_VARIANTS[inwardVariant(n, category.get(n) ?? "")]; delete fit[n]; }
+    const ws = weakStyles.get(n)!;
+    if (n in inward) {
+      const cur = inward[n], v = variantOf(cur);
+      // Kiểu nhấn chỉ ở vài style mà style khác cũng yếu: mở rộng danh sách style.
+      if (cur.styles && ws.some((st) => !cur.styles.includes(st))) { const all = [...new Set([...cur.styles, ...ws])]; inward[n] = all.length === 4 ? { ...cur, styles: undefined } : { ...cur, styles: all }; if (all.length === 4) delete fit[n]; }
+      else if (v === "press" || v === "squash") inward[n] = { ...INWARD_VARIANTS.tilt, ...(cur.styles ? { styles: cur.styles } : {}) };
+      continue;
+    }
+    const spec = INWARD_VARIANTS[inwardVariant(n, category.get(n) ?? "")];
+    // Yếu ở cả 4 style: kiểu nhấn cho mọi style. Chỉ vài style: kiểu nhấn ở các style đó, style khác giữ chuyển động cũ và hệ số fit.
+    if (ws.length === 4) { inward[n] = spec; delete fit[n]; } else inward[n] = { ...spec, styles: ws };
+  }
   writeFileSync(INWARD, JSON.stringify(inward) + "\n");
   writeFileSync(FITS, JSON.stringify(Object.fromEntries(Object.entries(fit).sort()), null, 1) + "\n");
   console.log(`motion:weak --fix: ${weak.length} icon chuyển sang kiểu nhấn vào trong (icon đã là kiểu nhấn thì sang nhấn nghiêng); chạy lại npm run icons rồi motion:clip`);
