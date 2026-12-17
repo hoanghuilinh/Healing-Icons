@@ -62,6 +62,10 @@ icons.
 
 ## Changelog
 
+### 1.0.8
+
+- Redrawn or new motion: `AlignTidyUpIcon`, `BoltLightningSlashIcon`, `BroomSparkleIcon`, `Bucket2Icon`, `ButtonCursorIcon`, `ButtonIcon`, `Camera2OffIcon`, `CheckDoubleIcon`, `CircleCheckPlus2Icon`, `CircleCompose3Icon`, `ClipboardLinkIcon`, `ClipboardSlashIcon` and 36 more.
+
 ### 1.0.7
 
 - Redrawn or new motion: `AiDeveloperIcon`, `AlarmCheckIcon`, `Align3HorizontalIcon`, `AmbulanceIcon`, `AsteriskIcon`, `AxisXIcon`, `AxisYIcon`, `AxisZIcon`, `BalanceOff2Icon`, `BalanceOffIcon`, `BallBaseballIcon`, `BallotRectIcon` and 180 more.
